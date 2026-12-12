@@ -7,12 +7,12 @@
   const SUMMARY_KINDS = new Set(['verified_abstract_source', 'publisher_summary', 'full_text_intro', 'review_synopsis']);
   const MODES = [
     ['all', 'Tutti i paper'], ['completed', 'Con analisi validata'], ['content', 'Con sintesi o analisi'],
-    ['summary', 'Con sintesi disponibile'], ['ai', 'Con analisi automatica'],
+    ['summary', 'Con sintesi disponibile'], ['pdf','PDF sfogliabili'], ['ai', 'Con analisi automatica'],
     ['ai_full_text', 'AI: testo completo'], ['ai_partial_text', 'AI: testo parziale'],
     ['ai_abstract_only', 'AI: solo abstract'], ['withheld', 'Con analisi non pubblica'],
     ['unavailable', 'Dati non disponibili o da aggiornare'],
   ];
-  const empty = () => ({support:'pending', summary:false, research:'pending', automated:false, coverage:null, classes:[], updatedAt:null, researchRevision:null, completion:null, completionVerified:false});
+  const empty = () => ({support:'pending', summary:false, pdf:null, research:'pending', automated:false, coverage:null, classes:[], updatedAt:null, researchRevision:null, completion:null, completionVerified:false});
 
   function researchState(data) {
     if (!data || !['available', 'not_assessed', 'not_registered', 'stale', 'withheld'].includes(data.availability)) throw Error('invalid_availability');
@@ -66,7 +66,7 @@
     const available = s.research === 'available';
     const ai = available && s.automated;
     const modes = {
-      all:true, completed:isCompleted(s), content:s.summary || available, summary:s.summary, ai,
+      all:true, completed:isCompleted(s), content:s.summary || available, summary:s.summary, pdf:Boolean(s.pdf), ai,
       ai_full_text:ai && s.coverage === 'full_text', ai_partial_text:ai && s.coverage === 'partial_text',
       ai_abstract_only:ai && s.coverage === 'abstract_only',
       withheld:s.research === 'withheld',
@@ -114,7 +114,7 @@
       if (supportPromise) return supportPromise;
       taxonomy?.start();
       const supports = new Map();
-      for (const row of rows.values()) Object.assign(row, {support:'pending', summary:false});
+      for (const row of rows.values()) Object.assign(row, {support:'pending', summary:false, pdf:null});
       supportPromise = (async () => {
         try {
           const payload = await read('./paper-support.json');
@@ -124,11 +124,11 @@
               const support = selectSupport(payload, record);
               if(taxonomy)supports.set(record.id,support);
               const aid = support.readingAid;
-              Object.assign(row, {support:'checked', summary:Boolean(aid && SUMMARY_KINDS.has(aid.kind) && typeof aid.synopsis === 'string' && aid.synopsis.trim())});
-            } catch { Object.assign(row, {support:'error', summary:false}); }
+              Object.assign(row, {support:'checked', pdf:globalThis.CILEReader?.source(record,support) || null, summary:Boolean(aid && SUMMARY_KINDS.has(aid.kind) && typeof aid.synopsis === 'string' && aid.synopsis.trim())});
+            } catch { Object.assign(row, {support:'error', summary:false, pdf:null}); }
           }
         } catch {
-          for (const row of rows.values()) Object.assign(row, {support:'error', summary:false});
+          for (const row of rows.values()) Object.assign(row, {support:'error', summary:false, pdf:null});
         } finally {
           supportPromise = null;
           if(taxonomy)void taxonomy.bind(supports);
@@ -237,6 +237,7 @@
     completion.hidden=breakdown.hidden=true;
     panel.append(summary, refresh, status, completion, breakdown, note);
     (controls.querySelector('.register-filter-grid') || controls).append(first, second); controls.after(panel);
+    document.getElementById('register-overview')?.append(panel);
     let index;
     const container = controls.querySelector('#register-taxonomy');
     const taxonomy = container && globalThis.CILETaxonomy?.mount(container,records,readJSON,update);
@@ -262,6 +263,8 @@
       // No initial-load gate or redundant update button. Retry only after a failure.
       refresh.hidden=!['error','partial'].includes(view.phase)&&!rows.some(row=>row.support==='error');
       if(!refresh.hidden)panel.open=true;
+      const pdfFilter=mode.querySelector?.('option[value=pdf]');
+      if(pdfFilter)pdfFilter.textContent=supportChecked===p.total ? 'PDF sfogliabili · '+rows.filter(row=>row.pdf).length : 'PDF sfogliabili';
       refresh.disabled=p.running||!p.total;
       panel.setAttribute('aria-busy',String(p.running));
       onChange();
@@ -281,17 +284,28 @@
         if(taxonomy?.pending())return taxonomy.pending();
         if(mode.value==='all'&&category.value==='all')return 'ready';
         const rows=[...index.rows.values()];
-        if(mode.value==='summary'&&category.value==='all')return rows.every(row=>row.support==='checked')?'ready':rows.some(row=>row.support==='pending')?'loading':rows.some(row=>row.support==='checked')?'partial':'error';
+        if(['summary','pdf'].includes(mode.value)&&category.value==='all')return rows.every(row=>row.support==='checked')?'ready':rows.some(row=>row.support==='pending')?'loading':rows.some(row=>row.support==='checked')?'partial':'error';
         const phase=analysisSummary(index).phase;
         return phase==='ready'&&mode.value==='content'&&rows.some(row=>row.support!=='checked')?'partial':phase;
       },
       matches:record => (!taxonomy || taxonomy.matches(record)) && matches(index.rows.get(record.id), mode.value, category.value),
-      describe:record => describe(index.rows.get(record.id)),
+      pdf:record => index.rows.get(record.id)?.pdf,
+      describe:record => {
+        const row=index.rows.get(record.id);
+        // Keep missing analysis states in the filter panel and the individual sheet.
+        if (row && ['not_registered','not_assessed'].includes(row.research)) return row.summary?'Sintesi disponibile':'';
+        return describe(row);
+      },
       emptyMessage:() => {
         if(taxonomy?.pending())return taxonomy.message();
         if (mode.value==='all' && category.value==='all')return '';
-        const p=index.progress,summaryOnly=mode.value==='summary' && category.value==='all';
+        const p=index.progress,summaryOnly=['summary','pdf'].includes(mode.value) && category.value==='all';
         if(summaryOnly){
+          if(mode.value==='pdf'){
+            if([...index.rows.values()].some(row=>row.support==='pending'))return 'Verifica delle fonti PDF…';
+            if([...index.rows.values()].some(row=>row.support!=='checked'))return 'Verifica delle fonti PDF incompleta. Riprova da Dati e copertura.';
+            return '';
+          }
           if([...index.rows.values()].some(row=>row.support==='pending'))return 'Caricamento delle sintesi…';
           if([...index.rows.values()].some(row=>row.support!=='checked'))return 'Nessuna corrispondenza nei dati disponibili. Il caricamento delle sintesi è incompleto.';
           return '';
@@ -299,7 +313,7 @@
         const view=analysisSummary(index);
         if(view.phase==='loading')return 'Caricamento delle analisi…';
         if(view.phase==='idle')return 'Caricamento automatico delle analisi…';
-        if(view.phase==='error')return 'Il filtro non può essere valutato: i dati delle analisi non sono stati caricati. Riprova.';
+        if(view.phase==='error')return 'I dati delle analisi non sono stati caricati. Riprova da Dati e copertura.';
         if(view.phase==='partial'||mode.value==='content'&&[...index.rows.values()].some(row=>row.support!=='checked'))return 'Nessuna corrispondenza nei dati caricati. Il risultato è parziale: riprova il caricamento.';
         return mode.value==='completed'?'Nessuna analisi con validazione scientifica attestata corrisponde ai filtri. Prova a selezionare «Con sintesi o analisi».':'';
       },
@@ -428,24 +442,29 @@
   dialog.setAttribute("aria-labelledby", "paper-sheet-title");
   document.body.append(dialog);
   let opener = null, openedRecordId = null;
-  let sheetSequence = 0;
+  let sheetSequence = 0, sheetLifetime;
   dialog.addEventListener('click', event => {
     const box=dialog.getBoundingClientRect();
     if(event.target===dialog&&(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)) dialog.close();
   });
   dialog.addEventListener("close", () => {
+    sheetLifetime?.abort();
+    globalThis.CILEReader?.close();
     workspace?.sheetClosed();
     const target=opener?.isConnected?opener:[...list.querySelectorAll("button[data-record-id]")].find(button=>button.dataset.recordId===openedRecordId);
     (target || elements.search).focus();
   });
 
-  function openSheet(record, button) {
+  function openSheet(record, button, readPdf=false) {
+    sheetLifetime?.abort();
+    sheetLifetime=new AbortController();
+    globalThis.CILEReader?.close();
     opener = button;openedRecordId=record.id;
     const sequence = ++sheetSequence;
     dialog.replaceChildren();
     const bar = el("div");
     bar.className = "paper-sheet-bar";
-    bar.append(el("span", "Archivio · Scheda di ricerca"));
+    bar.append(el("span", "Scheda di ricerca"));
     const close = el("button", "Chiudi ×");
     close.type = "button";
     close.addEventListener("click", () => dialog.close());
@@ -457,7 +476,7 @@
     title.tabIndex = -1;
     body.append(title);
     const citation=el('p',[record.authors,record.year,record.venue].filter(Boolean).join(' · ')); citation.className='sheet-citation'; body.append(citation);
-    const boundary=el('p','Revisione scientifica: '+(reviewLabels[record.reviewStatus]||'Da verificare')+'. Le analisi proposte non equivalgono all’inclusione nel corpus.'); boundary.className='sheet-boundary'; body.append(boundary);
+    const boundary=el('p',(reviewLabels[record.reviewStatus]||'Da verificare')+' · La registrazione è distinta dall’inclusione nel corpus.'); boundary.className='sheet-boundary'; body.append(boundary);
     const metadata = el("dl");
     for (const [label, value] of [
       ["Autori", record.authors], ["Anno", record.year], ["Rivista / sede", record.venue],
@@ -472,22 +491,31 @@
     }
     const support = el("section", "Caricamento dei dati arricchiti…");
     support.setAttribute("aria-live", "polite");
-    const research = el("section", "Caricamento del contesto di ricerca…");
+    const research = el("section", "Apri la sezione per consultare le analisi.");
     research.setAttribute("aria-live", "polite");
     research.className = "paper-research";
     support.className='paper-support';
     const provenance=el('details');provenance.className='sheet-provenance';provenance.append(el('summary','Identità bibliografica, stati e fonti del registro'),metadata);
-    const notes = el('section', 'Caricamento delle note di lettura…');
+    const notes = el('section', 'Apri la sezione per consultare le note.');
     notes.className = 'paper-annotations';
     notes.setAttribute('data-annotation-panel', record.id);
     notes.setAttribute('aria-live', 'polite');
+    const reader=globalThis.CILEReader?.controls(dialog,record);
+    if(reader)body.append(reader.bar);
     body.append(support);
     const orientation = el('section');
     orientation.className = 'paper-taxonomy';
     orientation.setAttribute('aria-live','polite');
     if(processing?.taxonomy)processing.taxonomy.sheet(orientation,record);
     else orientation.textContent = 'Tassonomia automatica non disponibile.';
-    body.append(orientation,notes,research,provenance);
+    function fold(label,section) {
+      const group=el('details');group.className='sheet-fold';
+      group.append(el('summary',label),section);
+      return group;
+    }
+    const noteGroup=fold('Note di lettura',notes);
+    const researchGroup=fold('Analisi dettagliata, PDF conservati e bibliografia',research);
+    body.append(fold('Tassonomia automatica',orientation),noteGroup,researchGroup,provenance);
     provenance.append(el("h3", "Fonti registrate all’acquisizione"));
     for (const [index, url] of (record.sourceLinks || []).entries()) {
       try {
@@ -499,25 +527,45 @@
         const line = el("p"); line.append(link); provenance.append(line);
       } catch (_) { /* Invalid source URLs are never rendered. */ }
     }
-    body.append(el("p", "La registrazione non equivale all’inclusione scientifica. Gli stati di verifica si riferiscono al singolo record."));
+
     dialog.append(bar, body);
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop=0;
     workspace?.sheetOpened(record);
     title.focus({preventScroll:true});
     const isCurrent = () => dialog.open && sequence === sheetSequence;
-    if (globalThis.CILEManualResearch) {
-      globalThis.CILEManualResearch.load(notes, record, isCurrent)
-        .finally(() => { if (isCurrent()) workspace?.sheetUpdated(); });
-    } else notes.textContent = 'Le note di lettura non sono disponibili. Ricarica la pagina per riprovare.';
-    import("./paper-sheet-research.js?v=review-20261212")
-      .then(() => globalThis.CILEPaperResearch.load(research, record, isCurrent))
-      .catch(() => { if (isCurrent()) research.textContent = "Il pannello di ricerca non è disponibile; non è una conferma dell’assenza di analisi."; })
-      .finally(() => { if(isCurrent())workspace?.sheetUpdated(); });
+    // A later click takes priority over a pending quick-open from the register.
+    if(readPdf)for(const event of ['pointerdown','keydown'])dialog.addEventListener(event,()=>{readPdf=false;},{once:true,signal:sheetLifetime.signal});
+    function onExpand(group,load) {
+      group.dataset.deferred='true';
+      function once() {
+        if (!group.open || !isCurrent()) return;
+        delete group.dataset.deferred;
+        group.removeEventListener('toggle',once);
+        load().finally(()=>{if(isCurrent())workspace?.sheetUpdated();});
+      }
+      group.addEventListener('toggle',once);
+    }
+    onExpand(noteGroup,async()=>{
+      if(globalThis.CILEManualResearch)await globalThis.CILEManualResearch.load(notes,record,isCurrent);
+      else notes.textContent="Le note di lettura non sono disponibili. Ricarica la pagina per riprovare.";
+    });
+    onExpand(researchGroup,async()=>{
+      research.textContent='Caricamento delle analisi…';
+      try {
+        await import("./paper-sheet-research.js?v=review-20261212");
+        if(isCurrent())await globalThis.CILEPaperResearch.load(research, record, isCurrent);
+      } catch {
+        if(isCurrent())research.textContent="Impossibile caricare le analisi. Riprova riaprendo la scheda.";
+      }
+    });
     import("./paper-sheet-support.js?v=frontend-20260917")
       .then(() => globalThis.CILEPaperSheetSupport.load(support, record, isCurrent))
       .then(fresh => {
-        if (isCurrent()) processing?.taxonomy?.sheet(orientation,record,fresh || null);
+        if (isCurrent()) {
+          processing?.taxonomy?.sheet(orientation,record,fresh || null);
+          reader?.refresh(fresh,readPdf);
+        }
       })
       .catch(() => {
         if (isCurrent()) {
@@ -545,11 +593,11 @@
     const {pages,start,rows:visible}=page;
     const filterStatus=processing?.filterStatus()||'ready';
     count.textContent=['idle','loading','error'].includes(filterStatus)?(processing?.emptyMessage()||'Caricamento dei dati…'):
-      `${found.length} record corrispondenti${filterStatus==='partial'?' nei dati caricati':''} · ${records.length} registrati`;
+      `${found.length}${found.length===records.length?' paper nel registro':' risultati su '+records.length}${filterStatus==='partial'?' · dati parziali':''}`;
     pageStatus.textContent=found.length?`${start+1}–${start+visible.length} di ${found.length} · Pagina ${page.page} di ${pages}`:'Nessun risultato';
     previous.disabled=page.page===1;next.disabled=page.page===pages;pager.hidden=found.length===0;
     const active=document.getElementById('register-active-filters');
-    if(active){const n=[...controls.querySelectorAll('.register-filter-grid select')].filter(select=>select.value!=='all').length;active.textContent=n?` · ${n} attivi`:'';}
+    if(active){const n=[...controls.querySelectorAll('.register-filter-grid select')].filter(select=>select.value!=='all').length;active.textContent=n?` · ${n}`:'';}
     const fragment=document.createDocumentFragment();
     for (const record of visible) {
       const row = document.createElement('tr');
@@ -558,26 +606,24 @@
       open.dataset.recordId=record.id;open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-label','Apri scheda: '+record.title);
       open.addEventListener('click',()=>openSheet(record,open));
       row.addEventListener('dblclick',event=>{if(!event.target.closest('a, button'))openSheet(record,open);});
-      citation.append(open,el('p',[record.authors,record.year,record.venue].filter(Boolean).join(' · ')||'Metadati da completare'));
-      const status=el('td');status.dataset.label='Revisione e analisi';
-      const reviewState=el('span',reviewLabels[record.reviewStatus]||'Da verificare');reviewState.className='review-label';status.append(reviewState);
-      if(record.topicCode)status.append(el('p',`Etichetta: ${record.topicCode}`));
-      status.append(el('p',record.metadataStatus==='metadata_verified'?'Metadati verificati':'Metadati da verificare'));
+      citation.append(open,el('p',[record.authors,record.venue].filter(Boolean).join(' · ')||'Metadati da completare'));
       const hint=processing?.taxonomy?.description(record);
-      if(hint)citation.append(el('small',hint));
-      const processingLabel=processing?.describe(record);if(processingLabel)status.append(el('p',processingLabel));
-      const access=el('td',accessLabels[record.accessStatus]||'Accesso da verificare');access.dataset.label='Accesso all’acquisizione';
-      const links=document.createElement('td');links.dataset.label='Fonti';
-      for(const [index,url]of(record.sourceLinks||[]).entries()){
-        try{const parsed=new URL(url);if(!['https:','http:'].includes(parsed.protocol)||parsed.username||parsed.password)continue;
-          const anchor=el('a',`Fonte ${index+1}`);anchor.href=url;anchor.rel='noreferrer';anchor.title=parsed.hostname;links.append(anchor,document.createElement('br'));
-        }catch{continue;}
-      }
-      row.append(citation,status,access,links);fragment.append(row);
+      const status=processing?.describe(record);
+      const tags=[hint,status,record.reviewStatus!=='pending' && reviewLabels[record.reviewStatus]].filter(Boolean);
+      if(tags.length)citation.append(el('small',tags.join(' · ')));
+      const links=el('td');
+      const pdf=processing?.pdf(record);
+      const action=el('button',pdf?'Sfoglia PDF':'Scheda →');
+      action.type='button'; action.className=pdf?'read-pdf':'read-paper';
+      action.setAttribute('aria-haspopup','dialog');
+      action.setAttribute('aria-label',(pdf?'Sfoglia PDF · ':'Apri scheda · ')+record.title);
+      action.addEventListener('click',()=>openSheet(record,action,Boolean(pdf)));
+      links.append(action);
+      row.append(el('td',record.year||'—'),citation,links);fragment.append(row);
     }
     if(!found.length){
       const row=document.createElement('tr'),cell=el('td',processing?.emptyMessage()||(records.length?'Nessun record corrisponde ai filtri correnti. Azzera i filtri per tornare al registro.':'Nessun lavoro ancora registrato.'));
-      cell.colSpan=4;cell.className='register-empty';row.append(cell);fragment.append(row);
+      cell.colSpan=3;cell.className='register-empty';row.append(cell);fragment.append(row);
     }
     list.replaceChildren(fragment);list.setAttribute('aria-busy','false');
     if (dialog.open && processing?.taxonomy) {
@@ -639,7 +685,6 @@
         }
         document.getElementById('register-processing-filter')?.dispatchEvent(new Event('change',{bubbles:true}));
         currentPage=view.page;pageSize=view.size;sizeSelect.value=String(pageSize);
-        if([...controls.querySelectorAll('.register-filter-grid select')].some(select=>select.value!=='all'))document.getElementById('register-filter-panel').open=true;
         render();return ignored;
       },
       openPaper:record=>openSheet(record,null),
@@ -679,7 +724,8 @@
     })
     .catch(() => {
       list.replaceChildren();list.setAttribute("aria-busy","false");pager.hidden=true;
-      count.textContent = "Il registro non è disponibile. Consultare il pannello del curatore o riprovare.";
+      count.textContent = "Impossibile aggiornare il registro. Riprova o consulta il database.";
+      const fallback=el("a","Apri il database"); fallback.href="./database.html"; count.after(fallback);
       Object.values(elements).forEach((element) => { if (element) element.disabled = true; });
     });
 })();

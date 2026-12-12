@@ -190,7 +190,7 @@
         if(next===0){box.replaceChildren(el('summary','PDF conservati e bibliografia dettagliata'));
           if(!data.documents.length)box.append(el('p','Nessun PDF conservato disponibile pubblicamente. Le eventuali copie riservate richiedono l’accesso alla console.'));
           const privateReader=el('a','Apri la console riservata per questo paper');privateReader.href='https://criminal-infiltration-curator.colazeta-research.workers.dev/enrichment.html?candidate='+encodeURIComponent(record.id);privateReader.target='_blank';privateReader.rel='noopener noreferrer';box.append(privateReader);
-          for(const d of data.documents){const link=el('a','Leggi PDF conservato · '+d.version_label);link.href=ASSETS_ENDPOINT+'?id='+encodeURIComponent(record.id)+'&document='+d.document_id;link.target='_blank';link.rel='noopener noreferrer';box.append(link,el('p',d.attribution+' · '+d.byte_length+' byte · '+d.licence_url));}
+          for(const d of data.documents){globalThis.CILEReader?.addRetained(box,record,d);const link=el('a','Leggi PDF conservato · '+d.version_label);link.href=ASSETS_ENDPOINT+'?id='+encodeURIComponent(record.id)+'&document='+d.document_id;link.target='_blank';link.rel='noopener noreferrer';box.append(link,el('p',d.attribution+' · '+d.byte_length+' byte · '+d.licence_url));}
         }
         const b=data.bibliography;if(!b){box.append(el('p','Bibliografia dettagliata non ancora registrata; gli identificativi citazionali sono mostrati separatamente.'));return}
         if(revision&&revision!==b.revision)throw Error('bibliography_changed');revision=b.revision;

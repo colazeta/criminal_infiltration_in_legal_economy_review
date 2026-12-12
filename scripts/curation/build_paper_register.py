@@ -92,14 +92,18 @@ def render_page(path,payload):
     import re
     rows=[]
     for r in payload['records']:
-        citation=escape(r['title'])+'<p>'+escape(' · '.join(str(v) for v in (r['authors'],r['year'],r['venue']) if v))+'</p>'
+        citation=escape(r['title'])+'<p>'+escape(' · '.join(str(v) for v in (r['authors'],r['venue']) if v))+'</p>'
         review='Da analizzare' if r['reviewStatus']=='pending' else r['reviewStatus']
         if r.get('topicCode'): review += ' · '+r['topicCode']
         access='OA verificato all’acquisizione' if r['accessStatus']=='verified_open' else 'Accesso da verificare'
         links=' · '.join(render_source_link(url,i+1) for i,url in enumerate(r['sourceLinks']))
-        rows.append('<tr><td>'+citation+'</td><td>'+escape(review)+'</td><td>'+escape(access)+'</td><td>'+links+' · <a href="./curate.html">Analizza nel curatore</a></td></tr>')
+        status=escape(review+' · '+access)
+        rows.append('<tr><td>'+escape(str(r['year'] or '—'))+'</td><td class="register-citation">'+citation+
+                    '<small>'+status+'</small></td><td>'+links+'</td></tr>')
     content=path.read_text()
-    for pattern,replacement in [(r'(<tbody id="registered-papers">).*?(</tbody>)',''.join(rows)),
+    # Keep the no-script bibliography out of the interactive DOM on first paint.
+    target='static-register' if '<tbody id="static-register">' in content else 'registered-papers'
+    for pattern,replacement in [(rf'(<tbody id="{target}">).*?(</tbody>)',''.join(rows)),
             (r'(<p id="register-count"[^>]*>).*?(</p>)',str(len(rows))+' record registrati · analisi individuale e accesso verificati separatamente.')]:
         content,n=re.subn(pattern,lambda m:m[1]+replacement+m[2],content,flags=re.S)
         if n!=1:raise ValueError('Register render target missing or duplicated')

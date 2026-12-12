@@ -42,11 +42,13 @@
   const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
   function mountFilters(controls) {
     const quick=el('div');quick.className='register-quick-views';quick.setAttribute('role','group');quick.setAttribute('aria-label','Viste rapide del registro');
-    quick.append(el('span','Leggi:'));
+
     const mode=controls.querySelector('#register-processing-filter');
     const buttons=[];
-    if(mode)for(const [value,label] of [['all','Tutti i contenuti'],['summary','Con sintesi'],['ai','Con analisi automatica']]) {
+    if(mode)for(const [value,label] of [['all','Tutti'],['summary','Con sintesi'],['pdf','PDF sfogliabili'],['ai','Con analisi']]) {
+      if(value==='pdf' && ![...mode.options].some(o=>o.value==='pdf'))continue;
       const button=el('button',label);button.type='button';
+      if(value==='pdf')button.className='pdf-filter';
       button.addEventListener('click',()=>{mode.value=value;mode.dispatchEvent(new Event('change',{bubbles:true}));});
       quick.append(button);buttons.push([button,value]);
     }
@@ -56,6 +58,8 @@
     let signature='';
     function refresh() {
       buttons.forEach(([button,value])=>button.setAttribute('aria-pressed',String(mode.value===value)));
+      const pdf=buttons.find(([,value])=>value==='pdf');
+      if(pdf)pdf[0].textContent=[...mode.options].find(o=>o.value==='pdf').textContent;
       const entries=[];
       const search=controls.querySelector('#register-search');
       if(search?.value.trim())entries.push([search,'Ricerca: '+search.value,'']);
@@ -228,9 +232,11 @@
         const button=document.createElement('button');button.type='button';button.textContent=label;
         button.addEventListener('click',()=>copy(value,feedback,tools));tools.append(button);
       }
-      const print=document.createElement('button');print.type='button';print.textContent='Stampa scheda';print.addEventListener('click',()=>window.print());tools.append(print);
+      const print=document.createElement('button');print.type='button';print.textContent='Stampa contenuti caricati';print.addEventListener('click',()=>window.print());tools.append(print);
       const note=document.createElement('p');note.className='sheet-action-note';note.textContent='Il riferimento riproduce i metadati del registro: non è una verifica bibliografica.';
-      const before=body.querySelector('.paper-support');body.insertBefore(tools,before);body.insertBefore(note,before);body.insertBefore(feedback,before);
+      const share=el('details');share.className='sheet-share';
+      share.append(el('summary','Citazione, link e stampa'),tools,feedback,note);
+      body.append(share);
       refreshContents=contents(dialog);
       clearTimeout(timer);
       if(!readView(location.href).paper)save('replaceState','');
@@ -248,7 +254,7 @@
     window.addEventListener('beforeprint',()=>{
       if(!dialog.open)return;
       printState=[...dialog.querySelectorAll('details')].map(node=>[node,node.open]);
-      printState.forEach(([node])=>{node.open=true;});
+      printState.forEach(([node])=>{if(!node.dataset?.deferred)node.open=true;});
     });
     window.addEventListener('afterprint',()=>{printState.forEach(([node,open])=>{if(node.isConnected)node.open=open;});printState=[];});
     queueMicrotask(restore);

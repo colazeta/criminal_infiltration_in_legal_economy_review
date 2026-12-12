@@ -1,0 +1,101 @@
+/* Reference pages share the atlas palette without changing the curator workspace. */
+#public {
+  --classic-bg:#f6f7f4; --classic-text:#142e31; --classic-muted:#586a6c;
+  --classic-border:#dbe2df; --classic-grid:#e3e9e6; --classic-blue:#007664;
+  --classic-header:#edf2ef; --classic-subhead:#f9fbf9;
+  --ui-font:"Helvetica Neue",Arial,sans-serif;
+  --ui-mono:ui-monospace,Consolas,monospace;
+  --ink:var(--classic-text); --muted:var(--classic-muted); --teal:var(--classic-blue);
+  --hair:var(--classic-border); --ui-section-gap:20px;
+  font:15px/1.5 var(--ui-font); font-variant-numeric:tabular-nums;
+}
+#public a {color:var(--teal);text-underline-offset:.2em}
+#public :is(a,button,input,select,summary,[tabindex]):focus-visible {outline:3px solid #df8326;outline-offset:2px}
+#public :is(main,.header-inner,footer) {width:min(92%,1424px);margin:auto}
+#public .site-header {background:white;border-bottom:1px solid var(--hair);padding:0}
+#public .header-inner {display:flex;align-items:center;gap:24px;min-height:68px}
+#public .brand {color:var(--ink);border:0;background:none;margin-right:auto;padding:0;gap:10px}
+#public .brand strong {color:inherit;font:650 17px/1.1 var(--ui-font);letter-spacing:-.035em}
+#public .brand small {display:block;margin:5px 0 0;color:var(--muted);font:11px/1.1 var(--ui-font);letter-spacing:.065em}
+#public nav {background:none;border:none;padding:0;gap:clamp(14px,2.1vw,36px)}
+#public nav a {color:var(--muted);background:none;border:none;padding:0;font:14px/1.4 var(--ui-font)}
+#public nav a[aria-current] {color:var(--teal);font-weight:650}
+#public .atlas-link {text-decoration:none;font-size:14px;border-left:1px solid var(--hair);padding:4px 0 4px 24px}
+#public .site-header a:not(.brand):hover {text-decoration:underline;color:var(--teal)}
+
+#public main {padding:30px 0 0}
+#public .intro {align-items:center;background:none;border:none;gap:24px}
+#public .intro > div {padding:0}
+#public h1 {font:normal clamp(36px,3.8vw,56px)/1.07 Georgia,"Times New Roman",serif;letter-spacing:-.043em;margin:0 0 10px}
+#public .eyebrow {color:var(--teal);letter-spacing:.06em;font:600 11px/1.3 var(--ui-font);margin-bottom:8px}
+#public .intro-copy {color:var(--muted);font:15px/1.5 var(--ui-font)}
+#public .scope-note {border:0;border-left:2px solid #9dbbb4;padding:0 0 0 20px;background:none}
+#public .scope-note strong {font:600 15px/1.4 var(--ui-font);color:var(--ink)}
+#public .scope-note p {font:14px/1.5 var(--ui-font);color:var(--muted)}
+#public summary {cursor:pointer;color:var(--teal);font-weight:600}
+#public details[open] > summary {margin-bottom:8px}
+#public .page-tools {border:none;background:none;padding:0;font-size:14px}
+#public :is(.section-heading,.compact-heading,.chart-heading) {padding:14px 0;border:none;background:none}
+#public :is(.section-heading h2,.compact-heading h3,.chart-heading h3,.bibliometric-panel h3) {color:var(--ink);font:600 20px/1.25 var(--ui-font);letter-spacing:-.025em}
+#public :is(.section-heading > p,.compact-heading > p,.chart-heading p) {color:var(--muted);font:13px/1.45 var(--ui-font);max-width:65ch}
+#public :is(.metrics,.database-shell,.bibliometric-panel,.operations-disclosure,.bibliometric-controls,.empty-state) {border:1px solid var(--hair);border-radius:12px;background:white}
+#public .metrics article {padding:14px 18px;background:none;border:0}
+#public .metrics span {color:var(--ink);font:600 23px/1.2 var(--ui-font);letter-spacing:-.03em}
+#public .metrics span:empty::after {content:"—"}
+#public .metrics p {color:var(--muted);font:13px/1.35 var(--ui-font)}
+#public :is(button,input:not([type=checkbox]),select,.button-link) {min-height:38px;min-width:0;background:white;color:var(--ink);border:1px solid #c8d6d1;border-radius:8px;font:14px/1.4 var(--ui-font);padding:7px 10px}
+#public :is(input,select) {accent-color:var(--teal)}
+#public button:not(:disabled,[aria-current=true]):hover {background:#e2eee7}
+#public :disabled {opacity:.65}
+#public :is(td,th) {font:13px/1.45 var(--ui-font);border:none;border-bottom:1px solid var(--hair);color:inherit;padding:8px 10px}
+#public th {font-weight:600}
+#public .table-scroll {border:0}
+#public .database-shell {overflow:hidden}
+#public button.database-table-button {border:none;background:none;text-align:left;overflow-wrap:anywhere}
+#public .database-table-button[aria-current=true] {background:var(--ink);color:white}
+#public .database-grid tbody tr:hover {color:var(--ink);background:#e2eee7}
+#public .database-grid tbody tr[aria-selected=true] {color:white;background:var(--teal)}
+#public .database-table-list {gap:4px}
+#public .bibliometric-panel {margin:0 0 12px;min-width:0;padding:16px}
+#public .bibliometric-bar-track {height:8px;border:none;border-radius:6px;overflow:hidden;background:var(--classic-header)}
+#public .bibliometric-bar-fill {background:var(--teal)}
+#public .matrix-count {text-align:center}
+#public .matrix-count[data-level="1"] {background:#e2f5ee}
+#public .matrix-count[data-level="2"] {background:#b4e3d3}
+#public .matrix-count[data-level="3"] {background:#71c7af}
+#public .matrix-count[data-level="4"] {color:white;background:var(--teal)}
+#public.classic-method :is(main,footer) {max-width:810px;background:none;border:none}
+#public.classic-method main :is(p,li) {font:16px/1.65 var(--ui-font);overflow-wrap:anywhere;margin-bottom:12px}
+#public.classic-method h2 {font:600 23px/1.25 var(--ui-font);letter-spacing:-.025em;margin-bottom:14px}
+#public.classic-method hr {margin:28px 0}
+#public footer {border:none;border-top:1px solid var(--hair);background:none;color:var(--muted);padding:16px 0;font:13px/1.5 var(--ui-font);overflow-wrap:anywhere}
+
+@media (max-width:1000px) {
+  #public .header-inner {gap:14px}
+  #public nav {gap:12px}
+  #public nav a {font-size:13px}
+  #public .atlas-link {padding-left:14px}
+}
+@media (max-width:830px) {
+  #public .site-header {position:static}
+  #public .header-inner {flex-wrap:wrap;gap:6px;padding:13px 0 4px}
+  #public nav {order:3;max-width:100%;overflow:auto;flex-wrap:nowrap;gap:16px}
+  #public .intro {gap:14px;grid-template-columns:1fr}
+  #public main {padding-top:22px}
+  #public .scope-note {padding-left:12px}
+}
+@media (max-width:560px) {
+  #public nav {gap:10px}
+  #public nav a {font-size:12px}
+  #public .metrics article {padding:10px}
+  #public :is(input:not([type=checkbox]),select) {font-size:16px}
+}
+@media (max-width:365px) {
+  #public nav {display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;width:100%}
+  #public nav a {justify-content:center;min-height:32px}
+}
+@media (min-width:380px) and (max-width:560px) {
+  #public .database-table-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #public button.database-table-button {font-size:12px;padding:7px 5px}
+  #public .database-table-button:last-child:nth-child(odd) {grid-column:1 / -1}
+}

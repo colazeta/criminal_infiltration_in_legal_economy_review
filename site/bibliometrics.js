@@ -13,17 +13,66 @@
   };
   if (!ui.toggle) return;
   ui.toggle.disabled=true;globalThis.CILEBibliometricState='loading';
-  import('./geography-statistics.js?v=status-20260917').catch(() => {
+
+  // Defer both the enrichment module and its independent index scan to
+  // explicit use. The module takes over retries after its first successful load.
+  const analysisButton = $("#enrichment-statistics-refresh");
+  const analysisStatus = $("#enrichment-statistics-status");
+  if (analysisButton && analysisStatus && globalThis.CILEPaperProcessing) {
+    analysisButton.hidden = false;
+    async function showAnalyses() {
+      analysisButton.disabled = true;
+      analysisStatus.textContent = "Caricamento dello stato delle analisi…";
+      try {
+        await import(analysisButton.dataset.src);
+        analysisButton.removeEventListener("click", showAnalyses);
+      } catch {
+        analysisButton.disabled = false;
+        analysisStatus.textContent = "Impossibile caricare lo stato delle analisi. Riprova.";
+      }
+    }
+    analysisButton.addEventListener("click", showAnalyses);
+  }
+
+  // Categories and geography share a single, identity-checked, read-only
+  // public index. Never retain failed reads or persist a second data store.
+  let pendingIndex, snapshot;
+  async function scan() {
+    const index = globalThis.CILEPaperProcessing.createIndex(state.register, {loadSummaries:false});
+    await index.scan();
+    const {attempted, checked, errors, indexRevision} = index.progress;
+    // A row that fails the identity check stays unknown. An additional
+    // transport or pagination error invalidates the whole snapshot.
+    if (errors > attempted - checked) throw Error('statistics_index_incomplete');
+    const rows = new Map();
+    for (const candidate of state.register) {
+      const entry = index.rows.get(candidate.id);
+      if (entry.completionVerified) rows.set(candidate.id, {candidate, ...entry});
+    }
+    const result = {rows, revision:indexRevision};
+    if (!errors) snapshot = result;
+    return result;
+  }
+  function publicIndex(refresh = false) {
+    if (pendingIndex) return pendingIndex;
+    if (refresh) snapshot = null;
+    if (snapshot) return Promise.resolve(snapshot);
+    pendingIndex = scan().finally(() => { pendingIndex = null; });
+    return pendingIndex;
+  }
+  globalThis.CILEStatistics = {publicIndex};
+
+  import('./geography-statistics.js?v=reading-20261212').catch(() => {
     const note = document.createElement('p');
-    note.textContent = 'Il grafico geografico non è disponibile in questo momento; nessun paese viene stimato.';
+    note.textContent = 'Il grafico geografico non è disponibile in questo momento.';
     ui.quality.after(note);
   });
-  import('./categorisation-statistics.js?v=status-20260917').then(() => {
+  import('./categorisation-statistics.js?v=reading-20261212').then(() => {
     const categorisation = document.querySelector('#categorisation-statistics');
     if (categorisation && ui.content?.parentNode) ui.content.after(categorisation);
   }).catch(() => {
     const note = document.createElement('p');
-    note.textContent = 'Le statistiche di categorizzazione non sono disponibili in questo momento; nessuna classe viene stimata.';
+    note.textContent = 'Le statistiche per categoria non sono disponibili in questo momento.';
     ui.empty.after(note);
   });
 
@@ -178,6 +227,17 @@
     host.append(scroll);
   }
 
+  function updateMatrix(host, ...args) {
+    const disclosure = host.closest("details");
+    const draw = () => renderMatrix(host, ...args);
+    if (!disclosure) return draw();
+    host.replaceChildren();
+    if (disclosure.open) draw();
+    disclosure.ontoggle = () => {
+      if (disclosure.open && !host.childElementCount) draw();
+    };
+  }
+
   function renderQuality(data) {
     const withYear = data.filter((record) => yearOf(record) !== null).length;
     const withAuthors = data.filter((record) => authorsOf(record).length).length;
@@ -209,9 +269,9 @@
 
     renderAnnual(data);
     const journals = renderJournalRanking(data);
-    renderMatrix(ui.journalEvolution, data, journals, (record) => venueOf(record) ? [venueOf(record)] : [], "Journal / sede");
+    updateMatrix(ui.journalEvolution, data, journals, (record) => venueOf(record) ? [venueOf(record)] : [], "Journal / sede");
     const authors = renderAuthorRanking(data);
-    renderMatrix(ui.authorEvolution, data, authors, authorsOf, "Autore");
+    updateMatrix(ui.authorEvolution, data, authors, authorsOf, "Autore");
     renderQuality(data);
   }
 
