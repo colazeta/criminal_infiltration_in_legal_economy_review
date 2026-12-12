@@ -53,7 +53,7 @@ function setup(initial=base) {
     const bar=make('div'),body=make('div'),title=make('h2',record.title,'paper-sheet-title');
     bar.className='paper-sheet-bar';bar.append(make('span','Archivio'),make('button','Chiudi'));
     body.className='paper-sheet-body';
-    for(const className of ['paper-support','paper-research','sheet-provenance']){const section=make(className==='sheet-provenance'?'details':'section');section.className=className;body.append(section);}
+    for(const className of ['paper-support','paper-annotations','paper-research','sheet-provenance']){const section=make(className==='sheet-provenance'?'details':'section');section.className=className;body.append(section);}
     body.insertBefore(title,body.firstChild);dialog.replaceChildren(bar,body);dialog.open=true;reader.sheetOpened(record);
   }
   reader=api.attach({controls,pager,dialog,getState:()=>view,applyState:state=>{view={...state};return[];},getRecords:()=>records,getResults:()=>filtered,openPaper,
@@ -120,11 +120,16 @@ test('section navigation opens and focuses a disclosure; async additions keep un
   const t=setup();await tick();t.openPaper(t.records[0]);
   const research=t.dialog.querySelector('.paper-research'),support=t.dialog.querySelector('.paper-support');
   const researchId=research.id;
+  const manual=t.dialog.querySelector('.paper-annotations');
+  const note=t.make('details');note.append(t.make('summary','Nota 1 di 2'));manual.append(note);
   const disclosure=t.make('details'),summary=t.make('summary','Metodi e dati');disclosure.append(summary);research.append(disclosure);
   const hidden=t.make('details');hidden.hidden=true;hidden.append(t.make('summary','Unavailable placeholder'));research.append(hidden);
   const source=t.make('details');source.append(t.make('summary','Accesso al testo'));support.append(source);
   t.reader.sheetUpdated();
   const nav=t.dialog.querySelector('.sheet-contents');
+  assert.match(nav.textContent,/Note di lettura/);
+  nav.querySelectorAll('button').find(n=>n.textContent==='Nota 1 di 2').fire('click');
+  assert.equal(note.open,true);
   let button=nav.querySelectorAll('button').find(n=>n.textContent==='Metodi e dati');
   button.focus();t.reader.sheetUpdated();button=nav.querySelectorAll('button').find(n=>n.textContent==='Metodi e dati');
   assert.equal(t.document.activeElement,button,'late section refresh retains keyboard position');button.fire('click');

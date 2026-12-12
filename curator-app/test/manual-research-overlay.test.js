@@ -1,50 +1,141 @@
+/* Synthetic, non-decisional fixtures, including an actual Worker projection. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import {canonicalJson, sha256} from '../src/review-v2.js';
+import {parseAnnotation} from '../src/annotation-archive.js';
+import {displayAnnotation, servePublicAnnotations} from '../src/public-annotations.js';
 
 const source = fs.readFileSync(new URL('../../site/paper-sheet-manual.js', import.meta.url), 'utf8');
+const id = 'CAND-ANNOTATION-TEST';
+const endpoint = 'https://criminal-infiltration-curator.colazeta-research.workers.dev/api/public-annotations?id=' + id;
+const link = 'https://example.org/study';
+const date = '2026-09-10T12:00:00Z';
+const makeNote = summary => displayAnnotation(parseAnnotation(`### Top-level scientific fields
+- summary: ${summary}
+### Study S1
+- population: Sample one
+### Study S2
+- population: Sample two
+### Analysis A7
+- method: Case study
+### Clinical-contribution framework
+- primary: diagnosis
+- secondary: aetiology
+- alternative: screening
+- rationale: A mention of therapy does not propose a new class.
+### Analyst-only working notes
+Not for release
+### Sources consulted
+${link}
+`), date, [], new Set([link]));
 
-function setup() {
-  const context = vm.createContext({
-    document: { createElement() { return { append() {}, setAttribute() {} }; } },
-    URL,
-    fetch: async () => { throw new Error('offline'); },
-    Map, Object, RegExp, String, Number, Array, Error,
-  });
-  vm.runInContext(source, context);
-  return context.CILEManualResearch;
+async function envelope(annotations = [makeNote('Evidenza e incertezza')], overrides = {}) {
+  const data = {candidate_id:id, conflicts:0, schema_version:1, annotations,
+    projection_version:'CILE-PUBLIC-ANNOTATIONS-1', ...overrides};
+  return {...data, revision:await sha256(canonicalJson(data))};
 }
-
-test('manual annotation parser exposes source-derived content but not analyst working sections', () => {
-  const api = setup();
-  const id = 'CAND-ACADEMIC-2026-09-01-001';
-  const body = `<!-- manual-scientific-enrichment:2026-09-15:${id} -->\n## Scientific reading-support annotation\nSource: [Publisher](https://example.org/paper)\n### Source-derived fields\n- **Study:** Italy, 2010–2019.\n- **Findings:** Result reported.\n### Analyst assessment\nThis sentence is an internal interpretation.\n### Clinical-contribution framework — analyst proposal only\n- **primary:** \`diagnosis\`\n- **secondary:** \`screening\`\n### Remaining work\nExtract more tables.`;
-  const parsed = api.parseComment({body, html_url:'https://github.com/o/r/issues/1#issuecomment-2', created_at:'2026-09-15T10:00:00Z', _issue_number:1}, id);
-  assert.equal(parsed.assessment_state, 'unreviewed_manual_support');
-  assert.deepEqual(Array.from(parsed.classes), ['diagnosis','screening']);
-  const visible = parsed.sections.flatMap(section => section.items).join(' ');
-  assert.match(visible, /Italy, 2010–2019/);
-  assert.doesNotMatch(visible, /internal interpretation/);
-  assert.doesNotMatch(visible, /Extract more tables/);
+class Element {
+  constructor(tag) { this.tag = tag; this.own = ''; this.children = []; this.attributes = {}; }
+  set textContent(value) { this.own = value; this.children = []; }
+  get textContent() { return [this.own, ...this.children.map(child => child.textContent)].join(' '); }
+  setAttribute(key, value) { this.attributes[key] = value; }
+  getAttribute(key) { return this.attributes[key] ?? null; }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.own = ''; this.children = children; }
+  all(tag) { return [this, ...this.children.flatMap(child => child.all(tag))].filter(node => node.tag === tag); }
+}
+function setup(reply) {
+  const panel = new Element('section');
+  panel.setAttribute('data-annotation-panel', id);
+  const calls = [];
+  const context = vm.createContext({document:{createElement:tag => new Element(tag)},
+    fetch:(url, options) => { calls.push({url, options}); return reply(url); },
+    URL, crypto, TextEncoder, AbortController, setTimeout, clearTimeout});
+  vm.runInContext(source, context);
+  return {panel, calls, load:(current) => context.CILEManualResearch.load(panel, {id}, current)};
+}
+test('the client reads only the current authorised endpoint and preserves declared groups and class roles', async () => {
+  const payload = await envelope();
+  const view = setup(url => servePublicAnnotations(new Request(url), {
+    fetch:async () => Response.json(payload),
+  }));
+  await view.load();
+  assert.equal(view.calls.length, 1);
+  assert.equal(view.calls[0].url, endpoint);
+  assert.equal(view.calls[0].options.credentials, 'omit');
+  assert.equal(view.calls[0].options.cache, 'no-store');
+  assert.equal(view.calls[0].options.redirect, 'error');
+  const text = view.panel.textContent;
+  assert.match(text, /senza validazione scientifica/);
+  assert.match(text, /Studio S1.*Sample one.*Studio S2.*Sample two.*Analisi A7.*Case study/);
+  assert.match(text, /Proposta principale · Diagnosi.*Proposta secondaria · Eziologia.*Alternativa · Screening/);
+  assert.doesNotMatch(text, /Terapia|Not for release/);
+  assert.deepEqual(view.panel.all('a').map(a => a.href), [link]);
+  assert.doesNotMatch(source, /api\.github\.com|search\/issues|comments_url|innerHTML|CILEPaperResearch|sessionStorage|localStorage/);
 });
-
-test('schema-aligned manual packet maps into the existing paper-sheet field groups', () => {
-  const api = setup();
-  const id = 'CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-001';
-  const body = `<!-- manual-scientific-enrichment:2026-09-15:${id} -->\n### Manual scientific enrichment packet — schema-aligned, non-decisional\n#### Top-level scientific fields\n- **summary — reported:** Firm-level consequences of infiltration.\n- **contribution — reported:** Estimates changes after entry.\n- **research_question — reported:** What happens after infiltration?\n- **infiltration_definition — reported:** Statistical proxy.\n- **infiltration_operationalisation — reported:** Time-varying treatment.\n- **authors_limitations — reported:** Proxy can misclassify.\n#### Study S1\n- **study_type:** longitudinal quasi-experimental study.\n- **population:** Italian corporations.\n- **period:** 2006–2016.\n- **sample size:** about 9,200 firms.\n- **geography:** Centre and North of Italy.\n#### Datasets\n- **D1 CADS:** balance-sheet information.\n- **D2 Infocamere:** ownership/governance.\n#### Analysis A2 — causal effect\n- **design:** staggered Difference-in-Differences.\n- **method:** firm and time fixed effects.\n- **identification:** within-firm change around entry.\n- **robustness:** PSM and SCM.\n#### Key variable uses\n- **V1 NDR_it — role:** treatment indicator.\n- **V2 log revenues — role:** primary outcome.\n#### Findings to encode\n- **F1:** revenues increase after infiltration.\n#### Clinical-contribution framework — analyst proposal only\n- **status:** \`proposed\`\n- **primary:** \`prognosis\`\n- **secondary:** \`aetiology\`\n- **alternative:** \`aetiology\``;
-  const parsed = api.parseComment({body, html_url:'https://github.com/o/r/issues/1#issuecomment-2', created_at:'2026-09-15T10:00:00Z', _issue_number:1}, id);
-  const structured = parsed.structured;
-  assert.equal(structured.overview.find(([key]) => key === 'research_question')[1], 'What happens after infiltration?');
-  assert.equal(structured.studies[0].rows.find(([key]) => key === 'period')[1], '2006–2016.');
-  assert.match(structured.datasets.join(' '), /CADS/);
-  assert.equal(structured.methods[0].rows.find(([key]) => key === 'design')[1], 'staggered Difference-in-Differences.');
-  assert.match(structured.variables.join(' '), /NDR_it/);
-  assert.match(structured.findings.map(row => row[1] || row).join(' '), /revenues increase/);
-  assert.deepEqual(Array.from(parsed.classes), ['prognosis','aetiology']);
+test('coexisting notes stay separate and conflicts never select a winner', async () => {
+  const payload = await envelope([makeNote('Prima osservazione'), makeNote('Seconda osservazione')], {conflicts:1});
+  const view = setup(() => Response.json(payload));
+  await view.load();
+  assert.match(view.panel.textContent, /in conflitto/);
+  const notes = view.panel.children.filter(item => item.tag === 'details');
+  assert.equal(notes.length, 2);
+  assert.match(notes[0].textContent, /Nota 1 di 2.*Prima osservazione/);
+  assert.doesNotMatch(notes[0].textContent, /Seconda osservazione/);
+  assert.match(notes[1].textContent, /Nota 2 di 2.*Seconda osservazione/);
 });
-
-test('manual annotation parser rejects another candidate identity', () => {
-  const api = setup();
-  assert.throws(() => api.parseComment({body:'<!-- manual-scientific-enrichment:2026-09-15:CAND-OTHER -->'}, 'CAND-X'));
+test('a withdrawn note disappears on reopen, with no negative scientific inference', async () => {
+  const queue = [await envelope(), await envelope([]), await envelope([], {conflicts:2})];
+  const view = setup(() => Response.json(queue.shift()));
+  await view.load();
+  assert.match(view.panel.textContent, /Evidenza e incertezza/);
+  await view.load();
+  assert.match(view.panel.textContent, /Nessuna nota di lettura pubblica/);
+  assert.doesNotMatch(view.panel.textContent, /Evidenza e incertezza|ritirat|esclus/);
+  await view.load();
+  assert.match(view.panel.textContent, /2 note sono sospese/);
+  assert.doesNotMatch(view.panel.textContent, /Nessuna nota/);
+  assert.equal(view.calls.length, 3);
+});
+test('identity, schema, revision, unsafe fields and failed reads all fail closed without an upstream fallback', async () => {
+  const bad = async mutate => {
+    const note = makeNote('Testo da trattenere');
+    mutate(note);
+    return envelope([note]);
+  };
+  const broken = [
+    () => { throw Error('private upstream text'); }, () => new Response('private upstream text', {status:503}),
+    ...[
+      await envelope(undefined, {candidate_id:'CAND-OTHER'}), await envelope(undefined, {schema_version:2}),
+      await envelope(undefined, {conflicts:-1}), await envelope(undefined, {actor:'private attribution'}),
+      {...await envelope(), revision:'0'.repeat(64)},
+      await bad(note => { note.assessment_state='accepted'; }),
+      await bad(note => { note.sections[0].fields[0].field_name='analyst_limitations'; }),
+      await bad(note => { note.sections.at(-1).fields[0].value='https://example.org/study?token=redacted'; }),
+      await bad(note => { note.classes[0].role='accepted'; }),
+      await bad(note => { note.sections[1].group_label=''; }),
+      await bad(note => { note.sections[1].scope='overview'; }),
+      await bad(note => { note.source_url='https://example.org/private'; }),
+    ].map(payload => () => Response.json(payload)),
+  ];
+  for (const reply of broken) {
+    const view = setup(reply);
+    await view.load();
+    assert.match(view.panel.textContent, /Non è stato possibile verificare/);
+    assert.doesNotMatch(view.panel.textContent, /Evidenza e incertezza|Testo da trattenere|private|Nessuna nota/);
+    assert.equal(view.calls.length, 1);
+    assert.equal(view.panel.getAttribute('aria-busy'), 'false');
+  }
+});
+test('a late response cannot overwrite the next sheet', async () => {
+  const payload = await envelope();
+  const view = setup(() => Response.json(payload));
+  let current = true;
+  const loading = view.load(() => current);
+  current = false;
+  view.panel.textContent = 'Other sheet';
+  await loading;
+  assert.equal(view.panel.textContent, 'Other sheet');
 });

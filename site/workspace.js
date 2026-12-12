@@ -88,6 +88,9 @@
     let targets=[],nextId=0;
     function go(node) {
       if(!node || !dialog.open)return;
+      for(let ancestor=node.parentElement;ancestor&&ancestor!==body;ancestor=ancestor.parentElement){
+        if(ancestor.tagName==='DETAILS')ancestor.open=true;
+      }
       if(node.tagName==='DETAILS')node.open=true;
       const target=node.tagName==='DETAILS'?node.querySelector('summary'):node;
       target.tabIndex=-1;target.focus({preventScroll:true});node.scrollIntoView({block:'start'});
@@ -96,10 +99,20 @@
     function refresh() {
       const focusedId=[...list.querySelectorAll('button')].find(button=>button===document.activeElement)?.getAttribute('aria-controls');
       targets=[{node:body.querySelector('#paper-sheet-title'),label:'Titolo e riferimento'}];
-      for(const [selector,label] of [['.paper-support','Abstract e sintesi'],['.paper-research','Contesto della ricerca']]) {
+      for(const [selector,label] of [['.paper-support','Abstract e sintesi'],['.paper-annotations','Note di lettura'],['.paper-research','Contesto della ricerca']]) {
         const node=body.querySelector(selector);if(!node)continue;
         targets.push({node,label});
-        for(const child of node.children)if(child.tagName==='DETAILS'&&!child.hidden)targets.push({node:child,label:child.querySelector('summary')?.textContent||label});
+        const groups=[...node.children].filter(child=>child.tagName==='DETAILS'&&!child.hidden);
+        for(const child of groups){
+          const groupLabel=child.querySelector('summary')?.textContent||label;
+          if(selector!=='.paper-annotations'||groups.length>1||![...child.children].some(el=>el.tagName==='DETAILS'&&!el.hidden)){
+            targets.push({node:child,label:groupLabel});
+          }else{
+            for(const section of child.children)if(section.tagName==='DETAILS'&&!section.hidden){
+              targets.push({node:section,label:'Note · '+(section.querySelector('summary')?.textContent||groupLabel)});
+            }
+          }
+        }
       }
       targets.push({node:body.querySelector('.sheet-provenance'),label:'Identità e fonti del registro'});
       targets=targets.filter(item=>item.node);

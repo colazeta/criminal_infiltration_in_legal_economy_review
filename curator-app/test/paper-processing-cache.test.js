@@ -6,8 +6,9 @@ const version = 'review-20261212';
 test('the entry documents invalidate earlier register bundle cache keys', () => {
   for (const page of ['index.html', 'stats.html']) {
     const html=fs.readFileSync(new URL('../../site/'+page,import.meta.url),'utf8');
-    assert.ok(html.includes('paper-register.js?v='+version+'"'));
-    assert.ok(html.includes('workspace.js?v=reader-20260929"'));
+    assert.ok(html.includes('paper-register.js?v=notes-20261212"'));
+    if (page === 'index.html') assert.ok(html.includes('paper-sheet-manual.js?v=notes-20261212"'));
+    assert.ok(html.includes('workspace.js?v=notes-20261212"'));
     if(page==='stats.html')assert.ok(html.includes('enrichment-statistics.js?v='+version+'"'));
     assert.ok(html.includes('application.css?v=sections-20260929"'));
     assert.doesNotMatch(html,/paper-register\.js\?v=(?:delivery-002|(?:research|processing|completion)-001)/);
