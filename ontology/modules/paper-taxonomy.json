@@ -1,0 +1,37 @@
+{
+  "profile_version": "0.4.3",
+  "class": "AssistantRecommendation",
+  "target_class": "CandidateRecord",
+  "public_artifact": "site/paper-taxonomy.json",
+  "builder": "scripts/curation/build_paper_taxonomy.py",
+  "source_artifacts": ["site/data/paper-register.json", "site/paper-support.json", "data/curation/review_queue.csv"],
+  "method": "CILE-ORIENTATION-1",
+  "codebook": "ontology/vocabularies/clinical-contribution.json",
+  "category_enum": "ClinicalContributionEnum",
+  "envelope_fields": {
+    "schemaVersion": "schema:version",
+    "method": "v2_protocol_version",
+    "codebook": "enrichment_codebook_version",
+    "records": "schema:hasPart"
+  },
+  "public_fields": {
+    "id": "candidate_id",
+    "inputSha256": "v2_input_sha256",
+    "status": "schema:creativeWorkStatus",
+    "primary": "extraction_primary",
+    "secondary": "extraction_secondary",
+    "rationale": "rationale",
+    "evidence": "evidence_locator",
+    "review": "schema:additionalType"
+  },
+  "review_routes": {
+    "proposed": ["routine", "sample"],
+    "outside_framework": ["routine", "sample"],
+    "conflict": ["exception"],
+    "insufficient_evidence": ["await_source"],
+    "unavailable": ["await_source"]
+  },
+  "scientific_decision": false,
+  "calibration_evidence": false,
+  "semantics": "One provisional reading suggestion per candidate. The digest binds the public register record and readingAid. Evidence consists of one-based sentence numbers in the public synopsis. Queue flags may suppress a suggestion and remain private. Only proposed rows carry categories. Outside the framework is a preliminary interpretation distinct from insufficient evidence. Review routes organise reading and sampling only. They leave candidate status, curator coding, scientific inclusion, identity and validation unchanged."
+}

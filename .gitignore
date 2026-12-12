@@ -16,3 +16,4 @@ site/paper-support.json
 
 # Local non-authoritative Jev validation receipts.
 outputs/jev-shadow/
+site/paper-taxonomy.json

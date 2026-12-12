@@ -57,7 +57,7 @@
     if(available&&(!Object.hasOwn(COVERAGE,row.source_coverage)||!['automated','unspecified'].includes(row.generation_kind)||!['proposed','outside_framework','insufficient_evidence'].includes(row.framework_status)))throw Error('invalid_index_research');
     if(!available&&(row.source_coverage!==null||row.generation_kind!==null||row.framework_status!==null||row.classes.length)||row.framework_status!=='proposed'&&row.classes.length)throw Error('invalid_index_missingness');
     const completion=completionState(row.completion,row.research_revision,available);
-    return {research:row.availability,automated:available&&row.generation_kind==='automated',coverage:row.source_coverage,classes:row.classes,updatedAt:null,
+    return {research:row.availability,automated:available&&row.generation_kind==='automated',coverage:row.source_coverage,classes:row.classes,frameworkStatus:row.framework_status,updatedAt:null,
       researchRevision:row.research_revision,completion,completionVerified:true,referenceCoverage:row.reference_coverage};
   }
 
@@ -102,7 +102,7 @@
     } finally { clearTimeout(timer); }
   }
 
-  function createIndex(records, {read=readJSON, selectSupport, selectResearch, onUpdate=()=>{}, loadSummaries=true}) {
+  function createIndex(records, {read=readJSON, selectSupport, selectResearch, onUpdate=()=>{}, loadSummaries=true, taxonomy=null}) {
     const rows = new Map();
     for (const record of records) {
       if (!record || typeof record.id !== 'string' || !record.id || rows.has(record.id)) throw Error('invalid_register_identity');
@@ -112,6 +112,8 @@
     const progress = {running:false, scanned:false, attempted:0, checked:0, errors:0, total:records.length};
     function loadSupport() {
       if (supportPromise) return supportPromise;
+      taxonomy?.start();
+      const supports = new Map();
       for (const row of rows.values()) Object.assign(row, {support:'pending', summary:false});
       supportPromise = (async () => {
         try {
@@ -120,13 +122,18 @@
             const row = rows.get(record.id);
             try {
               const support = selectSupport(payload, record);
+              if(taxonomy)supports.set(record.id,support);
               const aid = support.readingAid;
               Object.assign(row, {support:'checked', summary:Boolean(aid && SUMMARY_KINDS.has(aid.kind) && typeof aid.synopsis === 'string' && aid.synopsis.trim())});
             } catch { Object.assign(row, {support:'error', summary:false}); }
           }
         } catch {
           for (const row of rows.values()) Object.assign(row, {support:'error', summary:false});
-        } finally { supportPromise = null; onUpdate(); }
+        } finally {
+          supportPromise = null;
+          if(taxonomy)void taxonomy.bind(supports);
+          onUpdate();
+        }
       })();
       return supportPromise;
     }
@@ -231,8 +238,12 @@
     panel.append(summary, refresh, status, completion, breakdown, note);
     (controls.querySelector('.register-filter-grid') || controls).append(first, second); controls.after(panel);
     let index;
+    const container = controls.querySelector('#register-taxonomy');
+    const taxonomy = container && globalThis.CILETaxonomy?.mount(container,records,readJSON,update);
+    if(container && !taxonomy)container.textContent = 'Tassonomia automatica non disponibile. Ricarica la pagina.';
     function update() {
       if (!index) return;
+      taxonomy?.refresh(index.rows);
       const p=index.progress,rows=[...index.rows.values()],view=analysisSummary(index);
       const summaries=rows.filter(row=>row.summary).length;
       const supportChecked=rows.filter(row=>row.support==='checked').length;
@@ -255,25 +266,29 @@
       panel.setAttribute('aria-busy',String(p.running));
       onChange();
     }
-    index = createIndex(records, {selectSupport, selectResearch, onUpdate:update});
+    index = createIndex(records, {selectSupport, selectResearch, onUpdate:update, taxonomy});
     function changed() {
       update();
     }
+    container?.addEventListener('change', changed);
     mode.addEventListener('change', changed); category.addEventListener('change', changed);
     refresh.addEventListener('click', () => index.scan());
-    controls.addEventListener('reset', () => { mode.value='all'; category.value='all'; update(); });
+    controls.addEventListener('reset', () => { mode.value='all'; category.value='all'; taxonomy?.reset(); update(); });
     void index.scan(); update();
     return {
+      taxonomy,
       filterStatus:() => {
+        if(taxonomy?.pending())return taxonomy.pending();
         if(mode.value==='all'&&category.value==='all')return 'ready';
         const rows=[...index.rows.values()];
         if(mode.value==='summary'&&category.value==='all')return rows.every(row=>row.support==='checked')?'ready':rows.some(row=>row.support==='pending')?'loading':rows.some(row=>row.support==='checked')?'partial':'error';
         const phase=analysisSummary(index).phase;
         return phase==='ready'&&mode.value==='content'&&rows.some(row=>row.support!=='checked')?'partial':phase;
       },
-      matches:record => matches(index.rows.get(record.id), mode.value, category.value),
+      matches:record => (!taxonomy || taxonomy.matches(record)) && matches(index.rows.get(record.id), mode.value, category.value),
       describe:record => describe(index.rows.get(record.id)),
       emptyMessage:() => {
+        if(taxonomy?.pending())return taxonomy.message();
         if (mode.value==='all' && category.value==='all')return '';
         const p=index.progress,summaryOnly=mode.value==='summary' && category.value==='all';
         if(summaryOnly){
@@ -466,7 +481,13 @@
     notes.className = 'paper-annotations';
     notes.setAttribute('data-annotation-panel', record.id);
     notes.setAttribute('aria-live', 'polite');
-    body.append(support,notes,research,provenance);
+    body.append(support);
+    const orientation = el('section');
+    orientation.className = 'paper-taxonomy';
+    orientation.setAttribute('aria-live','polite');
+    if(processing?.taxonomy)processing.taxonomy.sheet(orientation,record);
+    else orientation.textContent = 'Tassonomia automatica non disponibile.';
+    body.append(orientation,notes,research,provenance);
     provenance.append(el("h3", "Fonti registrate all’acquisizione"));
     for (const [index, url] of (record.sourceLinks || []).entries()) {
       try {
@@ -495,8 +516,14 @@
       .finally(() => { if(isCurrent())workspace?.sheetUpdated(); });
     import("./paper-sheet-support.js?v=frontend-20260917")
       .then(() => globalThis.CILEPaperSheetSupport.load(support, record, isCurrent))
+      .then(fresh => {
+        if (isCurrent()) processing?.taxonomy?.sheet(orientation,record,fresh || null);
+      })
       .catch(() => {
-        if (isCurrent()) support.textContent = "Il pannello dei dati arricchiti non è disponibile. Ricarica la pagina; non è una conferma dell’assenza dell’abstract.";
+        if (isCurrent()) {
+          processing?.taxonomy?.sheet(orientation,record,null);
+          support.textContent = "Il pannello dei dati arricchiti non è disponibile. Ricarica la pagina; non è una conferma dell’assenza dell’abstract.";
+        }
       }).finally(() => { if(isCurrent())workspace?.sheetUpdated(); });
   }
 
@@ -514,7 +541,7 @@
   function render() {
     const found = filteredRecords();
     const page=globalThis.CILEPaperProcessing.pageRecords(found,currentPage,pageSize);
-    currentPage=page.page;
+    if(!processing?.taxonomy?.pending())currentPage=page.page;
     const {pages,start,rows:visible}=page;
     const filterStatus=processing?.filterStatus()||'ready';
     count.textContent=['idle','loading','error'].includes(filterStatus)?(processing?.emptyMessage()||'Caricamento dei dati…'):
@@ -536,6 +563,8 @@
       const reviewState=el('span',reviewLabels[record.reviewStatus]||'Da verificare');reviewState.className='review-label';status.append(reviewState);
       if(record.topicCode)status.append(el('p',`Etichetta: ${record.topicCode}`));
       status.append(el('p',record.metadataStatus==='metadata_verified'?'Metadati verificati':'Metadati da verificare'));
+      const hint=processing?.taxonomy?.description(record);
+      if(hint)citation.append(el('small',hint));
       const processingLabel=processing?.describe(record);if(processingLabel)status.append(el('p',processingLabel));
       const access=el('td',accessLabels[record.accessStatus]||'Accesso da verificare');access.dataset.label='Accesso all’acquisizione';
       const links=document.createElement('td');links.dataset.label='Fonti';
@@ -551,6 +580,11 @@
       cell.colSpan=4;cell.className='register-empty';row.append(cell);fragment.append(row);
     }
     list.replaceChildren(fragment);list.setAttribute('aria-busy','false');
+    if (dialog.open && processing?.taxonomy) {
+      const current = records.find(record => record.id === openedRecordId);
+      const section = dialog.querySelector('.paper-taxonomy');
+      if(current && section)processing.taxonomy.sheet(section,current);
+    }
     workspace?.refreshFilters();
     workspace?.refreshResults();
   }
@@ -584,6 +618,7 @@
       },
       getState:()=>({...state,page:currentPage,size:pageSize,
         content:document.getElementById('register-processing-filter')?.value||'all',
+        taxonomy:document.getElementById('register-taxonomy-filter')?.value||'all',
         category:document.getElementById('register-framework-filter')?.value||'all'}),
       applyState:view=>{
         clearTimeout(searchTimer);
@@ -595,11 +630,12 @@
           state[key]=valid?view[key]:fallback;select.value=state[key];
           if(!valid)ignored.push(key);
         }
-        for(const [key,id] of [['content','register-processing-filter'],['category','register-framework-filter']]) {
+        for(const [key,id] of [['content','register-processing-filter'],['category','register-framework-filter'],['taxonomy','register-taxonomy-filter']]) {
           const select=document.getElementById(id);
-          const valid=select && [...select.options].some(option=>option.value===view[key]);
-          if(select)select.value=valid?view[key]:'all';
-          if(!valid && view[key]!=='all')ignored.push(key);
+          const value=view[key]||'all';
+          const valid=select && [...select.options].some(option=>option.value===value);
+          if(select)select.value=valid?value:'all';
+          if(!valid && value!=='all')ignored.push(key);
         }
         document.getElementById('register-processing-filter')?.dispatchEvent(new Event('change',{bubbles:true}));
         currentPage=view.page;pageSize=view.size;sizeSelect.value=String(pageSize);

@@ -582,6 +582,52 @@ def check_public_research_contract(profile: dict[str, Any]) -> None:
         fail("public_research_private_spans")
 
 
+def check_paper_taxonomy_contract(profile: dict[str, Any]) -> None:
+    """Keep reading suggestions distinct from scientific classifications and decisions."""
+    from scripts.curation import build_paper_taxonomy as taxonomy, taxonomy_rules
+
+    module = load_json(ROOT / "ontology/modules/paper-taxonomy.json")
+    if (module["profile_version"] != profile["version"]
+            or module["class"] != "AssistantRecommendation" or module["target_class"] != "CandidateRecord"
+            or {module["class"], module["target_class"]} - set(profile["classes"])
+            or module.get("scientific_decision") is not False or module.get("calibration_evidence") is not False
+            or module["public_artifact"] != "site/paper-taxonomy.json"
+            or module["method"] != taxonomy.METHOD):
+        fail("paper_taxonomy_scope_drift")
+
+    codebook = load_json(ROOT / module["codebook"])
+    labels = {item["code"]: item["label"] for item in codebook["categories"]}
+    if (module["category_enum"] != "ClinicalContributionEnum"
+            or enum_values(profile, module["category_enum"]) != set(labels)
+            or labels != taxonomy_rules.LABELS or len(labels) != len(codebook["categories"])
+            or codebook["version"] != taxonomy.CODEBOOK):
+        fail("paper_taxonomy_vocabulary_drift")
+
+    routes = module["review_routes"]
+    if routes != {"proposed": ["routine", "sample"], "outside_framework": ["routine", "sample"],
+                  "conflict": ["exception"], "insufficient_evidence": ["await_source"],
+                  "unavailable": ["await_source"]}:
+        fail("paper_taxonomy_routing_drift")
+    # Validate the current projection in memory, including on a clean checkout before Pages builds.
+    payload = taxonomy.build_payload(ROOT)
+    fields, envelope = module["public_fields"], module["envelope_fields"]
+    if (set(envelope) != set(payload) or set(fields) != taxonomy.FIELDS
+            or not all(semantic_target_valid(v, profile) for v in [*fields.values(), *envelope.values()])
+            or fields["id"] != "candidate_id" or fields["status"] != "schema:creativeWorkStatus"
+            or fields["review"] != "schema:additionalType" or payload["schemaVersion"] != 1
+            or payload["method"] != module["method"] or payload["codebook"] != codebook["version"]):
+        fail("paper_taxonomy_mapping_drift")
+    for row in payload["records"]:
+        if set(row) != taxonomy.FIELDS or row["review"] not in routes.get(row["status"], []):
+            fail("unmapped_paper_taxonomy_record")
+        if row["status"] == "proposed":
+            codes = [row["primary"], *row["secondary"]]
+            if not row["evidence"] or len(set(codes)) != len(codes) or set(codes) - labels.keys():
+                fail("invalid_paper_taxonomy_suggestion")
+        elif row["primary"] is not None or row["secondary"]:
+            fail("paper_taxonomy_abstention_has_category")
+
+
 def check_delivery_contract(profile: dict[str, Any]) -> None:
     """Check every additive delivery table, public/import field and assessed-fact role."""
     def valid_slot(value: str) -> bool:
@@ -645,6 +691,7 @@ def validate_all(*, quiet: bool = False) -> dict[str, int | str]:
     check_extraction_relations(profile)
     check_annotation_archive(profile)
     check_public_research_contract(profile)
+    check_paper_taxonomy_contract(profile)
     check_delivery_contract(profile)
     check_surveillance_source_policy(profile)
     check_intake_access_contract(profile)

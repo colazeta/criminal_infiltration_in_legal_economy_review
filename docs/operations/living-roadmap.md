@@ -42,6 +42,13 @@ register to conclude which financial indicators reliably identify infiltration.
    prompt version. Human acceptance, eligibility, identity and publication
    remain separate decisions.
 
+## Classification workload
+
+Use the [automatic suggestions and exceptions](automatic-taxonomy.md) to plan
+reading. After calibration, the owner authorises definitive agreement on
+contribution categories with a correction mechanism. Keep assessment
+validation, inclusion and identity separate.
+
 ## Reproducible baseline
 
 The audit began on `93e822b`. The table uses the repository data at

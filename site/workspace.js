@@ -2,14 +2,14 @@
 (() => {
   'use strict';
   const DEFAULTS = {query:'',year:'all',author:'all',venue:'all',review:'all',access:'all',sort:'newest',content:'all',category:'all',page:1,size:25,paper:''};
-  const PARAMS = {query:'q',year:'year',author:'author',venue:'venue',review:'review',access:'access',sort:'sort',content:'content',category:'category',page:'page',size:'size',paper:'paper'};
+  const PARAMS = {query:'q',year:'year',author:'author',venue:'venue',review:'review',access:'access',sort:'sort',content:'content',category:'category',taxonomy:'taxonomy',page:'page',size:'size',paper:'paper'};
   const clean = value => typeof value==='string' && value.length<=600 && !/[\u0000-\u001f\u007f]/.test(value) ? value : '';
   function readView(value) {
     const url=new URL(value), result={...DEFAULTS};
     for(const [key,param] of Object.entries(PARAMS)) {
       if(url.searchParams.getAll(param).length!==1)continue;
       const text=clean(url.searchParams.get(param));
-      if(!text)continue;
+      if(!text || key==='taxonomy' && text==='all')continue;
       if(key==='page') {if(/^[1-9]\d{0,4}$/.test(text))result.page=Number(text);}
       else if(key==='size') {if(['25','50','100'].includes(text))result.size=Number(text);}
       else result[key]=text;
@@ -20,6 +20,7 @@
     const url=new URL(base);url.search='';url.hash='';
     for(const [key,param] of Object.entries(PARAMS)) {
       const value=view[key]??DEFAULTS[key];
+      if(key==='taxonomy' && value==='all')continue;
       if(value!==DEFAULTS[key] && clean(String(value)))url.searchParams.set(param,String(value));
     }
     return url;
@@ -58,6 +59,8 @@
       const entries=[];
       const search=controls.querySelector('#register-search');
       if(search?.value.trim())entries.push([search,'Ricerca: '+search.value,'']);
+      const taxonomy=controls.querySelector('#register-taxonomy-filter');
+      if(taxonomy && taxonomy.value!=='all')entries.push([taxonomy,'Tassonomia automatica · '+taxonomy.selectedOptions[0].textContent,'all']);
       for(const select of controls.querySelectorAll('.register-filter-grid select')) {
         if(select.value==='all')continue;
         const label=select.closest('label')?.querySelector('span')?.textContent||'Filtro';
@@ -99,7 +102,7 @@
     function refresh() {
       const focusedId=[...list.querySelectorAll('button')].find(button=>button===document.activeElement)?.getAttribute('aria-controls');
       targets=[{node:body.querySelector('#paper-sheet-title'),label:'Titolo e riferimento'}];
-      for(const [selector,label] of [['.paper-support','Abstract e sintesi'],['.paper-annotations','Note di lettura'],['.paper-research','Contesto della ricerca']]) {
+      for(const [selector,label] of [['.paper-support','Abstract e sintesi'],['.paper-taxonomy','Tassonomia automatica'],['.paper-annotations','Note di lettura'],['.paper-research','Contesto della ricerca']]) {
         const node=body.querySelector(selector);if(!node)continue;
         targets.push({node,label});
         const groups=[...node.children].filter(child=>child.tagName==='DETAILS'&&!child.hidden);

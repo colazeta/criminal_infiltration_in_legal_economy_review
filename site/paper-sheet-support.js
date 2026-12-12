@@ -123,10 +123,13 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
     try {
-      const response = await fetch("./paper-support.json", { cache: "no-store", signal: controller.signal });
+      const response = await fetch("./paper-support.json", { cache: "no-store", credentials: "omit", signal: controller.signal });
       if (!response.ok) throw new Error("support_unavailable");
       const support = selectRecord(await response.json(), record);
-      if (isCurrent()) render(parent, support, record);
+      if (isCurrent()) {
+        render(parent, support, record);
+        return support;
+      }
     } catch (_) {
       if (isCurrent()) {
         parent.replaceChildren(el("h3", "Abstract e metadati arricchiti"), el("p", "Non è stato possibile verificare i dati aggiornati della scheda. Questo non significa che l’abstract sia assente. Ricarica la pagina e riapri la scheda."));
