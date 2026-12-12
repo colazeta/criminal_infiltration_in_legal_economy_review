@@ -15,6 +15,7 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     environment: curator-production
+    timeout-minutes: 5
     steps:
       # Resolve the same unique account as deployment; never activate, migrate or publish.
       - name: Checkout repository
@@ -29,7 +30,9 @@ jobs:
         run: python3 -m scripts.architecture.storage_quota
 
       - name: Read closed service status without raw Worker logs
-        if: always()
+        # An automatic quota observation must remain possible when nonce reads
+        # are unavailable. Only a deliberate manual run also contacts the store.
+        if: always() && github.event_name == 'workflow_dispatch'
         env:
           CURATOR_SESSION_SECRET: ${{ secrets.CURATOR_SESSION_SECRET }}
         run: |
