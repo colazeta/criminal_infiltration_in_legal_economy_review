@@ -53,7 +53,7 @@ export async function archiveBackupPage(env,storage,request,pagination=new Map()
   let page;
   if(request.part==='catalogue'){
     if(Object.keys(request).length!==1)fail();
-    const {counts,schema,digests,schema_sha256,state_sha256}=await databaseSnapshot(env.REVIEW_DB);
+    const {counts,schema,digests,schema_sha256,state_sha256}=await databaseSnapshot(env.REVIEW_DB,new Set());
     page={part:'catalogue',counts,schema,digests,schema_sha256,state_sha256,
       kv_exclusions:['nonce:','probe:'],scope:'entire_enrichment_store',
       other_stores_included:false,alarm:await storage.getAlarm()};

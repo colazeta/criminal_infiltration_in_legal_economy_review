@@ -15,12 +15,20 @@ import annotationMigration from './annotation-archive-migration.json' with {type
 import {auditAnnotations,readPublicAnnotations} from './annotation-archive.js';
 
 const LIMIT=100000;
+const CENSUS_CHAR_LIMIT=32_000_000;
 export const ARCHIVE_TABLES=[base,schedule,adjudication,delivery,relations,annotationMigration].flatMap(m=>[...m.sql.matchAll(/CREATE TABLE(?: IF NOT EXISTS)? (\w+)/g)].map(x=>x[1])).sort();
 const EXPECTED=ARCHIVE_TABLES;
 const CHILDREN={studies:['study_id'],datasets:['dataset_id','study_id'],analyses:['analysis_id','study_id'],variable_uses:['variable_use_id','analysis_id'],findings:['finding_id','analysis_id']};
 const S=(db,sql,...values)=>db.prepare(sql).bind(...values);
 const rows=async(db,sql,...values)=>(await S(db,sql,...values).all()).results;
-const stableRows=values=>[...values].sort((a,b)=>canonicalJson(a).localeCompare(canonicalJson(b),'en'));
+// These are the only SQL rows consumed directly by the integrity checks below.
+// Every table, including the rest, is counted and hashed on both passes.
+const AUDIT_ROWS=new Set([
+  'enrichment_targets','enrichment_inputs','enrichment_sources','enrichment_proposals',
+  'enrichment_documents','enrichment_bibliography_snapshots','enrichment_framework_proposals',
+  ...Object.keys(CHILDREN).map(group=>'enrichment_'+group),
+]);
+const compareRows=new Intl.Collator('en').compare;
 
 // Diagnostic names come only from the public ontology/migration allowlist.
 // An unexpected private table name is represented by a digest, never returned.
@@ -37,29 +45,47 @@ export async function architectureSchema(env){
     schema_sha256:await sha256(canonicalJson(schema)),private_content_exported:false};
 }
 
-export async function databaseSnapshot(db){
+export async function archiveSchema(db){
   // Cloudflare's documented __cf_kv and workerd's _cf_KV/_cf_EXTERNALS/_cf_METADATA are
   // platform tables. Their bodies must be read through the KV API, never SQL.
   // No wildcard excludes application tables from the completeness check.
   const schema=await rows(db,"SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' AND name NOT IN ('__cf_kv','_cf_KV','_cf_EXTERNALS','_cf_METADATA') ORDER BY type,name");
   const tables=schema.filter(r=>r.type==='table').map(r=>r.name).sort();
   if(canonicalJson(tables)!==canonicalJson(EXPECTED))throw Error('architecture_schema_set_mismatch');
-  const data={},counts={},digests={};let bytes=0;
-  for(const table of tables){
+  return {schema,schema_sha256:await sha256(canonicalJson(schema))};
+}
+
+export async function databaseSnapshot(db,retainTables=null){
+  const {schema,schema_sha256}=await archiveSchema(db);
+  const data={},counts={},digests={};
+  let remaining=CENSUS_CHAR_LIMIT;
+  for(const table of EXPECTED){
     const values=await rows(db,`SELECT * FROM ${table} LIMIT ${LIMIT+1}`);
     if(values.length>LIMIT)throw Error('architecture_population_limit');
-    const encoded=canonicalJson(stableRows(values));bytes+=encoded.length;
-    if(bytes>16000000)throw Error('architecture_population_limit');
-    data[table]=values;counts[table]=values.length;
-    digests[table]=await sha256(encoded);
+    counts[table]=values.length;
+    if(retainTables===null||retainTables.has(table))data[table]=values;
+
+    // Canonicalise once per row. Stable English collation and literal JSON
+    // delimiters reproduce the original canonical array including duplicates.
+    // Charge brackets and separators before allocating the joined string.
+    remaining-=2+Math.max(0,values.length-1);
+    if(remaining<0)throw Error('architecture_population_limit');
+    const encoded=values.map(value=>{
+      const text=canonicalJson(value);
+      remaining-=text.length;
+      if(remaining<0)throw Error('architecture_population_limit');
+      return text;
+    });
+    encoded.sort(compareRows);
+    digests[table]=await sha256('['+encoded.join(',')+']');
   }
-  return {data,counts,schema,digests,schema_sha256:await sha256(canonicalJson(schema)),state_sha256:await sha256(canonicalJson(digests))};
+  return {data,counts,schema,digests,schema_sha256,state_sha256:await sha256(canonicalJson(digests))};
 }
 
 export async function auditArchitecture(env){
   const db=env.REVIEW_DB;
   if(!db||!env.REVIEW_EVIDENCE||!env.REVIEW_DOCUMENTS)throw Error('private_storage_required');
-  const before=await databaseSnapshot(db),issues={};
+  const before=await databaseSnapshot(db,AUDIT_ROWS),issues={};
   const flag=(code,n=1)=>{if(n)issues[code]=(issues[code]||0)+n};
   const fk=await S(db,'PRAGMA foreign_keys').first();
   if(Number(fk?.foreign_keys)!==1)flag('foreign_keys_disabled');
@@ -152,7 +178,7 @@ export async function auditArchitecture(env){
       checked++;
     }catch{flag('public_projection_invalid')}
   }
-  const after=await databaseSnapshot(db);
+  const after=await databaseSnapshot(db,new Set());
   if(before.state_sha256!==after.state_sha256||before.schema_sha256!==after.schema_sha256)throw Error('architecture_state_changed');
   return {contract:'CILE-ARCHITECTURE-AUDIT-1',commit:env.DEPLOY_COMMIT,
     backend:'durable_object_sqlite',scope:'entire_enrichment_store',complete:true,

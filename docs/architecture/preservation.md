@@ -94,3 +94,33 @@ The application-level rehearsal verifies reconstructibility of the data and
 adapters. It is not a claim that Cloudflare point-in-time recovery has been tested.
 Production replacement and cross-store recovery remain gated until their actual
 execution is evidenced.
+
+## Recovery for the 53d727e deployment
+
+The [failed pre-deployment capture](https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/actions/runs/48948500454)
+and [population audit](https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/actions/runs/48948535583)
+identified a catalogue capacity failure. Installing a larger reader first would
+leave the current store unprotected. For that deployed SHA alone the protected
+runner checks byte-identical migrations and the configured curator, then reads
+the existing authenticated schema inventory and encrypted SQL/KV pages. It
+requires all 46 application tables, no unexpected tables, an unchanged live
+schema digest and two matching complete SQL and KV scans. Every SQL table is
+read through a short final page, including empty tables. Both scans are bounded
+at 100,000 rows per table and 32 million canonical JSON characters in aggregate.
+The retained bundle is limited to 300 MB. Any failure blocks deployment.
+
+Only the two catalogue envelopes are assembled and encrypted by the protected
+runner. They carry the explicit provenance marker `runner_double_scan_v1`.
+The application schema is reconstructed from the pinned migrations and checked
+against its known digest. The separate observed digest includes platform tables.
+This recovery cannot observe the live alarm position. It records that limitation
+explicitly and preserves the actual schedule and lease rows. The restore checks
+all rows, retained objects, hashes, relationships, annotation history and
+integrity, first in memory and again from the exact encrypted file. The isolated
+store uses the reviewed deployment configuration for authorisation checks.
+No production restore or authority change is performed.
+
+Other deployments use their own archived capture code. The revised catalogue
+hashes each row once, discards unneeded rows and enforces the same expanded
+bounds. A future limit breach requires a new diagnosis. No automatic fallback,
+truncation, extension to another revision or retry on unchanged input is allowed.

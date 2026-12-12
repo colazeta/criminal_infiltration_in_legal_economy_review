@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup,request} from './enrichment-store.test.js';
 import {syncTargets,saveSource} from '../src/paper-enrichment.js';
-import {auditArchitecture} from '../src/architecture-audit.js';
-import {sha256} from '../src/review-v2.js';
+import {ARCHIVE_TABLES,archiveSchema,auditArchitecture,databaseSnapshot} from '../src/architecture-audit.js';
+import {archiveBackupPage,openBackupPage} from '../src/archive-preservation.js';
+import {canonicalJson,sha256} from '../src/review-v2.js';
 
 const record={id:'CAND-AUDIT-001',title:'Synthetic architecture fixture',doi:'',sourceLinks:['https://example.org/audit']};
 async function fixture(){const x=setup();await x.core.ready;x.runtime=await x.core.environment();await syncTargets(x.runtime,{schemaVersion:1,records:[record]},Date.now());x.target=x.db.prepare('SELECT * FROM enrichment_targets').get();return x}
@@ -64,4 +65,66 @@ test('failed private operation returns a closed code rather than private excepti
  x.core.environment=async()=>{throw Error('PRIVATE source body and identity')};
  const response=await x.core.machine(await request({operation:'architecture-audit'}));
  assert.equal(response.status,503);assert.deepEqual(await response.json(),{error_code:'architecture_audit_failed'});x.core.environment=original;
+});
+
+test('selective retention preserves the previous canonical table, state and schema digests',async()=>{
+ const x=await fixture();
+ try{
+  const insert=x.db.prepare("INSERT INTO enrichment_runs VALUES (?,'test',?,'now',NULL,'now','empty',NULL,NULL)");
+  for(const id of ['z','È','e\u0300','a','A','雪','"','\n'])insert.run(id,id);
+  const oldDigests={};
+  for(const table of ARCHIVE_TABLES){
+   const rows=x.db.prepare(`SELECT * FROM ${table}`).all();
+   rows.sort((a,b)=>canonicalJson(a).localeCompare(canonicalJson(b),'en'));
+   oldDigests[table]=await sha256(canonicalJson(rows));
+  }
+  const retained=await databaseSnapshot(x.runtime.REVIEW_DB,new Set(['enrichment_targets']));
+  assert.deepEqual(Object.keys(retained.data),['enrichment_targets']);
+  assert.deepEqual(retained.digests,oldDigests);
+  assert.equal(retained.state_sha256,await sha256(canonicalJson(oldDigests)));
+  const schema=await archiveSchema(x.runtime.REVIEW_DB);
+  assert.deepEqual(schema.schema,retained.schema);
+  assert.equal(schema.schema_sha256,await sha256(canonicalJson(retained.schema)));
+  x.db.exec("UPDATE enrichment_runs SET status='failed'");
+  const updated=await databaseSnapshot(x.runtime.REVIEW_DB,new Set());
+  assert.deepEqual(updated.data,{});
+  assert.notEqual(updated.state_sha256,retained.state_sha256);
+ }finally{x.db.close()}
+});
+
+test('the encrypted catalogue and complete audit cover over 16M characters and reject over 32M in aggregate',async()=>{
+ const x=await fixture();
+ try{
+  const text='x'.repeat(10_000);
+  const run=x.db.prepare("INSERT INTO enrichment_runs VALUES (?,'test',?,'now',NULL,'now','empty',NULL,?)");
+  for(let i=0;i<1600;i++)run.run(String(i),String(i),text);
+  const snapshot_id=crypto.randomUUID();
+  const envelope=await archiveBackupPage(x.runtime,x.storage,{part:'catalogue',snapshot_id});
+  const catalogue=await openBackupPage(envelope,x.runtime.SESSION_SECRET,x.runtime.DEPLOY_COMMIT,snapshot_id);
+  assert.deepEqual(Object.keys(catalogue.counts).sort(),ARCHIVE_TABLES);
+  assert.equal(catalogue.counts.enrichment_runs,1600);
+  const audit=await auditArchitecture(x.runtime);
+  assert.equal(audit.integrity_verified,true);
+  assert.equal(audit.state_sha256,catalogue.state_sha256);
+  assert.deepEqual(audit.counts,catalogue.counts);
+  // Neither table alone exceeds the cap. The joint census must still halt.
+  const cite=x.db.prepare("INSERT INTO enrichment_citation_observations VALUES (?,?,?,'Fixture','incoming',?,'cited','snapshot',?,'now')");
+  for(let i=0;i<1600;i++)cite.run(String(i),x.target.target_id,x.target.input_sha256,String(i),text);
+  await assert.rejects(databaseSnapshot(x.runtime.REVIEW_DB,new Set()),/architecture_population_limit/);
+ }finally{x.db.close()}
+});
+
+test('a table over the row limit stops the census before any partial digest is accepted',async()=>{
+ const x=await fixture();
+ try{
+  const original=x.storage.sql.exec;
+  x.storage.sql.exec=function(sql,...args){
+   if(sql.startsWith('SELECT * FROM enrichment_runs ')){
+    assert.match(sql,/LIMIT 100001$/);
+    return {toArray:()=>new Array(100001).fill({})};
+   }
+   return original.call(this,sql,...args);
+  };
+  await assert.rejects(databaseSnapshot(x.runtime.REVIEW_DB,new Set()),/architecture_population_limit/);
+ }finally{x.db.close()}
 });
