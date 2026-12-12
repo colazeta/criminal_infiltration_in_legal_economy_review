@@ -167,3 +167,55 @@ reading notes from GitHub comments. Missing data, withheld conflicts and failed
 verification have separate messages. Single-note groups are accessible from
 the desktop and mobile contents list. A changed or closed sheet discards late
 responses. No new scheduler or automatic publication authority is introduced.
+
+## Verifying the December pilot
+
+Before resuming the paused review, require evidence of an actual write and
+readback through the existing private store. The [13-field supplement](https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/issues/238#issuecomment-7647851512)
+for the [verified seed](../../config/verified-document-seed.json) is already
+on GitHub. Do not post it again. The ingestion attempt
+[stopped without a receipt](https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/actions/runs/48950360825).
+Check current heads through normal idempotent reconciliation before assuming
+that any write failed.
+
+The delivery check reads five candidate projections including this seed,
+verifies the closed envelope and recomputes its SHA-256. For the two unchanged
+source comments of 16 September and 12 December the locally calculated
+**expected** values for `annotation_sample` are
+
+```json
+{
+  "seed_reading_count": 2,
+  "seed_conflicts": 0,
+  "seed_public_revision": "f0438bf4a48c1af94723852433cc8b2758ef34c4160f406f43872d85084da05b"
+}
+```
+
+These expectations are not a receipt. Require a successful authenticated
+ingestion, verified replay, a clean full audit, a matching live digest and
+encrypted restore verification for the same deployment. Stop on any mismatch.
+If the inputs change, reconcile their provenance before computing a new
+expectation. Keep source bodies and internal identifiers out of deployment logs.
+This proves delivery of unreviewed reading support only. Formal reference,
+comparison, completion and scientific decisions each need their own receipts.
+
+## Read budget and integrity
+
+The [12 December account measurement](https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/actions/runs/48950715577)
+covered all objects. It cannot attribute a quota failure to a specific object.
+Use the [provider's daily limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)
+and a fresh authenticated observation to decide when to resume.
+
+Lookup keys include cycle, namespace and candidate. Read citation coverage
+once per page or audit and retain the exact target and current input pair.
+Keep per-paper approval and historical evidence checks independent. Rebuild
+the annotation graph along indexed section and field keys. Reject mismatched
+class owners and dangling or unrelated comment heads, including private
+revisions. Keep the two reads around reconstruction and stop on drift.
+
+On a synthetic 295-candidate fixture with 590 coverage rows, 8,247 citation
+observations and no proposals, the public audit used 1,775 SQL statements
+instead of 2,364. Six index pages used 1,799 instead of 2,383.
+These are local statement counts, excluding adapter bookkeeping. Measure
+production row reads separately. The regression tests check query plans,
+revision parity, coverage reads, isolation, conflicting heads and overflow.
