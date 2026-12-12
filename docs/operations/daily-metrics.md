@@ -3,8 +3,15 @@
 Questa pagina spiega quali numeri vengono raccolti dalla sorveglianza accademica
 quotidiana, come vengono calcolati e che cosa **non** possono dimostrare. La
 [pagina pubblica delle statistiche](https://colazeta.github.io/criminal_infiltration_in_legal_economy_review/stats.html)
-mostra soltanto aggregati; titoli e metadati dei candidati restano nelle issue di
-intake.
+mostra i dati aggregati della ricerca. Il [registro provvisorio](paper-register.md)
+espone separatamente i soli campi bibliografici autorizzati.
+
+Il monitor verifica la presenza del batch programmato per l’ultima data
+conclusa a Roma. Un esito parziale o fallito documenta un tentativo. Un
+batch straordinario non sostituisce quello programmato. I giorni precedenti
+restano nel calendario e il giorno in corso può essere ancora aperto. Il solo
+identificativo giornaliero non distingue le due finestre di ricerca. Per
+verificarle occorrono i rispettivi checkpoint e i risultati delle query.
 
 ## A quale domanda rispondono?
 
