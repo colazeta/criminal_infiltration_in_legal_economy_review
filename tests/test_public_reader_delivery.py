@@ -10,6 +10,7 @@ from scripts.curation.verify_published_register import verify_sheet_support, REN
 from scripts.curation.build_paper_register import build_payload as build_register
 from scripts.curation.build_paper_support import build_payload
 from scripts.curation.build_paper_taxonomy import build_payload as build_taxonomy
+from scripts.metrics.atlas_places import build_payload as build_places
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = 'https://example.test/project/data/paper-register.json'
@@ -25,9 +26,11 @@ class PublicReaderDeliveryTests(unittest.TestCase):
         register = build_register(ROOT)
         support = build_payload(ROOT, register)
         self.taxonomy = build_taxonomy(ROOT, register, support)
+        self.places = build_places(ROOT, register, support, self.taxonomy)
         self.register_path.write_text(json.dumps(register))
         (self.site / 'paper-support.json').write_text(json.dumps(support))
         (self.site / 'paper-taxonomy.json').write_text(json.dumps(self.taxonomy))
+        (self.site / 'atlas-places.json').write_text(json.dumps(self.places))
         for name in RENDERER_ASSETS:
             (self.site / name).write_bytes((ROOT / 'site' / name).read_bytes())
 
@@ -37,10 +40,36 @@ class PublicReaderDeliveryTests(unittest.TestCase):
     def test_receipt_attests_navigation_and_layout_bytes(self):
         with patch('scripts.curation.verify_published_register.public_bytes', self.served):
             receipt = verify_sheet_support(URL, self.register_path)
-        self.assertTrue({'paper-taxonomy.js', 'paper-sheet-manual.js'} <= receipt['renderer_assets'].keys())
+        self.assertTrue({'paper-taxonomy.js', 'paper-sheet-manual.js', 'atlas.html', 'atlas.js',
+                         'atlas-model.js', 'atlas.css', 'atlas-world.json', 'atlas-affiliations.json'}
+                        <= receipt['renderer_assets'].keys())
         for name in RENDERER_ASSETS:
             self.assertEqual(receipt['renderer_assets'][name],
                              hashlib.sha256((ROOT / 'site' / name).read_bytes()).hexdigest())
+
+    def test_atlas_receipt_distinguishes_synopsis_places_and_affiliations(self):
+        with patch('scripts.curation.verify_published_register.public_bytes', self.served):
+            receipt = verify_sheet_support(URL, self.register_path)
+        places = receipt['atlas_synopsis_places']
+        self.assertEqual(places['method'], self.places['method'])
+        self.assertEqual(places['served_records'], len(self.places['records']))
+        self.assertEqual(places['distinct_countries'],
+                         len({p['country'] for r in self.places['records'] for p in r['places']}))
+        snapshot = json.loads((self.site / 'atlas-affiliations.json').read_text())
+        self.assertEqual(receipt['atlas_affiliations']['snapshot_date'], snapshot['checkedAt'])
+        self.assertEqual(receipt['atlas_affiliations']['snapshot_records'], len(snapshot['records']))
+
+    def test_stale_place_file_fails_even_if_the_same_local_file_is_served(self):
+        self.places['method'] = 'obsolete'
+        stale = json.dumps(self.places).encode()
+        def altered(url):
+            return stale if url.endswith('/atlas-places.json') else self.served(url)
+        with patch('scripts.curation.verify_published_register.public_bytes', altered):
+            with self.assertRaisesRegex(ValueError, 'atlas synopsis places mismatch'):
+                verify_sheet_support(URL, self.register_path)
+            (self.site / 'atlas-places.json').write_bytes(stale)
+            with self.assertRaisesRegex(ValueError, 'atlas synopsis places mismatch'):
+                verify_sheet_support(URL, self.register_path)
 
     def test_receipt_counts_only_delivered_preliminary_suggestions(self):
         body = json.dumps(self.taxonomy, ensure_ascii=False, sort_keys=True).encode()

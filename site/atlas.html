@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlante della ricerca · Criminal Infiltration</title>
+  <meta name="description" content="Esplora i paper sull’infiltrazione criminale nell’economia legale per ateneo, paese di affiliazione, territorio, contributo e anno.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%230e2b30'/%3E%3Cg fill='none' stroke='%23c9fa87' stroke-width='2'%3E%3Ccircle cx='21' cy='21' r='14'/%3E%3Cellipse cx='21' cy='21' rx='7' ry='14' transform='rotate(35 21 21)'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./atlas.css?v=1">
+  <link rel="stylesheet" href="./application.css?v=sections-20260929">
+  <script src="./paper-taxonomy.js?v=orientation-1" defer></script>
+  <script src="./atlas-model.js?v=1" defer></script>
+  <script src="./atlas.js?v=1" defer></script>
+</head>
+<body class="atlas">
+  <a class="skip" href="#main">Vai ai dati</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="identity" href="./index.html">
+        <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(32 20 20)"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="7"/><path d="M3 20h34"/></g><circle cx="31" cy="12" r="4" fill="#138674" stroke="#fff" stroke-width="1.8"/></svg>
+        <span>Criminal Infiltration<small>Living literature review</small></span>
+      </a>
+      <nav aria-label="Navigazione principale"><a href="./index.html">Archivio</a><a href="./database.html">Database</a><a href="./stats.html">Statistiche</a><a href="./method.html">Metodo</a><a href="./model.html">Modello</a><a href="./curate.html">Curatore</a></nav>
+      <a class="current" href="./atlas.html" aria-current="page">Atlante</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="heading">
+      <div>
+        <h1>Atlante della ricerca</h1>
+        <p>Infiltrazione criminale nell’economia legale · <a href="#notes">Registro provvisorio</a></p>
+      </div>
+      <div class="actions">
+        <button id="copy" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></svg>Copia vista</button>
+        <button id="export" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Esporta CSV</button>
+      </div>
+    </div>
+    <div id="feedback" role="status" hidden></div>
+    <p id="loading" role="status">Verifica delle schede in corso…</p>
+    <div id="explorer" hidden>
+      <section class="toolbar" aria-label="Filtri della selezione">
+        <div class="inputs">
+          <label class="find"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" maxlength="160" placeholder="Titolo, autore, rivista o DOI" aria-label="Titolo, autore, rivista o DOI"></label>
+          <div class="years"><select id="from" aria-label="Dall’anno"></select><span>–</span><select id="to" aria-label="Fino all’anno"></select></div>
+          <select id="category" aria-label="Categoria primaria proposta"></select>
+          <button id="reset">Azzera</button>
+        </div>
+        <a href="#papers" class="jump"><span id="selection" aria-live="polite"></span> <span aria-hidden="true">↓</span></a>
+        <div id="chips" hidden></div>
+      </section>
+      <section class="panorama" aria-labelledby="map-title">
+        <div class="carto">
+          <div class="map-tools">
+          <div id="modes" aria-label="Contenuto della mappa" role="group">
+            <button data-mode="country" aria-pressed="true">Affiliazioni</button>
+            <button data-mode="place" aria-pressed="false">Territori nelle sintesi</button>
+            <button data-mode="network" aria-pressed="false">Connessioni</button>
+          </div>
+          <div class="time-tools">
+            <button id="europe" aria-pressed="false">Europa</button>
+            <button id="play" aria-pressed="false">Nel tempo</button>
+          </div>
+          </div>
+          <div id="map-box">
+            <svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 500" role="img" aria-label="Mappa del mondo. Gli stessi dati sono disponibili nell’elenco dei paesi."></svg>
+            <div class="zooms"><button id="in" aria-label="Ingrandisci mappa">+</button><button id="out" aria-label="Riduci mappa">−</button><button id="fit" aria-label="Mostra tutto il mondo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div>
+          </div>
+          <div class="map-foot"><div id="legend"></div><a href="#notes">Natural Earth · Equal Earth</a></div>
+        </div>
+        <aside class="ranking">
+          <h2 id="map-title">Paesi di affiliazione</h2>
+          <p id="map-info"></p>
+          <div id="countries" class="scroll" tabindex="0" aria-label="Distribuzione geografica"></div>
+          <p id="map-note"></p>
+        </aside>
+      </section>
+      <section class="timeline pane" aria-labelledby="time-title">
+        <div class="barhead">
+          <h2 id="time-title">Anno di pubblicazione</h2>
+          <button class="link" id="unknown-year"></button>
+        </div>
+        <div id="years" aria-label="Record per anno"></div>
+        <p class="hint" id="time-note"></p>
+      </section>
+      <div class="duo">
+        <section id="universita" class="pane" aria-labelledby="institutions-title">
+          <div class="barhead"><h2 id="institutions-title">Affiliazioni</h2><select id="kind" aria-label="Tipo di istituzione"><option value="education">Università e alta formazione</option><option value="all">Tutte le istituzioni</option><option value="other">Altri enti</option></select></div>
+          <p id="institution-note" class="hint"></p>
+          <input type="search" id="find-inst" placeholder="Cerca un’istituzione" aria-label="Cerca un’istituzione" maxlength="110">
+          <div class="scroll" id="institutions" tabindex="0" aria-label="Record per istituzione"></div>
+        </section>
+        <section id="categorie" class="pane" aria-labelledby="coding-title">
+          <div class="barhead"><h2 id="coding-title">Contributo principale</h2><a class="link" href="./index.html?taxonomy=proposed">Vedi proposte →</a></div>
+          <p id="coding-note" class="hint"></p>
+          <div id="categories"></div>
+          <button id="uncoded" class="link"></button>
+        </section>
+      </div>
+      <section class="pane" id="cross" aria-labelledby="cross-title">
+        <div class="barhead">
+          <h2 id="cross-title">Paesi, enti e temi di ricerca</h2>
+          <select id="axis" aria-label="Incrocia le categorie con"><option value="country">Paesi di affiliazione</option><option value="place">Territori nelle sintesi</option><option value="institution">Istituzioni</option></select>
+        </div>
+        <p class="hint" id="cross-note"></p>
+        <div id="matrix" class="scroll" tabindex="0" aria-label="Distribuzione delle proposte per categoria e dimensione scelta"></div>
+      </section>
+      <section id="papers" class="pane" aria-labelledby="papers-title">
+        <div class="barhead"><h2 id="papers-title">Paper della selezione</h2><a href="#main" class="link">Torna ai filtri ↑</a></div>
+        <p class="hint" id="paper-note"></p>
+        <ol id="list"></ol>
+        <div id="pagination"><button id="prev">← Precedenti</button><span id="position"></span><button id="next">Successivi →</button></div>
+      </section>
+      <details id="notes" class="pane">
+        <summary>Fonti, copertura e criteri di lettura</summary>
+        <div class="source-grid">
+          <div><h3>Quali pubblicazioni?</h3><p>Ogni unità è una scheda del <a href="./index.html">registro provvisorio</a>. Sono possibili più versioni dello stesso studio. Le proposte automatiche descrivono il contributo principale sulla base delle sintesi disponibili. La validazione e l’inclusione nel corpus seguono un percorso separato.</p></div>
+          <div><h3>Dove lavorano gli autori?</h3><p id="date"></p><p>Il paese è quello attribuito all’ente da OpenAlex. Può non coincidere con il singolo campus. Ogni istituzione e ogni paese contano al massimo una volta per scheda. Una linea unisce due paesi presenti nello stesso paper, anche quando si tratta di un singolo autore con più affiliazioni. Non dimostra una collaborazione fra autori.</p></div>
+          <div><h3>Quale territorio compare?</h3><p>I territori sono ipotesi ricavate da frasi che collegano esplicitamente un paese all’oggetto della ricerca nelle sintesi con fonte. Una città da sola non determina il paese. Per le aree di studio documentate nelle analisi consulta le <a href="./stats.html">statistiche scientifiche</a>.</p></div>
+          <div><h3>Come si leggono le distribuzioni?</h3><p>Un paper può avere più paesi e istituzioni. I totali di riga possono quindi superare il numero di schede. Le assenze di dati riflettono anche la copertura delle fonti. Le barre dei paesi e degli enti sono in scala rispetto al primo valore della lista. La scala di colore della mappa si adatta alla selezione. La sequenza temporale mostra il totale cumulato fino all’anno indicato e lascia fuori le schede senza data. I confini sono indicativi. Cartografia <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>, proiezione Equal Earth.</p></div>
+        </div>
+      </details>
+    </div>
+  </main>
+  <div id="shortcuts" hidden>
+    <a href="#main" aria-label="Torna ai filtri">Filtri ↑</a>
+    <a id="show-papers" href="#papers"></a>
+    <button id="clear" type="button">Azzera</button>
+  </div>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <footer class="wrap"><a href="./index.html">Criminal Infiltration · Archivio</a><a href="./method.html">Metodo →</a></footer>
+</body>
+</html>
