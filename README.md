@@ -1,7 +1,7 @@
-# Criminal Infiltration Literature Archive
+# Criminal infiltration in the legal economy
 
 A searchable, governed archive of scholarly work on **criminal infiltration in
-the legal economy**.
+the legal economy**. This living curated evidence map makes no claim to complete coverage or saturation.
 
 - [Public archive](https://colazeta.github.io/criminal_infiltration_in_legal_economy_review/)
 - [Broader AML collection](https://colazeta.github.io/criminal_infiltration_in_legal_economy_review/aml.html)
@@ -12,14 +12,23 @@ the legal economy**.
 - [Documentation index](docs/README.md)
 - [How to contribute](CONTRIBUTING.md)
 
-The repository's primary product is the public publication index. The review
-protocol, screening history and controlled update process make that index
-traceable. It is a **living curated evidence map**, not a claim that the
-literature is already complete or saturated.
+## Where the review stands
+
+Start with the [living roadmap and verified baseline](docs/operations/living-roadmap.md).
+It distinguishes provisional records, evidence available for reading, completed
+assessments, validation and the approved corpus. Reproduce the local counts
+for the current checkout with `python3 -B -m scripts.metrics.review_progress --as-of 2026-12-12`.
+The date anchors queue age. For a historical result, check out the stated revision.
+Private results require their own authenticated receipts.
 
 ## What becomes public
 
-A work appears on the site only when all publication gates pass:
+The [operational register](docs/operations/paper-register.md) displays a closed
+bibliographic projection of provisional candidates. A reading annotation or
+proposed classification can appear as unreviewed support under its own display
+rules. Reviewer notes, private source bytes and internal identifiers stay private.
+
+A work enters the approved review index only when all publication gates pass:
 
 1. it is an included canonical work in `data/registry/papers.csv`;
 2. it has a verified primary identifier and at least one discovery event;
@@ -28,10 +37,6 @@ A work appears on the site only when all publication gates pass:
    an approved relevance note;
 5. its topic belongs to the controlled taxonomy;
 6. the validators find no identity, schema or public-field conflict.
-
-Candidate intake, reviewer notes, rejected works and legacy retrieval files are
-not read by the site builder. Automated discovery can create an intake issue; it
-cannot publish a work.
 
 A work that is `not_eligible` for the infiltration review may still be retained
 in the separately governed broader AML and economic/financial-crime collection.
@@ -63,16 +68,13 @@ plan the next round. The
 [technical reference in English](docs/methodology/expansion-reference.md) keeps
 the provider rules, metrics and audit fields needed for reproducibility.
 
-Automation may create one deduplicated intake issue and one aggregate metrics
-comment per daily batch. It cannot assign canonical IDs, decide eligibility,
-edit registries, declare saturation or publish papers. The
-[daily-metrics guide](docs/operations/daily-metrics.md) explains how successful
-zero-result days, partial runs and failures are kept distinct.
-
-A validated positive intake batch now prepares a separate pull request that
-adds its candidates to `data/curation/review_queue.csv`. After human merge, each
-new row receives an individual GitHub review issue. Intake assessment,
-screening, canonical promotion and publication remain four distinct gates.
+The [single living-review worker](docs/operations/two-lane-delivery.md)
+uses governed query checkpoints, at most one deduplicated intake issue and
+one validated terminal per batch. A [separate repository writer](docs/operations/residual-intake-recovery.md)
+may mechanically preserve provisional records and verify the served register.
+The [daily metrics](docs/operations/daily-metrics.md) distinguish missing,
+partial, failed and successful searches. A daily receipt cannot prove coverage
+of both scouting windows. Scientific decisions remain with the curator.
 
 ## Correcting the archive
 
@@ -84,11 +86,9 @@ evidence-backed decision without leaving the site. Candidate actions
 update only the editorial queue; canonical promotion and publication remain
 separate reviewed changes. A second authenticated workflow handles topic
 changes, exclusions and confirmed duplicate merges for existing canonical
-records. No repository token or candidate metadata is placed in the static
-website artifact or the shared `colazeta.github.io` origin; authenticated
-candidate fields are loaded at runtime from GitHub issues on the dedicated
-Worker origin. Until activation, the workspace fails closed and links to the
-existing authenticated GitHub issue form.
+records. The static register contains only the permitted candidate fields.
+Authentication and private curatorial work use the dedicated Worker origin.
+No repository token is shipped to Pages.
 
 ## Publishing the website
 
@@ -122,9 +122,8 @@ node --test curator-app/test/*.test.js
 python3 -m http.server 8000 --directory site
 ```
 
-Open `http://localhost:8000`. No network request is required to build or browse
-the public archive and aggregate statistics. The authenticated candidate view
-requires a configured GitHub App backend.
+Open `http://localhost:8000`. The static register and aggregate statistics build offline. Live paper sheets
+and the authenticated curator workspace require the deployed service.
 
 ## Scientific boundary
 
@@ -168,4 +167,8 @@ A deployed schema is not proof that the scheduler or a model is active.
 
 ## Current delivery contract
 
-See [two-lane delivery](docs/operations/two-lane-delivery.md): daily incremental discovery; hourly completion-first enrichment; durable query observations; receipt-backed public index, filters and statistics; private original PDF reader and finite bibliography snapshots. This is engineering infrastructure, not a claim that calibration is accepted or all papers have been analysed.
+The [delivery contract](docs/operations/two-lane-delivery.md) assigns both
+Rome scouting windows to one hourly review worker. The private service handles
+mechanical enrichment separately. Complete and reread the best-supported paper
+before expanding the queue. Check the [current operational receipts](docs/operations/living-roadmap.md#operational-receipts)
+before resuming a blocked stage.

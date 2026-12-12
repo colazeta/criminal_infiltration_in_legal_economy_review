@@ -32,6 +32,7 @@ def execution(
         "execution_date": date,
         "new_eligible": new_eligible,
         "eligible_before": eligible_before,
+        "new_unique_candidates": screened,
         "unique_candidates_screened": screened,
         "unresolved_retrieval_failures": failures,
         "new_theme_codes": "0",
@@ -74,6 +75,7 @@ class SaturationCycleTests(unittest.TestCase):
     def test_unresolved_failure_or_new_geography_outcome_disqualifies(self) -> None:
         rows = cycle("R1")
         rows[0]["unresolved_retrieval_failures"] = "1"
+        self.assertFalse(assess_cycles(rows)[0].complete)
         self.assertFalse(assess_cycles(rows)[0].qualifying)
         rows = cycle("R1")
         rows[1]["new_geography_codes"] = "1"
@@ -81,6 +83,34 @@ class SaturationCycleTests(unittest.TestCase):
         rows = cycle("R1")
         rows[2]["new_outcome_codes"] = "1"
         self.assertFalse(assess_cycles(rows)[0].qualifying)
+
+    def test_incomplete_screening_breaks_streak_even_if_totals_balance(self) -> None:
+        rows = cycle("R1") + cycle("R2") + cycle("R3")
+        rows[-1]["new_unique_candidates"] = "101"
+        rows[-2]["new_unique_candidates"] = "99"
+        assessments = assess_cycles(rows)
+        self.assertFalse(assessments[-1].complete)
+        self.assertEqual("forward: incomplete screening", assessments[-1].reason)
+        self.assertEqual(0, trailing_qualifying(assessments))
+
+    def test_missing_or_invalid_new_candidate_count_is_not_zero(self) -> None:
+        for value in (None, "", "NA", "-1", "1.5"):
+            with self.subTest(value=value):
+                rows = cycle("R1")
+                if value is None:
+                    del rows[0]["new_unique_candidates"]
+                else:
+                    rows[0]["new_unique_candidates"] = value
+                result = assess_cycles(rows)[0]
+                self.assertFalse(result.complete)
+                self.assertFalse(result.qualifying)
+
+    def test_zero_candidate_component_is_allowed_but_cannot_add_eligible(self) -> None:
+        rows = cycle("R1")
+        rows[0].update(new_unique_candidates="0", unique_candidates_screened="0")
+        self.assertTrue(assess_cycles(rows)[0].qualifying)
+        rows[0]["new_eligible"] = "1"
+        self.assertFalse(assess_cycles(rows)[0].complete)
 
     def test_exact_two_percent_and_zero_denominator_do_not_qualify(self) -> None:
         rows = cycle("R1")

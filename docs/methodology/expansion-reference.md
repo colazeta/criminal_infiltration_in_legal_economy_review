@@ -204,16 +204,18 @@ scope, sources or query design.
 
 ### Living surveillance
 
-The active recurring Work automation runs a repository intake lane alongside
-the personal research digest:
+The [22 September delivery instruction](../operations/two-lane-delivery.md)
+supersedes the former Exa-only cadence. The one hourly worker at :10 owns
+both Rome scouting windows. For a due unsatisfied window it uses Parallel
+Search by default. Exa is optional when demonstrably available and useful.
+Keep one final provider per completed W1–W7 manifest. Consensus and Scite
+are excluded from scheduled surveillance. Formal-cycle permissions and
+candidate-bound verification have separate [source rules](../governance/sources.md).
 
-- Exa is the sole active discovery source and covers all seven windows;
-- the owner retired Consensus on 2026-09-08; no search, fetch or fallback calls are made;
-- Scite and other approved formal-cycle sources do not alter daily telemetry;
-- GitHub receives at most one idempotent, deduplicated intake issue;
-- GitHub issue #30 receives one aggregate, schema-valid telemetry comment per
-  batch, including successful zero-candidate runs and technical failures;
-- no file, registry, branch, PR, eligibility or publication state is changed.
+Follow the [intake contract](../operations/automation.md) for checkpoints on
+issue #696, at most one deduplicated intake issue and one validated aggregate
+terminal on #30. Record failed or partial coverage explicitly. Only the
+repository writer can materialise provisional candidates.
 
 Surveillance leads enter the next formal cycle. A surveillance run is not an E1–E3
 cycle and cannot support saturation.

@@ -1,6 +1,9 @@
 # Academic intake and hourly hybrid automation
 
-**Current operational source of truth:** `docs/operations/hourly-hybrid-v4.md` (15 September 2026). This file defines the surveillance/intake boundary used when one of the two hourly lanes enters a due `SCOUT` window. It no longer defines a separate daily scheduler or Exa-first provider order.
+Follow the [consolidated delivery contract](two-lane-delivery.md) of 22 September
+2026 and [completion-first v5.1](completion-first-v5.md). The earlier
+[hourly rules](hourly-hybrid-v4.md) apply where those instructions retain them.
+This file covers intake during a due scouting window.
 
 Scientific protocol, eligibility, rights, canonical identity and human acceptance remain governed elsewhere and are not changed by the hourly delivery architecture.
 

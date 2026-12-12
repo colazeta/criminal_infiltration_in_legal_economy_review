@@ -51,28 +51,38 @@ class CycleAssessment:
 def assess_cycle(cycle_id: str, rows: list[dict[str, str]]) -> CycleAssessment:
     components = [(row.get("execution_type") or "").strip() for row in rows]
     completed_at = max((row.get("execution_date") or "").strip() for row in rows)
+
+    def incomplete(reason: str) -> CycleAssessment:
+        return CycleAssessment(cycle_id, completed_at, False, False, None, None, reason)
+
     complete = (
         set(components) == REQUIRED_COMPONENTS
         and len(components) == len(REQUIRED_COMPONENTS)
         and all((row.get("execution_status") or "").strip() == "completed" for row in rows)
     )
     if not complete:
-        return CycleAssessment(
-            cycle_id, completed_at, False, False, None, None, "incomplete cycle"
-        )
+        return incomplete("incomplete cycle")
 
     failures = [integer(row.get("unresolved_retrieval_failures", "")) for row in rows]
     new_eligible = [integer(row.get("new_eligible", "")) for row in rows]
+    new_candidates = [integer(row.get("new_unique_candidates", "")) for row in rows]
     screened = [integer(row.get("unique_candidates_screened", "")) for row in rows]
     eligible_before = [integer(row.get("eligible_before", "")) for row in rows]
     code_counts = [integer(row.get(field, "")) for row in rows for field in CODE_FIELDS]
-    if any(value is None for value in [*failures, *new_eligible, *screened, *eligible_before, *code_counts]):
-        return CycleAssessment(
-            cycle_id, completed_at, True, False, None, None, "missing or invalid metric"
-        )
+    metrics = [*failures, *new_eligible, *new_candidates, *screened, *eligible_before, *code_counts]
+    if any(value is None for value in metrics):
+        return incomplete("missing or invalid metric")
+    if any(failures):
+        return incomplete("unresolved retrieval failures")
 
-    assert all(value is not None for value in new_eligible)
-    assert all(value is not None for value in screened)
+    # Counts can disprove coverage, but only a reviewer can verify the identities.
+    # Screening elsewhere cannot compensate for a component's unexamined records.
+    for component, new, examined, eligible in zip(components, new_candidates, screened, new_eligible):
+        assert new is not None and examined is not None and eligible is not None
+        if examined < new:
+            return incomplete(f"{component}: incomplete screening")
+        if eligible > examined:
+            return incomplete(f"{component}: eligible count exceeds screened count")
     assert all(value is not None for value in eligible_before)
     total_new_eligible = sum(new_eligible)
     total_screened = sum(screened)
@@ -90,12 +100,10 @@ def assess_cycle(cycle_id: str, rows: list[dict[str, str]]) -> CycleAssessment:
             "undefined denominator",
         )
 
-    no_failures = sum(failures) == 0
     no_new_codes = sum(code_counts) == 0
     qualifying = (
         increment_rate < THRESHOLD
         and screening_yield < THRESHOLD
-        and no_failures
         and no_new_codes
     )
     reasons: list[str] = []
@@ -105,8 +113,6 @@ def assess_cycle(cycle_id: str, rows: list[dict[str, str]]) -> CycleAssessment:
         reasons.append("screening yield at or above 2%")
     if not no_new_codes:
         reasons.append("new controlled codes")
-    if not no_failures:
-        reasons.append("unresolved retrieval failures")
     return CycleAssessment(
         cycle_id,
         completed_at,

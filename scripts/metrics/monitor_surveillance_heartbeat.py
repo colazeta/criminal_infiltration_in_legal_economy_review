@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect a missing daily surveillance ledger entry without fabricating a run."""
+"""Check one closed Rome date's scheduled ledger entry, independently of older gaps."""
 
 from __future__ import annotations
 
@@ -7,19 +7,29 @@ import argparse
 import json
 import os
 import re
+import sys
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+# The shared ledger reader and its quarantine wrapper use adjacent CLI imports.
+if __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from daily_calendar import CYCLE
+from fetch_surveillance_ledger import MARKERS, extract_run
+from fetch_surveillance_ledger_quarantine import fetch_validated_runs
+
 
 ROME = ZoneInfo("Europe/Rome")
 API_ROOT = "https://api.github.com"
 INCIDENT_TITLE = "[OPS] Daily surveillance heartbeat missing"
 INCIDENT_MARKER = "<!-- surveillance-heartbeat-incident:v1 -->"
-SURVEILLANCE_MARKER = "<!-- surveillance-run:v2 -->"
+SURVEILLANCE_MARKER = MARKERS[3]
 
 
 def batch_id_for(day: date) -> str:
@@ -36,7 +46,6 @@ def rome_today(now: datetime | None = None) -> date:
 def comment_has_batch(body: str, batch_id: str) -> bool:
     """Malformed or unvalidated JSON never establishes a heartbeat."""
     try:
-        from fetch_surveillance_ledger import extract_run
         run = extract_run(str(body or ""))
         return run is not None and run["batch_id"] == batch_id
     except (ValueError, TypeError, KeyError):
@@ -49,16 +58,16 @@ def incident_body(batch_id: str, checked_at: datetime) -> str:
         [
             INCIDENT_MARKER,
             "",
-            "The repository watchdog did not find the governed daily surveillance ledger entry for",
-            f"`{batch_id}` by the scheduled heartbeat check.",
+            f"The watchdog found no validated scheduled ledger entry for `{batch_id}`.",
+            "This check covers one closed Rome calendar date. Earlier gaps remain separate.",
             "",
             "**Interpretation:** this is an operational absence only. It is **not** a zero-result",
             "search, **not** a failed source, and **not** evidence for scientific saturation.",
             "",
-            "Expected recovery: run the external `Daily AML & CI Research` task and materialise the",
-            "governed `completed`, `partial`, or `failed` ledger comment. Do not invent or backfill a",
-            "run unless its exact search window, source outcomes, counts, and provenance can be",
-            "reproduced and validated under the current contract.",
+            "Check the single `Living review infiltrazione` worker scheduled hourly at :10.",
+            "It owns the 08:00–20:00 and 20:00–08:00 Europe/Rome scouting windows.",
+            "A daily batch ID alone cannot establish the outcome of either window.",
+            "Do not invent or backfill a run. Resume only in a due, unsatisfied window.",
             "",
             f"Last watchdog check (Europe/Rome): `{checked}`.",
         ]
@@ -110,8 +119,6 @@ def paginated(repository: str, resource: str, token: str, **params: str) -> list
 
 
 def ledger_has_batch(repository: str, ledger_issue: int, token: str, batch_id: str) -> bool:
-    from fetch_surveillance_ledger_quarantine import fetch_validated_runs
-    from daily_calendar import CYCLE
     runs = fetch_validated_runs(repository, ledger_issue, [repository.split("/")[0]], token, CYCLE)
     return any(run["batch_id"] == batch_id for run in runs)
 
@@ -129,18 +136,19 @@ def find_open_incident(repository: str, token: str) -> dict[str, Any] | None:
     return None
 
 
-def reconcile(repository: str, ledger_issue: int, token: str, day: date, *, dry_run: bool = False) -> str:
+def reconcile(repository: str, ledger_issue: int, token: str, day: date, *,
+              dry_run: bool = False, now: datetime | None = None) -> str:
     batch_id = batch_id_for(day)
-    from fetch_surveillance_ledger_quarantine import fetch_validated_runs
-    from daily_calendar import CYCLE
+    checked_at = now or datetime.now(tz=ROME)
+    today = rome_today(checked_at)
     start = date.fromisoformat(CYCLE["daily_start_date"])
-    if day < start:
+    if day < start or day >= today:
         return f"not_due:{batch_id}"
-    runs = fetch_validated_runs(repository, ledger_issue, [repository.split("/")[0]], token, CYCLE)
-    represented = {run["run_date"] for run in runs if run["batch_id"] == batch_id_for(date.fromisoformat(run["run_date"]))}
-    gaps = [(start + timedelta(days=i)).isoformat() for i in range((day - start).days + 1)
-            if (start + timedelta(days=i)).isoformat() not in represented]
-    present = not gaps
+    if day != today - timedelta(days=1) and not dry_run:
+        raise ValueError("Historical heartbeat checks require --dry-run")
+    # A validated partial/failed terminal is still evidence of a heartbeat.
+    # EXTRA batches cannot substitute for the exact scheduled ID.
+    present = ledger_has_batch(repository, ledger_issue, token, batch_id)
     incident = find_open_incident(repository, token)
 
     if present:
@@ -155,7 +163,7 @@ def reconcile(repository: str, ledger_issue: int, token: str, day: date, *, dry_
             )
         return f"recovered:{batch_id}"
 
-    body = incident_body(batch_id, datetime.now(tz=ROME)) + "\n\nCalendar gaps still unresolved: " + ", ".join(gaps)
+    body = incident_body(batch_id, checked_at)
     if incident is None:
         if not dry_run:
             api_request(
@@ -180,7 +188,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repository", required=True)
     parser.add_argument("--ledger-issue", type=int, default=30)
-    parser.add_argument("--date", help="Override Europe/Rome date (YYYY-MM-DD) for deterministic checks")
+    parser.add_argument("--date", help="Rome date to check (default yesterday, older dates require --dry-run)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -192,8 +200,11 @@ def main() -> int:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not token:
         raise SystemExit("GITHUB_TOKEN is required")
-    day = date.fromisoformat(args.date) if args.date else rome_today()
-    print(reconcile(args.repository, args.ledger_issue, token, day, dry_run=args.dry_run))
+    # The 06:20 UTC cron can precede even the first AM activation in winter.
+    # Only an elapsed local calendar date has a closed daily ledger deadline.
+    now = datetime.now(tz=ROME)
+    day = date.fromisoformat(args.date) if args.date else rome_today(now) - timedelta(days=1)
+    print(reconcile(args.repository, args.ledger_issue, token, day, dry_run=args.dry_run, now=now))
     return 0
 
 

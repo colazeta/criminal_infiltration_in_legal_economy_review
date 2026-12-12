@@ -1,13 +1,17 @@
-# Scientific enrichment completion gate
+# Scientific validation and the legacy completion receipt
 
-**Current delivery amendment (14 September 2026):** see [two-lane-delivery.md](two-lane-delivery.md). It supersedes the earlier proposal-only UI limitation, defines the current receipt-backed index/filter/statistics, private PDF and bibliography paths, explicit assessed-field policy, and daily discovery with durable query checkpoints. Historical observations below remain historical; no scientific acceptance is implied.
+The [consolidated delivery contract](two-lane-delivery.md) and
+[completion-first policy](completion-first-v5.md) govern current reporting.
+**Completed** means a persisted, current F0–F5 assessment. The older boolean
+`completed` below attests human validation at F7 and must be reported separately.
+A false or unavailable legacy receipt cannot establish the F5 count.
 
 Protocol **CILE-ENRICH-1** remains proposal-first. This document defines the
 separate, additive gate that may attest an already registered CandidateRecord as
 fully enriched. It creates no candidate, eligibility decision, canonical work or
 automatic scientific approval.
 
-## Completion is an accepted receipt, not a heuristic
+## Legacy validation receipt
 
 A paper is `completed=true` only when the active private enrichment store contains
 an immutable `enrichment_adjudication_receipts` row for the **current** candidate
@@ -72,11 +76,12 @@ withheld from `completed=true` when the current public research projection canno
 be safely served. Candidate input changes make the old receipt stale rather than
 silently transferring it.
 
-The public completion predicate is therefore suitable for the archive KPI,
-Completed filter, paper badge and statistics only after the Worker deployment and
-served projection have been verified. Until a real calibration and paper-specific
-human approval exist, the correct completed numerator is zero; software fixtures
-are never counted.
+Use this verified legacy projection for **validated** counts and filters.
+Without real calibration and paper-specific human approval the validated
+numerator is zero. Report an unavailable validation read separately.
+To count **completed** assessments, verify all current F0–F5 receipts
+independently. Leave the numerator unknown when those receipts are unavailable.
+Exclude synthetic fixtures from both measures.
 
 ## Rollback and recovery
 
