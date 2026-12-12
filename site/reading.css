@@ -173,3 +173,35 @@
 }
 
 @media (scripting:none) { .reading #register-controls {display:none} }
+
+/* Comparison starts with one quiet action. Keep the primary rows uncluttered. */
+.register-actions,.pair-tray,.compare-room>header {display:flex;align-items:center;gap:12px}
+.register-actions {justify-content:space-between;margin:9px 0}
+.register-actions #register-count {margin:0}
+.reading #compare-start {font-size:14px;color:var(--teal);background:none;border:0;padding:5px 0}
+.reading #compare-start:hover {text-decoration:underline;text-underline-offset:3px}
+#register:not(.picking) .pick-paper,#register.picking :is(.read-paper,.read-pdf) {display:none}
+.reading .pick-paper {color:var(--teal);border-color:#9bbfb8}
+.reading .pick-paper[aria-pressed=true] {color:white;background:var(--teal)}
+.pair-tray {position:sticky;top:0;z-index:2;justify-content:space-between;color:#fff;background:#12373b;padding:12px 16px;box-shadow:0 6px 12px #163c3915}
+.pair-tray div {min-width:0}
+.pair-tray span {display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#cfe1dd;font-size:13px}
+.pair-tray button {flex:none;background:transparent;color:#fff;border-color:#789796}
+.reading .pair-tray button:not(:disabled):hover {background:#25615d}
+.pair-open {overflow:hidden}
+.reading .compare-room {width:min(1240px,96vw);height:94dvh;max-height:100dvh;max-width:100%;border-radius:16px;overflow:hidden}
+.compare-room[open] {display:flex;flex-direction:column}
+.compare-room>header {padding:14px 24px;border-bottom:1px solid var(--hair);gap:8px;flex-wrap:wrap}
+.compare-room>header h2 {margin:0 auto 0 0;font:normal 28px/1.1 Georgia,serif;letter-spacing:-.03em}
+.pair-feedback:not(:empty) {padding:6px 18px;font-size:13px;background:var(--tint)}
+.pair-feedback input {width:100%}
+.compare-room .comparison {min-width:0;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+@media(max-width:730px) {
+  .register-actions {margin:2px 0}
+  .reading #compare-start {font-size:13px;flex:none}
+  .reading .compare-room {width:100%;height:100dvh;margin:0;border-radius:0}
+  .compare-room>header {gap:6px;padding:9px 12px}
+  .compare-room>header h2 {font-size:23px;flex-basis:100%}
+  .compare-room>header button {font-size:13px;padding:6px 10px}
+  .compare-room>header button:last-child {margin-left:auto}
+}

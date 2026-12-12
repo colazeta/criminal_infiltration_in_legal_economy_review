@@ -9,7 +9,7 @@
     />
     <title>Criminal Infiltration Literature Archive</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%230e2b30'/%3E%3Cg fill='none' stroke='%23c9fa87' stroke-width='2'%3E%3Ccircle cx='21' cy='21' r='14'/%3E%3Cellipse cx='21' cy='21' rx='7' ry='14' transform='rotate(35 21 21)'/%3E%3C/g%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./reading.css?v=1" />
+    <link rel="stylesheet" href="./reading.css?v=2" />
     <link rel="stylesheet" href="./application.css?v=sections-20260929" />
     <script src="./app.js?v=corpus-20261212" defer></script>
   </head>
@@ -57,7 +57,10 @@
           </details>
         </form>
         <noscript><p>La ricerca interattiva e il lettore PDF richiedono JavaScript. Puoi comunque consultare i riferimenti e le fonti.</p><table class="register-table"><tbody id="static-register"></tbody></table></noscript>
-        <p id="register-count" aria-live="polite">Caricamento del registro…</p>
+        <div class="register-actions">
+          <p id="register-count" aria-live="polite">Caricamento del registro…</p>
+          <button type="button" id="compare-start" aria-pressed="false" hidden>Confronta due paper</button>
+        </div>
         <div class="table-scroll register-table-wrap"><table class="daily-table register-table"><caption class="visually-hidden">Record del registro. Apri un titolo per leggere la scheda; revisione, accesso e analisi hanno stati distinti.</caption><thead class="visually-hidden"><tr><th scope="col">Anno</th><th scope="col">Pubblicazione</th><th scope="col">Lettura</th></tr></thead><tbody id="registered-papers"></tbody></table></div>
       </section>
 
@@ -156,7 +159,8 @@
     </footer>
     <script src="./paper-sheet-manual.js?v=notes-20261212" defer></script>
     <script src="./paper-taxonomy.js?v=orientation-1" defer></script>
-    <script src="./paper-reader.js?v=1" defer></script>
+    <script src="./paper-reader.js?v=2" defer></script>
+    <script src="./study-pair.js?v=1" defer></script>
     <script src="./workspace.js?v=notes-20261212" defer></script>
     <script src="./paper-register.js?v=notes-20261212" defer></script>
   </body>

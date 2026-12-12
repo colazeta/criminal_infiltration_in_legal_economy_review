@@ -85,18 +85,20 @@
     a.href=url; a.target='_blank'; a.rel='noopener noreferrer';
     return a;
   }
-  let css, active;
-  function pageStyles() {
-    return css ||= new Promise((resolve,reject)=>{
+  let active;
+  const styles=new Map();
+  function stylesheet(path) {
+    if (!styles.has(path)) styles.set(path,new Promise((resolve,reject)=>{
       const s=el('link');
-      s.rel='stylesheet'; s.href='./pdf-pages.css?v=1';
+      s.rel='stylesheet'; s.href=path;
       s.onload=resolve;
-      s.onerror=()=>{css=null;s.remove();reject(Error('missing_styles'));};
+      s.onerror=()=>{styles.delete(path);s.remove();reject(Error('missing_styles'));};
       document.head.append(s);
-    });
+    }));
+    return styles.get(path);
   }
   function close() { active?.(); }
-  function open(parent, src) {
+  function open(parent, src, record) {
     if (!parent.open) return;
     close();
     const view=el('dialog',null,'pdf-room'), head=el('header'), title=el('strong',src.label);
@@ -109,7 +111,7 @@
     active=finish;
     view.setAttribute('aria-label','Lettore PDF · '+src.label);
     view.addEventListener('close',finish,{once:true});
-    head.append(button('← Scheda',finish),title);
+    head.append(button('← Chiudi PDF',finish),title);
     if (src.url) head.append(link('Apri alla fonte',src.url));
     const box=el('div',null,'pdf-pages');
     const info=el('p','Apertura del PDF…','pdf-message');
@@ -120,6 +122,17 @@
     if (src.file) view.append(el('small','Copia locale · Il file resta sul dispositivo. Nessuna associazione al registro.'));
     document.body.append(view);
     view.showModal();
+    async function prepareDesk(){
+      try {
+        const [mod]=await Promise.all([import('./study-desk.mjs?v=1'),stylesheet('./study-desk.css?v=1')]);
+        if(signal.aborted)return;
+        const desk=mod.mount(view,parent,box,record,signal,src.mode==='native');
+        if(desk)return {...desk,fingerprint:mod.fingerprint};
+      }catch{
+        if(!signal.aborted)view.append(el('small','Scheda affiancata non disponibile. Chiudi il PDF per tornare alla scheda.'));
+      }
+    }
+    const deskReady=prepareDesk();
     if (src.mode==='native') {
       const frame=el('iframe');
       frame.title='PDF · '+src.label;
@@ -130,8 +143,15 @@
       view.append(el('small','Se il browser non mostra tutte le pagine, apri la fonte o scegli una copia locale dalla scheda.'));
       return;
     }
-    Promise.all([read(src,signal),import('./pdf-pages.mjs?v=1'),pageStyles()])
-      .then(([bytes,mod])=>{if (!signal.aborted) return mod.renderPages(box,bytes,signal);})
+    Promise.all([read(src,signal),import('./pdf-pages.mjs?v=2'),deskReady,stylesheet('./pdf-pages.css?v=2')])
+      .then(async([bytes,mod,desk])=>{
+        if(signal.aborted)return;
+        // PDF.js transfers the input buffer. Bind positions before that transfer.
+        const digest=await desk?.fingerprint(bytes);
+        if(signal.aborted)return;
+        const reader=await mod.renderPages(box,bytes,signal,desk);
+        if(!signal.aborted && reader)desk?.connect(reader,digest);
+      })
       .catch(()=>{
         if (signal.aborted) return;
         info.textContent=src.file
@@ -147,16 +167,16 @@
     local.type='file';local.accept='application/pdf,.pdf';local.hidden=true;
     local.addEventListener('change',()=>{
       const file=local.files?.[0]; local.value='';
-      if (file && bar.isConnected) open(parent,{file,label:file.name,mode:'pages'});
+      if (file && bar.isConnected) open(parent,{file,label:file.name,mode:'pages'},record);
     });
     bar.append(remote,localButton,local);
     function refresh(support,requested) {
       const src=source(record,support);
       if (src) {
-        const b=button('Sfoglia PDF',()=>open(parent,src),'read-pdf');
+        const b=button('Sfoglia PDF',()=>open(parent,src,record),'read-pdf');
         b.title=src.label;
         remote.replaceChildren(b,link('Fonte',src.url));
-        if (requested) open(parent,src);
+        if (requested) open(parent,src,record);
       } else {
         const url=globalThis.CILEPaperSheetSupport.safeUrl(support?.retrieval?.bestUrl || record.sourceLinks?.[0]);
         remote.replaceChildren();
@@ -168,9 +188,14 @@
   }
   // Called only for an identity-checked public asset projection.
   function addRetained(box,record,doc) {
-    const src=retained(record,doc),parent=box.closest?.('dialog');
-    if (!src || !parent) return;
-    box.append(button('Sfoglia PDF · '+src.label,()=>open(parent,src),'read-pdf'));
+    const src=retained(record,doc);
+    if (!src) return;
+    // The analysis may have loaded while the sheet was in a temporary PDF dialog.
+    box.append(button('Sfoglia PDF · '+src.label,()=>{
+      if (!box.isConnected) return;
+      const parent=document.querySelector('dialog.paper-sheet[open]');
+      if (parent) open(parent,src,record);
+    },'read-pdf'));
   }
   globalThis.CILEReader={source,retained,check,controls,close,addRetained};
 })();

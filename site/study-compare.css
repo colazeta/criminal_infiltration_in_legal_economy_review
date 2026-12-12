@@ -1,0 +1,78 @@
+/* Each attribute has a single label shared by the paper on either side. */
+.comparison {
+  --cmp-gutter:clamp(16px,3vw,42px);
+  flex:1; min-height:0; overflow:auto; overscroll-behavior:contain;
+  scroll-padding-top:60px; padding:0 clamp(12px,3vw,40px);
+  color:var(--ink); background:white; font-size:15px; line-height:1.55;
+}
+.comparison .cmp-body {max-width:1120px; margin:auto; padding-bottom:40px}
+.comparison .cmp-row {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  border-block-start:1px solid var(--hair); padding:12px 0 14px;
+}
+.comparison .cmp-row>.cmp-cell:first-of-type {padding-right:var(--cmp-gutter)}
+.comparison .cmp-cell+.cmp-cell {padding-left:var(--cmp-gutter); border-left:1px solid var(--hair)}
+.comparison .cmp-cell {min-width:0; overflow-wrap:anywhere}
+.comparison :is(h3,h4,p) {margin:0}
+.comparison .cmp-row>h3 {
+  grid-column:1/-1; margin:0 0 8px; color:var(--muted);
+  font-size:13px; font-weight:650; letter-spacing:.03em;
+}
+.comparison .cmp-labels {
+  position:sticky; top:0; z-index:1; padding-block:12px;
+  background:white; border-top:0; border-bottom:1px solid var(--hair);
+}
+.comparison .cmp-labels .cmp-cell {display:flex; gap:9px; align-items:center; font-size:14px}
+.comparison .cmp-letter {
+  display:inline-grid; place-items:center; min-width:27px; height:27px;
+  font-size:14px; font-weight:650; color:#fff; background:var(--teal); border-radius:8px;
+}
+.comparison .cmp-cell+.cmp-cell .cmp-letter {background:#315c7d}
+.comparison .cmp-byline {color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.comparison .cmp-titles {border-top:0; padding:15px 0 0}
+.comparison .cmp-titles h3 {
+  margin-bottom:9px; font:400 clamp(22px,2.4vw,32px)/1.16 Georgia,serif;
+  letter-spacing:-.025em; text-wrap:pretty;
+}
+.comparison .cmp-muted {font-size:14px; color:var(--muted)}
+.comparison p+.cmp-muted,.comparison p+a {margin-top:5px}
+.comparison .cmp-muted a {margin-left:.6em}
+.comparison .cmp-actions {border-top:0; padding:12px 0 0}
+.comparison .cmp-actions .cmp-cell {display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+.comparison .cmp-actions button {color:var(--teal); background:var(--tint); border-color:transparent}
+.comparison .cmp-actions button+button {color:var(--muted); background:white}
+.comparison .cmp-actions button:hover {color:var(--ink); border-color:var(--teal)}
+.comparison .cmp-body>.cmp-muted {font-size:13px; margin:10px 0}
+.comparison .cmp-evidence {background:#dff5c9; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+.comparison .cmp-tag {display:inline-block; padding:4px 11px; border-radius:6px; background:#e9f4f0; color:#006450}
+.comparison details {margin-top:7px; font-size:14px}
+.comparison summary {padding-block:5px; font-weight:550}
+.comparison .cmp-provenance {margin:0; padding:8px 0; border-top:1px solid var(--hair)}
+.comparison .cmp-provenance .cmp-row {padding:8px 0 12px; border:0}
+.comparison .cmp-provenance .cmp-muted:last-child {font-size:12px; margin-top:10px}
+.comparison .cmp-prompt {
+  display:flex; align-items:center; gap:14px; padding:13px 0;
+  border-top:1px solid var(--hair); font-size:14px; color:var(--muted);
+}
+.comparison .cmp-prompt button {flex:none; background:var(--teal); color:#fff; border:0}
+.comparison .cmp-prompt button:not(:disabled):hover {background:#07564b}
+.comparison .cmp-research h4 {font-size:14px; color:var(--teal); margin:0 0 8px}
+.comparison .cmp-research .cmp-muted:last-child {margin:0}
+.comparison .cmp-research .cmp-row+.cmp-muted {padding-bottom:12px}
+.comparison .cmp-fact>strong {font-size:14px}
+.comparison .cmp-fact+.cmp-fact {margin-top:14px}
+.comparison .cmp-fact details {margin-top:1px; font-size:13px}
+@media (max-width:650px) {
+  .comparison {--cmp-gutter:11px; font-size:14px; line-height:1.46}
+  .comparison .cmp-labels .cmp-cell {gap:5px; font-size:12px}
+  .comparison .cmp-labels .cmp-letter {font-size:12px; min-width:23px; height:23px}
+  .comparison .cmp-titles h3 {font-size:clamp(17px,4.7vw,22px); line-height:1.18}
+  .comparison .cmp-muted,.comparison details,.comparison .cmp-fact>strong {font-size:13px}
+  .comparison .cmp-actions .cmp-cell {gap:1px; align-content:start}
+  .comparison .cmp-actions button {font-size:13px; padding:6px; width:100%}
+  .comparison .cmp-prompt {flex-direction:column; gap:8px; align-items:stretch}
+  .comparison .cmp-prompt p {font-size:13px}
+  .comparison .cmp-muted a {display:block; margin:3px 0 0}
+  .comparison .cmp-evidence {background:#dff5c9; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+.comparison .cmp-tag {padding:4px 8px}
+}

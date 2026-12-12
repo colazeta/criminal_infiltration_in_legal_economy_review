@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const DEFAULTS = {query:'',year:'all',author:'all',venue:'all',review:'all',access:'all',sort:'newest',content:'all',category:'all',page:1,size:25,paper:''};
-  const PARAMS = {query:'q',year:'year',author:'author',venue:'venue',review:'review',access:'access',sort:'sort',content:'content',category:'category',taxonomy:'taxonomy',page:'page',size:'size',paper:'paper'};
+  const PARAMS = {query:'q',year:'year',author:'author',venue:'venue',review:'review',access:'access',sort:'sort',content:'content',category:'category',taxonomy:'taxonomy',page:'page',size:'size',paper:'paper',compare:'compare'};
   const clean = value => typeof value==='string' && value.length<=600 && !/[\u0000-\u001f\u007f]/.test(value) ? value : '';
   function readView(value) {
     const url=new URL(value), result={...DEFAULTS};
@@ -145,7 +145,7 @@
     if(target.tagName==='DETAILS')target.querySelector('summary')?.focus({preventScroll:true});
     target.scrollIntoView({block:'start'});
   }
-  function attach({controls,pager,dialog,getState,applyState,getRecords,getResults=getRecords,openPaper,revealPaper=()=>{},resultScope=()=>''}) {
+  function attach({controls,pager,dialog,getState,applyState,getRecords,getResults=getRecords,openPaper,restorePair=()=>{},revealPaper=()=>{},resultScope=()=>''}) {
     let restoring=false,timer=null,activePaper='',pendingReturn='',printState=[],refreshContents=()=>{},refreshNavigation=()=>{};
     const refreshFilters=mountFilters(controls);
     const message=document.createElement('p');message.id='workspace-status';message.setAttribute('role','status');message.hidden=true;
@@ -173,6 +173,13 @@
       try {
         const view=readView(location.href),ignored=applyState(view);
         if(ignored.length)notify('Alcuni filtri del link non sono disponibili nel registro corrente: '+ignored.join(', ')+'.');
+        if(view.compare && !view.paper){
+          activePaper='';pendingReturn='';
+          if(dialog.open)dialog.close();
+          restorePair(view.compare);
+          return;
+        }
+        restorePair(null);
         const record=getRecords().find(row=>row.id===view.paper);
         if(view.paper && record) {
           if(!dialog.open || activePaper!==record.id)openPaper(record);
@@ -239,7 +246,7 @@
       body.append(share);
       refreshContents=contents(dialog);
       clearTimeout(timer);
-      if(!readView(location.href).paper)save('replaceState','');
+      if(!readView(location.href).paper && !readView(location.href).compare)save('replaceState','');
       save(continuing?'replaceState':'pushState',record.id);
     }
     function sheetClosed() {
@@ -258,7 +265,8 @@
     });
     window.addEventListener('afterprint',()=>{printState.forEach(([node,open])=>{if(node.isConnected)node.open=open;});printState=[];});
     queueMicrotask(restore);
-    return {sheetOpened,sheetClosed,refreshFilters,refreshResults:()=>{if(dialog.open)refreshNavigation();},sheetUpdated:()=>refreshContents()};
+    function beforeCompare(){clearTimeout(timer);save('replaceState','');}
+    return {sheetOpened,sheetClosed,beforeCompare,refreshFilters,refreshResults:()=>{if(dialog.open)refreshNavigation();},sheetUpdated:()=>refreshContents()};
   }
   globalThis.CILEWorkspace={readView,viewURL,paperURL,reference,searchMatches,neighbours,mountFilters,contents,attach};
   if(typeof window!=='undefined') {

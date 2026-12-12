@@ -1,0 +1,77 @@
+/* The PDF viewport keeps its dimensions when a phone switches to the sheet. */
+.reading .pdf-room>header {padding:8px 18px;gap:14px}
+.pdf-room>header>strong {margin-right:auto;font-size:14px}
+.pdf-room>header>a {font-size:13px;font-weight:600}
+.pdf-room .desk-tabs {display:flex;flex:none;gap:3px;padding:3px;border-radius:10px;background:#edf2ef}
+.reading .desk-tabs button {font-size:13px;min-height:34px;background:transparent;border:0;padding:6px 12px;color:#425d5c}
+.reading .desk-tabs button[aria-pressed=true] {background:#12373b;color:#fff}
+.reading .desk-tabs button:not(:disabled):hover {background:#dce7df;color:#163937}
+.reading .desk-tabs button[aria-pressed=true]:hover {background:#194b4a;color:white}
+.desk {display:flex;position:relative;min-width:0;min-height:0;flex:1}
+.desk-paper {position:relative;flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.desk-side {width:clamp(355px,35vw,510px);min-height:0;background:#fff;border-left:1px solid var(--hair);display:flex;flex-direction:column}
+.desk-notes,.desk-summary {flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;min-height:0;overflow-wrap:anywhere}
+.desk-intro {padding:14px 21px;color:#205b51;background:#e6f4ee;font-size:13px}
+.desk-intro p {margin:0}
+.desk-references:not(:empty) {display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.desk-references button {min-height:32px;padding:5px 8px;border:0;font-size:12px}
+.desk-side .sheet-layout {padding:17px 22px 40px}
+.desk-side .sheet-contents select {max-width:100%;font-size:13px}
+.desk-side :is(.reading-actions,.read-pdf,.sheet-share) {display:none}
+.desk-side .paper-sheet-body h2 {font-size:clamp(23px,2vw,29px);line-height:1.13}
+.desk-side .sheet-citation {font-size:14px}
+.desk-side .sheet-boundary {font-size:12px;margin-bottom:16px}
+.desk-side .paper-sheet-body {font-size:14px}
+.desk-side .paper-support>p {font-size:17px}
+.desk-side .paper-sheet-body dl {display:block}
+.desk-side .paper-sheet-body dt {font-size:12px;margin:9px 0 2px}
+.desk-side .paper-sheet-body summary {font-size:14px}
+.desk-side .paper-sheet-body ol {padding-left:20px}
+.desk-side .paper-sheet-body details details {margin-left:3px}
+.desk-side small {text-align:inherit;padding:0;max-height:none}
+.desk-status:not(:empty),.mark-menu {position:absolute;z-index:5;bottom:15px;left:50%;transform:translateX(-50%);background:#12373b;color:#fff;border-radius:12px;box-shadow:0 6px 28px #061d2a35}
+.desk-status:not(:empty) {text-align:center;font-size:13px;padding:10px 12px;margin:0;width:max-content;max-width:94%}
+.mark-menu {display:flex;align-items:center;gap:5px;padding:6px;max-width:calc(100% - 12px)}
+.mark-menu :is(button,select) {border:0;font-size:13px;min-height:38px;flex:none;padding:6px 10px;color:#13363b;font-weight:600}
+.mark-menu select {cursor:pointer;background:#abedd9;min-width:0;flex:1}
+.mark-menu button:last-child {color:white;background:transparent;font-size:18px}
+.desk .method {--marker:#b4dfff;--line-mark:#3978a8}
+.desk .finding {--marker:#ffdf8d;--line-mark:#a76c06}
+.desk .taxonomy {--marker:#abedd9;--line-mark:#007664}
+.desk-references button,.mark-menu .method,.mark-menu .finding {background:var(--marker);color:#16373b}
+.desk-book {padding:22px;font-size:14px}
+.desk-book h3 {font:normal 28px/1.1 Georgia,serif;letter-spacing:-.03em;margin:0}
+.book-policy {font-size:13px;color:var(--muted);margin:10px 0 16px}
+.book-tools {display:flex;gap:6px;flex-wrap:wrap}
+.desk-book button {font-size:13px;min-height:36px;padding:6px 10px}
+.desk-book .book-tools button:first-child,.mark-edit button[type=submit] {background:#007664;color:white;border:1px solid #007664}
+.desk-book .book-tools button:first-child:hover,.mark-edit button[type=submit]:hover {background:#0b5b51}
+.desk-book>select {margin-top:14px;width:100%}
+.desk-notice:empty {display:none}
+.desk-notice {font-size:13px;color:var(--ink);background:#edf5ee;padding:8px}
+.mark-list {margin-top:14px}
+.mark-item {border:1px solid var(--hair);border-left:4px solid var(--line-mark);border-radius:8px;margin:12px 0;padding:12px}
+.mark-item.is-current {border-color:var(--line-mark)}
+.mark-item button+button {margin-left:5px}
+.mark-item .mark-jump {background:var(--marker);border:0;color:#153538;min-height:32px}
+.mark-item blockquote {margin:9px 0 13px;font:17px/1.45 Georgia,serif;max-height:12em;overflow:auto;white-space:pre-line}
+.mark-comment {font-size:14px;white-space:pre-wrap;background:#f5f7f5;padding:9px;border-radius:5px}
+.mark-edit select,.mark-edit textarea {width:100%;margin-bottom:8px;resize:vertical;font-size:16px}
+@media (max-width:860px) {
+  .desk-side {position:absolute;inset:0;width:100%;border:0}
+  .desk-paper[inert] {visibility:hidden;pointer-events:none}
+  .reading .pdf-room>header {padding:6px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 9px}
+  .pdf-room>header>strong {margin:0;font-size:13px}
+  .pdf-room .desk-tabs {grid-area:2/1/3/-1}
+  .reading .desk-tabs button {flex:1;padding:6px 3px}
+  .reading .pdf-room>header a {font-size:13px}
+  .reading .pdf-room>header>button {font-size:13px;min-height:35px;padding:5px 8px}
+  .desk-side .sheet-layout,.desk-book {max-width:610px;margin:auto}
+  .desk-intro {padding:12px 20px}
+}
+@media(max-width:500px){
+  .mark-menu {bottom:9px;width:100%;gap:3px;padding:4px}
+  .mark-menu :is(button,select) {font-size:12px;padding:6px 5px}
+  .mark-menu button:last-child {min-width:34px}
+  .pdf-room>small {font-size:11px;padding:4px 6px}
+}

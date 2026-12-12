@@ -108,3 +108,24 @@ bibliography goes inside a separate no-script table. Status details live under
 section. Category and geography panels in statistics share the public index
 when requested. Geographic reads are limited to 12 available analyses at a
 time. These controls have no effect on screening, taxonomy or publication.
+
+### Reading and comparing studies
+
+The reader moves the open sheet alongside the document, then restores it
+on close. Narrow screens use tabs. Only selectable text in the integrated
+reader supports passage marking. The source's native viewer still offers
+the sheet alongside it. A reader can also choose a local PDF.
+
+Passages stay in tab memory until reload. A user-initiated JSON download
+stores the public record ID, PDF SHA-256, page and text offsets, labels
+and personal notes. It omits selected text and filenames. Notes can
+contain sensitive information. Treat the download as private. Reopening
+requires the same record and bytes, checks all positions before adding
+any and preserves existing notes. Changes to PDF text extraction may
+affect offsets across reader versions.
+
+The comparison uses two distinct public register IDs. Copying its link
+drops filters, notes and other URL parameters. Detailed analysis requires
+an explicit request and uses the existing public projections. Missing
+projections leave the register comparison available. Neither the personal
+labels nor the comparison writes to the archive or changes review status.
