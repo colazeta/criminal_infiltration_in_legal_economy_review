@@ -49,6 +49,11 @@ prognosis; review-eligibility screening is not the scientific screening category
 seventh/eighth scientific categories. A classification is an analyst proposal;
 no confidence percentage is invented and no curator-approved label is overwritten.
 
+The [post-calibration decision rule](../operations/taxonomy-decisions.md)
+derives a separate, correctable classification from two concordant readings.
+The underlying extraction and independent reference retain their original
+status. Scientific assessment, eligibility and publication remain separate.
+
 ## Calibration record required before machine activation
 
 Use 12–18 **real** already-registered publications spanning qualitative and

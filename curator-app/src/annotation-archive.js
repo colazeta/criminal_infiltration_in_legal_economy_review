@@ -90,11 +90,17 @@ async function capture(env,kind,entity,now){
 const graphStatements=(db,id)=>[
  S(db,'SELECT section_id,scope,group_label,position FROM enrichment_annotation_sections WHERE annotation_id=? ORDER BY position',id),
  S(db,'SELECT f.* FROM enrichment_annotation_fields f JOIN enrichment_annotation_sections s USING(section_id) WHERE s.annotation_id=? ORDER BY s.position,f.position',id),
- S(db,'SELECT c.* FROM enrichment_annotation_classes c JOIN enrichment_annotation_fields f USING(field_id) JOIN enrichment_annotation_sections s ON s.section_id=f.section_id WHERE c.annotation_id=? ORDER BY s.position,f.position,c.category',id),
+ // Keep the lookup order aligned with the existing composite indexes.
+ // Read even a mismatched class owner so that reconstruction can reject it.
+ S(db,`SELECT c.*,s.annotation_id AS section_owner FROM enrichment_annotation_sections s
+   CROSS JOIN enrichment_annotation_fields f ON f.section_id=s.section_id
+   CROSS JOIN enrichment_annotation_classes c ON c.field_id=f.field_id
+   WHERE s.annotation_id=? ORDER BY s.position,f.position,c.category`,id),
  S(db,'SELECT unparsed_lines FROM enrichment_manual_annotations WHERE annotation_id=?',id),
 ];
 function rebuild(results){
  const [sections,fields,classes,annotation]=results.map(r=>r.results);if(annotation.length!==1)fail();
+ if(classes.some(c=>c.annotation_id!==c.section_owner))fail();
  const out={sections:sections.map(s=>({scope:s.scope,group_label:s.group_label,fields:fields.filter(f=>f.section_id===s.section_id).map(f=>({field_name:f.field_name,value:f.value}))})),classes:[],unparsed_lines:annotation[0].unparsed_lines};
  for(const c of classes){const section=sections.findIndex(s=>s.section_id===fields.find(f=>f.field_id===c.field_id)?.section_id);if(section<0)fail();const field=fields.filter(f=>f.section_id===sections[section].section_id).findIndex(f=>f.field_id===c.field_id);out.classes.push({section,field,category:c.category,role:c.role})}
  return out;
@@ -169,7 +175,15 @@ export async function auditAnnotations(env){
  const db=env.REVIEW_DB,snapshots=await rows(db,'SELECT * FROM enrichment_ingress_snapshots');
  if(snapshots.length>30000)fail();
  for(const snapshot of snapshots){const object=await env.REVIEW_EVIDENCE.get(snapshot.storage_key);if(!object||await sha256(await object.text())!==snapshot.content_sha256)fail();}
- const annotations=await rows(db,'SELECT a.*,s.content_sha256,s.storage_key FROM enrichment_manual_annotations a JOIN enrichment_ingress_snapshots s USING(snapshot_id)');
+ const annotations=await rows(db,`SELECT a.*,s.content_sha256,s.storage_key,s.external_id,s.source_kind
+   FROM enrichment_manual_annotations a LEFT JOIN enrichment_ingress_snapshots s USING(snapshot_id) LIMIT 30001`);
+ // One bounded census, including non-public revisions. Every annotated
+ // comment must have exactly one head pointing to one of its own revisions.
+ const heads=await rows(db,'SELECT external_id,annotation_id FROM enrichment_annotation_heads LIMIT 30001');
+ if(annotations.length>snapshots.length||heads.length>annotations.length)fail();
+ const owners=new Map(annotations.map(a=>[a.annotation_id,a.external_id]));
+ if(annotations.some(a=>a.source_kind!=='github_comment')||new Set(owners.values()).size!==heads.length
+   ||heads.some(h=>owners.get(h.annotation_id)!==h.external_id))fail();
  const bindings={candidate_bound:0,unresolved:0,conflict:0,unregistered:0};
  for(const a of annotations){
   const receipt=await S(db,'SELECT source_sha256 FROM enrichment_annotation_receipts WHERE annotation_id=?',a.annotation_id).first();if(receipt?.source_sha256!==a.content_sha256)fail();
@@ -278,19 +292,28 @@ export async function readPublicAnnotations(env,candidateId){
  const record=JSON.parse(target.record_json);
  if(record.id!==candidateId||!Array.isArray(record.sourceLinks))fail();
  const links=new Set(record.sourceLinks);
+ // The head is keyed by external comment id, not by annotation revision.
+ // Skip older revisions only if the selected revision belongs to the same
+ // comment. Return missing or inconsistent pointers for explicit rejection.
  const heads=()=>rows(db,`SELECT a.annotation_id,a.snapshot_id,a.issue_snapshot_id,h.external_id,h.state,h.record_version,
+   h.annotation_id AS selected_id,hs.external_id AS selected_external_id,
    r.source_sha256,r.transformation_version,t.input_sha256
-   FROM enrichment_manual_annotations a JOIN enrichment_annotation_heads h USING(annotation_id)
-   JOIN enrichment_ingress_snapshots s ON s.snapshot_id=a.snapshot_id
+   FROM enrichment_manual_annotations a
    JOIN enrichment_targets t ON t.target_id=a.target_id
+   LEFT JOIN enrichment_ingress_snapshots s ON s.snapshot_id=a.snapshot_id
+   LEFT JOIN enrichment_annotation_heads h ON h.external_id=s.external_id
+   LEFT JOIN enrichment_manual_annotations ha ON ha.annotation_id=h.annotation_id
+   LEFT JOIN enrichment_ingress_snapshots hs ON hs.snapshot_id=ha.snapshot_id
    LEFT JOIN enrichment_annotation_receipts r ON r.annotation_id=a.annotation_id
    WHERE a.target_id=? AND t.active=1 AND a.binding_state='candidate_bound' AND a.authorised_display=1
    AND a.candidate_marker=? AND a.review_state='unreviewed_manual_support'
+   AND (h.annotation_id=a.annotation_id OR h.annotation_id IS NULL OR hs.external_id IS NOT s.external_id)
    ORDER BY s.source_created_at,a.annotation_id LIMIT 101`,target.target_id,candidateId);
  const all=await heads();
  if(all.length>100)fail();
  const annotations=[];let conflicts=0;
  for(const row of all){
+  if(row.selected_id!==row.annotation_id||row.selected_external_id!==row.external_id)fail();
   if(row.state==='conflict'){conflicts++;continue}
   if(row.state!=='current')continue;
   const source=await capturedSnapshot(env,row.snapshot_id),parent=await capturedSnapshot(env,row.issue_snapshot_id);

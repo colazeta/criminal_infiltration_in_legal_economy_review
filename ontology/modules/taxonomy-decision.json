@@ -1,0 +1,50 @@
+{
+  "profile_version": "0.4.3",
+  "policy": "CILE-TAXONOMY-1",
+  "authority": "Owner instruction on 12 December 2026 for post-calibration contribution coding and reversible corrections only.",
+  "classes": ["CandidateRecord", "ClinicalContributionProposal", "CodingAssertion", "ReviewEvent", "Evidence"],
+  "codebook": "ontology/vocabularies/clinical-contribution.json",
+  "category_enum": "ClinicalContributionEnum",
+  "implementation": "curator-app/src/taxonomy-decisions.js",
+  "proof": "curator-app/src/taxonomy-evidence.js",
+  "public_endpoint": "/api/public-taxonomy",
+  "curator_endpoint": "/api/paper-enrichment/taxonomy",
+  "public_fields": {
+    "schema_version": "schema:version",
+    "candidate_id": "candidate_id",
+    "status": "schema:creativeWorkStatus",
+    "primary": "extraction_primary",
+    "secondary": "extraction_secondary",
+    "proposal_revision": "v2_input_sha256",
+    "revision": "v2_content_sha256"
+  },
+  "private_fields": {
+    "candidate_id": "candidate_id",
+    "status": "schema:creativeWorkStatus",
+    "primary": "extraction_primary",
+    "secondary": "extraction_secondary",
+    "revision": "v2_content_sha256",
+    "can_correct": "schema:potentialAction",
+    "history": "schema:hasPart",
+    "action": "schema:actionStatus",
+    "reason": "rationale",
+    "at": "generated_at_time",
+    "actor": "prov:wasAttributedTo",
+    "previous": "prov:wasRevisionOf",
+    "proof": "v2_input_sha256"
+  },
+  "internal_links": {
+    "reference": "prov:wasDerivedFrom",
+    "comparison": "prov:wasDerivedFrom",
+    "marker": "v2_input_sha256",
+    "outcome": "v2_payload_sha256",
+    "input_sha256": "enrichment_input_sha256",
+    "proposal_revision": "v2_input_sha256",
+    "proof_sha256": "v2_manifest_sha256"
+  },
+  "public_states": ["auto_final", "corrected", "unavailable"],
+  "private_only_states": ["pending_calibration", "exception", "stale", "suspended"],
+  "scientific_acceptance": false,
+  "automatic_inclusion": false,
+  "automatic_identity": false
+}

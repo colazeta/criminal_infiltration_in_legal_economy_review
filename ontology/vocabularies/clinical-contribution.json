@@ -40,7 +40,7 @@
     "Prediction alone does not establish prognosis.",
     "Review selection screening is different from screening as a scientific contribution.",
     "Use insufficient_evidence when available sources do not support classification; outside_framework is different.",
-    "All machine outputs remain proposals; no eligibility, inclusion, publication or curator coding is overwritten.",
+    "Individual machine readings remain proposals. The separate CILE-TAXONOMY-1 policy permits correctable definitive agreement after calibration. Preserve eligibility, inclusion, publication and curator coding.",
     "Do not infer numerical confidence without empirical calibration."
   ],
   "source_basis": "Owner discussion of 11 September 2026; operational adaptation of the Cincimino framework, not a verbatim reproduction."

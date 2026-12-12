@@ -7,7 +7,7 @@ import completionSchema from '../../schema/public-enrichment-completion.schema.j
 import indexSchema from '../../schema/public-enrichment-index.schema.json' with {type:'json'};
 import completionPolicy from '../../ontology/modules/completion-policy.json' with {type:'json'};
 import {validateExtraction, validateShape, normalDoi} from './paper-enrichment.js';
-import {publicCompletionState} from './enrichment-adjudication.js';
+import {publicCompletionState,preloadPublicCoverage} from './enrichment-adjudication.js';
 import {canonicalJson, sha256} from './review-v2.js';
 export const PUBLIC_RESEARCH_PATH='/api/public-paper-research';
 export const validCandidate=id=>typeof id==='string'&&/^CAND-[A-Za-z0-9-]{1,100}$/.test(id);
@@ -138,7 +138,7 @@ export async function projectResearch(target,proposal,sources,audit=null){
 export async function readPublicResearch(env,id,audit=null){
   if(!validCandidate(id))throw Error('invalid_candidate');
   const db=env.REVIEW_DB;
-  const target=await query(db,'SELECT * FROM enrichment_targets WHERE record_id=? AND cycle_id=? AND active=1',id,cycle.review_id).first();
+  const target=await query(db,"SELECT * FROM enrichment_targets WHERE record_id=? AND cycle_id=? AND active=1 AND record_namespace='candidate'",id,cycle.review_id).first();
   if(!target)return seal(null,'not_registered');
   let proposal=await query(db,'SELECT * FROM enrichment_proposals WHERE target_id=? ORDER BY CASE WHEN input_sha256=? THEN 0 ELSE 1 END,created_at DESC,proposal_id DESC LIMIT 1',target.target_id,target.input_sha256).first();
   const sources=[];
@@ -163,10 +163,10 @@ export async function readPublicResearch(env,id,audit=null){
   }
   return projectResearch(target,proposal,sources,audit);
 }
-export async function readPublicCompletion(env,id,research=null){
+export async function readPublicCompletion(env,id,research=null,coverageByInput=null){
   if(!validCandidate(id))throw Error('invalid_candidate');
   research=research||await readPublicResearch(env,id);
-  let state=await publicCompletionState(env,id);
+  let state=await publicCompletionState(env,id,coverageByInput);
   if(state.completed&&research.availability!=='available')state={...state,status:'withheld',completed:false,completed_at:null,protocol_version:null,codebook_version:null};
   const out={schema_version:1,projection_version:'CILE-PUBLIC-COMPLETION-1',...state,
     research_revision:research.availability==='available'?research.revision:null};
@@ -174,7 +174,7 @@ export async function readPublicCompletion(env,id,research=null){
   return validatePublicCompletion(out);
 }
 export async function publicResearchAudit(env){
-  const targets=(await query(env.REVIEW_DB,'SELECT record_id FROM enrichment_targets WHERE active=1 AND cycle_id=? ORDER BY record_id LIMIT 10001',cycle.review_id).all()).results;
+  const targets=(await query(env.REVIEW_DB,"SELECT record_id FROM enrichment_targets WHERE active=1 AND cycle_id=? AND record_namespace='candidate' ORDER BY record_id LIMIT 10001",cycle.review_id).all()).results;
   if(targets.length>10000)throw Error('audit_limit');
   const counts={registered:targets.length,available:0,not_assessed:0,stale:0,withheld:0,classified:0,automated:0,completed:0};
   counts.stored_proposals=Number((await query(env.REVIEW_DB,'SELECT COUNT(*) n FROM enrichment_proposals').first()).n);
@@ -186,8 +186,9 @@ export async function publicResearchAudit(env){
     withheld_projection_shape:0,withheld_private_content:0,withheld_source_overlap_check:0,
   };
   const records=[];
+  const coverageByInput=await preloadPublicCoverage(env);
   for(const target of targets){
-    const out=await readPublicResearch(env,target.record_id,diagnostics),completion=await readPublicCompletion(env,target.record_id,out);
+    const out=await readPublicResearch(env,target.record_id,diagnostics),completion=await readPublicCompletion(env,target.record_id,out,coverageByInput);
     counts[out.availability]++;if(out.research?.framework.primary)counts.classified++;if(out.research?.generation_kind==='automated')counts.automated++;if(completion.completed)counts.completed++;
     records.push({id:target.record_id,availability:out.availability,revision:out.revision,completion_status:completion.status,completion_revision:completion.revision});
   }
@@ -199,7 +200,7 @@ const INDEX_PAGE_SIZE=50;
 const INDEX_CONCURRENCY=6;
 const indexError=(message,status=409)=>Object.assign(Error(message),{status});
 export async function publicIndexSnapshot(env) {
-  const targets=(await query(env.REVIEW_DB,'SELECT record_id,input_sha256,record_json FROM enrichment_targets WHERE active=1 AND cycle_id=? ORDER BY record_id',cycle.review_id).all()).results;
+  const targets=(await query(env.REVIEW_DB,"SELECT record_id,input_sha256,record_json FROM enrichment_targets WHERE active=1 AND cycle_id=? AND record_namespace='candidate' ORDER BY record_id LIMIT 10001",cycle.review_id).all()).results;
   if(targets.length>10000)throw indexError('index_limit',503);
   const stamps=[];
   // These tables are append-only. The full target/input mapping also detects removals or changed identities.
@@ -244,8 +245,9 @@ export async function readPublicIndex(env,cursor=0,revision=null) {
   if(revision!==null&&revision!==snapshot.revision)throw indexError('index_changed');
   if(cursor>snapshot.targets.length)throw indexError('index_changed');
   const pageTargets=snapshot.targets.slice(cursor,cursor+INDEX_PAGE_SIZE);
+  const coverageByInput=await preloadPublicCoverage(env,pageTargets.map(t=>t.record_id));
   const records=await mapBounded(pageTargets,INDEX_CONCURRENCY,async target=>{
-    const out=await readPublicResearch(env,target.record_id),done=await readPublicCompletion(env,target.record_id,out),r=out.research;
+    const out=await readPublicResearch(env,target.record_id),done=await readPublicCompletion(env,target.record_id,out,coverageByInput),r=out.research;
     return {candidate:out.candidate,availability:out.availability,
       source_coverage:r?.source_coverage||null,generation_kind:r?.generation_kind||null,framework_status:r?.framework.status||null,
       classes:r?.framework.status==='proposed'?[r.framework.primary,...r.framework.secondary.map(s=>s.category)]:[],

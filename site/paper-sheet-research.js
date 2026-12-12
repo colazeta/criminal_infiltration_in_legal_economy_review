@@ -104,8 +104,11 @@
     }
     const validated=globalThis.CILEPaperProcessing?.isCompleted({completionVerified:true,completion,researchRevision:data.revision,research:data.availability});
     if(validated)parent.append(el('p',r.generation_kind==='automated'?'Proposta di estrazione automatica. Validazione scientifica attestata per questa versione.':'Validazione scientifica attestata per questa versione.'));
-    else parent.append(el('p',r.generation_kind==='automated'?'Estrazione automatica presentata come proposta non validata scientificamente. La classificazione è preliminare.':'Estrazione preliminare non confermata. La modalità di produzione non è attestata come revisione umana.'));
+    else parent.append(el('p',r.generation_kind==='automated'?'Estrazione automatica presentata come proposta non validata scientificamente. Il codice nell’estrazione originaria è preliminare.':'Estrazione preliminare non confermata. La modalità di produzione non è attestata come revisione umana.'));
     parent.append(el('p','Base documentale: '+COVERAGE[r.source_coverage]+' · Analisi aggiornata: '+r.updated_at));
+    const classification=el('section');
+    classification.setAttribute('aria-live','polite');
+    parent.append(classification);
     const geography=section(parent,'Ambito geografico dell’analisi');
     if(!r.studies.length)geography.append(el('p','Nessuno studio strutturato disponibile: il paese non viene dedotto dal titolo o dagli autori.'));
     r.studies.forEach((study,i)=>fact(geography,'Studio '+(i+1)+' · Territorio effettivamente analizzato',study.geography));
@@ -145,6 +148,7 @@
     r.sources.forEach(s=>{const p=el('p'),href=safeUrl(s.url);if(href){const a=el('a',href);a.href=href;a.rel='noreferrer noopener';p.append(a)}p.append(el('span',` · ${s.kind} · ${s.version||'Versione non specificata'} · Acquisita: ${s.checked_at}`));provenance.append(p)});
     provenance.append(el('p',`Protocollo ${r.protocol_version} · Codebook ${r.codebook_version}`));
     renderReferences(parent,completion);renderProgress(parent,data,completion);
+    return classification;
   }
   function selectCompletion(data,record,research) {
     if(data?.schema_version!==1||data.projection_version!=='CILE-PUBLIC-COMPLETION-1'||data.candidate_id!==record.id||!Array.isArray(data.reference_coverage)||!Array.isArray(data.outgoing_references?.identifiers))throw Error('invalid_completion_projection');
@@ -202,6 +206,72 @@
     }
     await page();
   }
+  // The classification is a separate public receipt. It cannot change the
+  // extraction, paper validation, eligibility or the underlying proposal.
+  const TAXONOMY_ENDPOINT='https://criminal-infiltration-curator.colazeta-research.workers.dev/api/public-taxonomy';
+  const hex=value=>typeof value==='string' && /^[a-f0-9]{64}$/.test(value);
+  function canonical(value) {
+    if (value===null || typeof value!=='object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '['+value.map(canonical).join(',')+']';
+    return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
+  }
+  async function verifiedRevision(payload) {
+    const {revision,...values}=payload;
+    if (!hex(revision)) return false;
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(values)));
+    return revision===Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+  }
+  async function checkTaxonomy(payload,record,data) {
+    const keys=['schema_version','candidate_id','status','primary','secondary','proposal_revision','revision'];
+    const valid=ok=>{if(!ok)throw Error('invalid_public_taxonomy')};
+    valid(payload && typeof payload==='object' && !Array.isArray(payload)
+      && Object.keys(payload).length===keys.length && keys.every(k=>Object.hasOwn(payload,k)));
+    const {schema_version,candidate_id,status,primary,secondary,proposal_revision}=payload;
+    valid(schema_version===1 && candidate_id===record.id && Array.isArray(secondary)
+      && secondary.length<6 && ['auto_final','corrected','unavailable'].includes(status)
+      && await verifiedRevision(payload));
+    if(status==='unavailable'){
+      valid(primary===null && proposal_revision===null && !secondary.length);
+      return null;
+    }
+    const category=k=>typeof k==='string' && Object.hasOwn(CLASSES,k);
+    valid(proposal_revision===data.revision && category(primary)
+      && secondary.every(category) && !secondary.includes(primary)
+      && new Set(secondary).size===secondary.length);
+    if(status==='auto_final'){
+      const f=data.research.framework;
+      // The service sorts secondary codes independently of display order.
+      valid(data.research.source_coverage==='full_text' && f.status==='proposed'
+        && f.primary===primary && f.alternative===null && Array.isArray(f.secondary)
+        && canonical(f.secondary.map(s=>s.category).sort())===canonical([...secondary].sort()));
+    }
+    return {status,primary,secondary};
+  }
+  async function loadTaxonomy(box,record,data,isCurrent) {
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    try {
+      if(!/^CAND-[A-Za-z0-9-]{1,100}$/.test(record.id) || data.candidate?.id!==record.id
+        || data.research.codebook_version!=='1.0.0' || !await verifiedRevision(data))throw Error('invalid_research_revision');
+      if(!isCurrent())return;
+      const response=await fetch(TAXONOMY_ENDPOINT+'?id='+encodeURIComponent(record.id),
+        {cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+      if(!response.ok)throw Error('taxonomy_unavailable');
+      const code=await checkTaxonomy(await response.json(),record,data);
+      if(!isCurrent())return;
+      if(!code){
+        box.replaceChildren(el('small','Nessuna decisione tassonomica attestata per questa versione.'));
+        return;
+      }
+      const heading=code.status==='auto_final'
+        ? 'Classificazione definitiva · concordanza dopo la calibrazione'
+        : 'Classificazione definitiva · corretta dal curatore';
+      box.replaceChildren(el('h4',heading),el('p','Classe principale · '+CLASSES[code.primary]));
+      if(code.secondary.length)box.append(el('p','Classi secondarie · '+code.secondary.map(k=>CLASSES[k]).join(', ')));
+      box.append(el('small','Questa decisione riguarda il contributo del lavoro. Ammissibilità e validazione del paper restano separate. La proposta originaria è conservata per confronto.'));
+    } catch {
+      if(isCurrent())box.replaceChildren(el('small','Stato della classificazione non verificabile per questa versione.'));
+    } finally {clearTimeout(timer)}
+  }
   async function load(parent,record,isCurrent=()=>true){
     parent.setAttribute('data-research-availability','loading');
     parent.setAttribute('aria-busy','true');
@@ -213,7 +283,11 @@
       if(!isCurrent())return;
       let completion=null;
       try{const response=await fetch(ENDPOINT+'?view=completion&id='+encodeURIComponent(record.id),{cache:'no-store',credentials:'omit',signal:controller.signal});if(response.ok)completion=selectCompletion(await response.json(),record,data)}catch{}
-      if(isCurrent()){render(parent,data,completion);loadAssets(parent,record,isCurrent);}
+      if(isCurrent()){
+        const classification=render(parent,data,completion);
+        loadAssets(parent,record,isCurrent);
+        if(classification)void loadTaxonomy(classification,record,data,isCurrent);
+      }
     }catch{if(isCurrent()){parent.setAttribute('data-research-availability','error');parent.replaceChildren(el('h3','Contesto della ricerca'),el('p','Impossibile caricare l’analisi dettagliata. Riprova riaprendo la scheda: non significa che l’analisi sia assente.'));emptySections(parent);}}
     finally{clearTimeout(timeout);if(isCurrent())parent.setAttribute('aria-busy','false')}
   }
