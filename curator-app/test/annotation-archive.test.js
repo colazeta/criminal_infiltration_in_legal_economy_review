@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {isolatedStore,captureBackup} from '../../scripts/architecture/private-backup.mjs';
 import {archiveBackupPage} from '../src/archive-preservation.js';
 import {syncTargets} from '../src/paper-enrichment.js';
@@ -116,6 +117,28 @@ test('encrypted archive restoration includes every original input, annotation re
  const x=await fixture(),data=input();await ingestAnnotation(x.env,data,now);await ingestAnnotation(x.env,{...data,action:'withdraw'},now+1);
  const {bundle,receipt}=await captureBackup(request=>archiveBackupPage(x.env,x.storage,request),secret,commit);
  assert.equal(receipt.isolated_restore_verified,true);assert.equal(receipt.integrity_verified,true);assert.ok(!JSON.stringify(bundle).includes('PRIVATE REVIEWER'));x.db.close();
+});
+test('isolated restart verifies a current annotation with the deployed curator configuration and discloses no identity',async t=>{
+ const x=await fixture();t.after(()=>x.db.close());
+ const configured=JSON.parse(readFileSync(new URL('../wrangler.example.jsonc',import.meta.url),'utf8')).vars.CURATOR_LOGIN;
+ x.env=await x.core.environment();
+ assert.ok(x.env.CURATOR_LOGIN===configured);
+ const data=input();data.comment.actor=configured;
+ await ingestAnnotation(x.env,data,now);
+ assert.equal((await readPublicAnnotations(x.env,candidate)).annotations.length,1);
+ const {receipt}=await captureBackup(request=>archiveBackupPage(x.env,x.storage,request),secret,commit);
+ assert.equal(receipt.integrity_verified,true);
+ assert.equal(receipt.checked_public_targets,1);
+ assert.deepEqual(receipt.issues,{});
+ assert.ok(!JSON.stringify(receipt).includes(configured));
+ assert.ok(!JSON.stringify(receipt).includes(data.issue.actor));
+});
+test('isolated restart rejects an otherwise intact archive authorised under a different curator',async t=>{
+ const x=await fixture();t.after(()=>x.db.close());
+ await ingestAnnotation(x.env,input(),now);
+ assert.equal((await readPublicAnnotations(x.env,candidate)).annotations.length,1);
+ await assert.rejects(captureBackup(request=>archiveBackupPage(x.env,x.storage,request),secret,commit),
+   {message:'archive_preservation_gate_failed'});
 });
 test('complete upstream census retires a missing comment once and defers a concurrent newer head',async()=>{
  const x=await fixture();await ingestAnnotation(x.env,input(),now);

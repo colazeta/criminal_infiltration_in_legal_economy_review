@@ -10,11 +10,20 @@ import {EnrichmentStoreCore,serviceSignature} from '../../curator-app/src/enrich
 import {ARCHIVE_TABLES,auditArchitecture} from '../../curator-app/src/architecture-audit.js';
 import {canonicalJson,sha256} from '../../curator-app/src/review-v2.js';
 
-const ORIGIN='https://criminal-infiltration-curator.colazeta-research.workers.dev';
+export const ORIGIN='https://criminal-infiltration-curator.colazeta-research.workers.dev';
 const assert=(condition)=>{if(!condition)throw Error('archive_preservation_gate_failed')};
 const same=(a,b)=>canonicalJson(a)===canonicalJson(b);
 const digest=value=>sha256(canonicalJson(value));
-const kvDigest=entries=>digest([...entries].sort(([a],[b])=>a<b?-1:a>b?1:0));
+export const kvDigest=entries=>digest([...entries].sort(([a],[b])=>a<b?-1:a>b?1:0));
+
+// Use the same reviewed public configuration as the deployment workflow.
+// No captured actor, backup field or environment override can grant authority.
+const config = JSON.parse(readFileSync(new URL('../../curator-app/wrangler.example.jsonc',import.meta.url),'utf8'));
+const curator = config.vars?.CURATOR_LOGIN;
+assert(typeof curator==='string' && /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(curator));
+const isolatedEnvironment = (secret,commit) => ({
+  SESSION_SECRET:secret,DEPLOY_COMMIT:commit,CURATOR_LOGIN:curator,PAPER_ENRICHMENT_ENABLED:'false',
+});
 
 function restoreTableOrder(db){
   // Keep every physical guard enabled; trigger dependencies supplement the FKs.
@@ -46,12 +55,11 @@ export function isolatedStore(secret,commit){
     async list({prefix='',startAfter='',limit=1000}={}){return new Map([...kv].filter(([k])=>k.startsWith(prefix)&&k>startAfter).sort(([a],[b])=>a<b?-1:1).slice(0,limit))},
     async transaction(fn){const before=new Map(kv);db.exec('BEGIN');try{const result=await fn(storage);db.exec('COMMIT');return result}catch(error){db.exec('ROLLBACK');kv.clear();for(const [k,v] of before)kv.set(k,v);throw error}},
     async getAlarm(){return alarm},async setAlarm(value){alarm=value}};
-  const env={SESSION_SECRET:secret,DEPLOY_COMMIT:commit,CURATOR_LOGIN:'restore-test',PAPER_ENRICHMENT_ENABLED:'false'};
-  const core=new EnrichmentStoreCore({storage,blockConcurrencyWhile:fn=>fn()},env);
+  const core=new EnrichmentStoreCore({storage,blockConcurrencyWhile:fn=>fn()},isolatedEnvironment(secret,commit));
   return {core,db,kv,storage};
 }
 
-async function readKv(getPage,accept=()=>{}){
+export async function readKv(getPage,accept=()=>{}){
   let after='';const entries=new Map();
   for(let count=0;count<10000;count++){
     const {page,envelope}=await getPage({part:'kv',after});
@@ -101,6 +109,11 @@ export async function restoreBackup(bundle,secret){
   }
   const kv=await readKv(async()=>({page:await next()}));
   const last=await next();assert(cursor===bundle.pages.length&&last.part==='catalogue'&&last.schema_sha256===catalogue.schema_sha256&&last.state_sha256===catalogue.state_sha256);
+  if(catalogue.catalogue_mode||last.catalogue_mode){
+    assert(catalogue.catalogue_mode==='runner_double_scan_v1'&&same(catalogue,last));
+    assert(catalogue.kv_sha256===await kvDigest(kv)&&catalogue.schema_sha256===await digest(catalogue.schema));
+    assert(catalogue.state_sha256===await digest(catalogue.digests));
+  }
   const x=isolatedStore(secret,bundle.commit);await x.core.requireReady();
   try{
     x.db.exec('BEGIN');x.db.exec('PRAGMA defer_foreign_keys=ON');
@@ -111,8 +124,9 @@ export async function restoreBackup(bundle,secret){
     }
     x.db.exec('COMMIT');
     x.kv.clear();for(const [key,value] of kv)x.kv.set(key,decodeStored(value));
-    const restarted=new EnrichmentStoreCore({storage:x.storage,blockConcurrencyWhile:fn=>fn()},{SESSION_SECRET:secret,DEPLOY_COMMIT:bundle.commit,CURATOR_LOGIN:'restore-test',PAPER_ENRICHMENT_ENABLED:'false'});
+    const restarted=new EnrichmentStoreCore({storage:x.storage,blockConcurrencyWhile:fn=>fn()},isolatedEnvironment(secret,bundle.commit));
     await restarted.requireReady();const audit=await auditArchitecture(await restarted.environment());
+    assert(audit.integrity_verified===true);
     assert(audit.state_sha256===catalogue.state_sha256&&same(audit.counts,catalogue.counts));
     assert(audit.schema_sha256===catalogue.schema_sha256);
     return {contract:BACKUP_CONTRACT,commit:bundle.commit,scope:'entire_enrichment_store',snapshot_id:bundle.snapshot_id,
@@ -125,7 +139,7 @@ export async function restoreBackup(bundle,secret){
   }finally{x.db.close()}
 }
 
-async function fetchJSON(url,options={}){
+export async function fetchJSON(url,options={}){
   const response=await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(90000)});
   assert(response.ok);const text=await response.text();assert(text.length<10000000);return JSON.parse(text);
 }
