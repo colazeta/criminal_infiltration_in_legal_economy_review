@@ -216,7 +216,7 @@
     }
     return {
       start(){ ++sequence; rows.clear(); phase = 'loading'; },
-      bind, refresh, matches,
+      bind, refresh, matches, ready:()=>phase==='ready',
       reset(){ select.value = 'all'; },
       pending(){ return select.value !== 'all' && phase !== 'ready' ? phase : ''; },
       message,

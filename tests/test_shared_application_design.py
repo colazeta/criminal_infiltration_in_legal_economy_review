@@ -8,6 +8,8 @@ from scripts.curation.verify_published_register import RENDERER_ASSETS
 
 SITE = Path(__file__).resolve().parents[1] / 'site'
 DESTINATIONS = ['index.html', 'database.html', 'stats.html', 'method.html', 'model.html', 'curate.html']
+RESEARCH_PAGES = {'index.html','atlas.html','stats.html','method.html','database.html','aml.html','404.html'}
+RESEARCH_MENU = ['index.html','atlas.html','stats.html','method.html','database.html','model.html','aml.html','curate.html']
 PRIVATE = {'curate.html', 'enrichment.html', 'review-v2.html'}
 PUBLIC_ROOT = 'https://colazeta.github.io/criminal_infiltration_in_legal_economy_review/'
 
@@ -49,10 +51,11 @@ class SharedApplicationDesignTests(unittest.TestCase):
         for path in SITE.glob('*.html'):
             with self.subTest(page=path.name):
                 links = Entry(path).navigation
-                self.assertEqual([urlsplit(a['href']).path.rsplit('/', 1)[-1] for a in links], DESTINATIONS)
+                menu = RESEARCH_MENU if path.name in RESEARCH_PAGES else DESTINATIONS
+                self.assertEqual([urlsplit(a['href']).path.rsplit('/', 1)[-1] for a in links], menu)
                 current = [a for a in links if a.get('aria-current') == 'page']
                 expected = 'curate.html' if path.name in PRIVATE else path.name
-                self.assertEqual(len(current), int(expected in DESTINATIONS))
+                self.assertEqual(len(current), int(expected in menu))
                 if current:
                     self.assertTrue(current[0]['href'].endswith(expected))
                 if path.name in PRIVATE:

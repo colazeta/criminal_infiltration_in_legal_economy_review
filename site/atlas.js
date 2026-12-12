@@ -106,6 +106,7 @@
     $('selection').textContent=selected.length===all.length?'Tutte le '+cards(all.length):selected.length+' di '+cards(all.length);
     $('reset').disabled=keys.every(k=>state[k]===defaults[k])&&!$('find-inst').value;
     $('export').disabled=!selected.length;
+    $('references').disabled=!selected.length;
     shortcuts();
   }
   function hint(node,msg){
@@ -367,6 +368,29 @@
     box.append(table);
   }
   const sources={no_doi:'DOI assente',conflict:'Riferimento da verificare',no_affiliation:'Affiliazione assente in OpenAlex',unavailable:'Affiliazione non verificabile'};
+  const reading=globalThis.CILEReadingList;
+  function refreshMarks(){
+    if(!reading?.bookmarks)return;
+    for(const node of $('list').querySelectorAll('[data-save]')){
+      const active=reading.bookmarks.has(node.dataset.save);
+      node.setAttribute('aria-pressed',String(active));
+      node.lastChild.textContent=active?'Salvato':'Salva';
+      node.title=active?'Rimuovi dai salvati':'Salva per dopo in questo browser';
+    }
+    reading.count(all.filter(r=>reading.bookmarks.has(r.id)).length);
+  }
+  function bookmark(r){
+    const node=button('',()=>{
+      const active=reading.bookmarks.toggle(r.id);
+      refreshMarks();
+      $('action-message').textContent=(active?'Paper salvato':'Paper rimosso')+
+        (reading.bookmarks.transient?' · Solo fino alla ricarica':' · In questo browser');
+    },'atlas-save');
+    node.setAttribute('aria-label','Salva per dopo · '+r.title);
+    node.dataset.save=r.id;
+    node.append($('reading-list').querySelector('svg').cloneNode(true),el('span'));
+    return node;
+  }
   function papers(){
     const list=$('list'),pages=Math.max(1,Math.ceil(selected.length/pageSize));
     state.page=Math.max(1,Math.min(pages,state.page));
@@ -386,8 +410,11 @@
         const p=el('p',r.institutions.map(i=>i.name+(i.country?' ('+i.country+')':'')).join(' · ')+' · ');
         p.append(link('OpenAlex →',r.affSource));detail.append(p);
       }else detail.append(el('p',sources[r.affStatus]||'Affiliazione non rilevata','hint'));
+      if(reading?.bookmarks)text.append(bookmark(r));
       li.append(el('b',r.year||'s.d.'),text,detail);list.append(li);
     }
+    $('action-message').textContent='';
+    refreshMarks();
     $('position').textContent=state.page+' / '+pages;
     $('prev').disabled=state.page<=1;$('next').disabled=state.page>=pages;
     $('pagination').hidden=pages===1;
@@ -416,6 +443,15 @@
     a.download='atlante-ricerca-'+selected.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
   function wire(){
+    document.addEventListener('cile-list-changed',refreshMarks);
+    $('references').onclick=async()=>{
+      if(timer){halt();render();}
+      const snapshot=selected.slice();
+      try{
+        await import('./reading-export.js?v=1');
+        globalThis.CILEExport.open(snapshot,$('references'));
+      }catch{$('action-message').textContent='Esportazione non disponibile. Riprova.';}
+    };
     $('copy').disabled=false;
     $('clear').onclick=()=>$('reset').click();
     window.addEventListener('scroll',shortcuts,{passive:true});
@@ -471,7 +507,10 @@
       '. Dato disponibile su '+cards(all.filter(r=>r.institutions.length).length)+' del registro. La categoria education comprende università e altri istituti di istruzione superiore.';
     state=loadState();startMap(world);wire();render();
     $('loading').hidden=true;$('explorer').hidden=false;shortcuts();
-    if(['#notes','#papers','#cross','#universita','#categorie'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
+    if(['#notes','#papers','#cross','#universita','#categorie','#time-title','#map-title'].includes(location.hash)){
+      const target=$(location.hash.slice(1));
+      (target.closest('section') || target).scrollIntoView();
+    }
   }
   load().catch(()=>{
     $('explorer').hidden=true;$('loading').hidden=false;

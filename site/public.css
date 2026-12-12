@@ -1,3 +1,4 @@
+@import url("./navigation.css?v=1");
 /* Reference pages share the atlas palette without changing the curator workspace. */
 #public {
   --classic-bg:#f6f7f4; --classic-text:#142e31; --classic-muted:#586a6c;
@@ -11,17 +12,7 @@
 }
 #public a {color:var(--teal);text-underline-offset:.2em}
 #public :is(a,button,input,select,summary,[tabindex]):focus-visible {outline:3px solid #df8326;outline-offset:2px}
-#public :is(main,.header-inner,footer) {width:min(92%,1424px);margin:auto}
-#public .site-header {background:white;border-bottom:1px solid var(--hair);padding:0}
-#public .header-inner {display:flex;align-items:center;gap:24px;min-height:68px}
-#public .brand {color:var(--ink);border:0;background:none;margin-right:auto;padding:0;gap:10px}
-#public .brand strong {color:inherit;font:650 17px/1.1 var(--ui-font);letter-spacing:-.035em}
-#public .brand small {display:block;margin:5px 0 0;color:var(--muted);font:11px/1.1 var(--ui-font);letter-spacing:.065em}
-#public nav {background:none;border:none;padding:0;gap:clamp(14px,2.1vw,36px)}
-#public nav a {color:var(--muted);background:none;border:none;padding:0;font:14px/1.4 var(--ui-font)}
-#public nav a[aria-current] {color:var(--teal);font-weight:650}
-#public .atlas-link {text-decoration:none;font-size:14px;border-left:1px solid var(--hair);padding:4px 0 4px 24px}
-#public .site-header a:not(.brand):hover {text-decoration:underline;color:var(--teal)}
+#public :is(main,footer) {width:min(92%,1424px);margin:auto}
 
 #public main {padding:30px 0 0}
 #public .intro {align-items:center;background:none;border:none;gap:24px}
@@ -70,32 +61,105 @@
 #public.classic-method hr {margin:28px 0}
 #public footer {border:none;border-top:1px solid var(--hair);background:none;color:var(--muted);padding:16px 0;font:13px/1.5 var(--ui-font);overflow-wrap:anywhere}
 
-@media (max-width:1000px) {
-  #public .header-inner {gap:14px}
-  #public nav {gap:12px}
-  #public nav a {font-size:13px}
-  #public .atlas-link {padding-left:14px}
-}
 @media (max-width:830px) {
-  #public .site-header {position:static}
-  #public .header-inner {flex-wrap:wrap;gap:6px;padding:13px 0 4px}
-  #public nav {order:3;max-width:100%;overflow:auto;flex-wrap:nowrap;gap:16px}
   #public .intro {gap:14px;grid-template-columns:1fr}
   #public main {padding-top:22px}
   #public .scope-note {padding-left:12px}
 }
 @media (max-width:560px) {
-  #public nav {gap:10px}
-  #public nav a {font-size:12px}
   #public .metrics article {padding:10px}
   #public :is(input:not([type=checkbox]),select) {font-size:16px}
-}
-@media (max-width:365px) {
-  #public nav {display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;width:100%}
-  #public nav a {justify-content:center;min-height:32px}
 }
 @media (min-width:380px) and (max-width:560px) {
   #public .database-table-list {grid-template-columns:repeat(2,minmax(0,1fr))}
   #public button.database-table-button {font-size:12px;padding:7px 5px}
   #public .database-table-button:last-child:nth-child(odd) {grid-column:1 / -1}
+}
+
+/* Reference views follow the same reading width and compact section index. */
+#public :is(main,footer) {width:min(92%,1336px)}
+#public main {padding-top:32px}
+#public .page-tools {display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:14px}
+#public .page-tools a {font-weight:550;display:inline-flex;align-items:center;min-height:34px;text-decoration:none}
+#public .page-tools a:hover {text-decoration:underline}
+#public .metrics article {border-right:1px solid #e8eeea}
+#public .metrics article:last-child {border-right:none}
+#public .bibliometric-controls {display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;padding:12px 15px;background:#e7f2eb;border-color:#c4dfd3}
+#public .bibliometric-controls label {display:flex;align-items:center;gap:7px;cursor:pointer;font-size:14px}
+#public .bibliometric-controls input {width:18px;height:18px;flex-shrink:0}
+#public .bibliometric-controls span {font-size:13px;color:#405f56}
+#public #bibliometric-empty {text-align:left;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#public #bibliometric-empty h3 {font:600 16px/1.35 var(--ui-font);color:var(--ink);margin:0 0 6px}
+#public #bibliometric-empty p {font:14px/1.35 var(--ui-font);margin:0;color:var(--muted)}
+#public #bibliometric-empty button {font-size:14px;flex:none;color:white;background:#096955;border-color:#096955;padding:10px 15px}
+#public #bibliometric-empty button:hover {background:#164f42}
+#public #bibliometric-empty[hidden],#public #database-table-list[hidden],#public #tables-toggle[hidden] {display:none!important}
+#public .bibliometric-grid {align-items:start}
+#public #literature-statistics:has(#bibliometric-empty:not([hidden])) > .stats-metrics,
+#public #literature-statistics:has(#bibliometric-empty:not([hidden])) > #categorisation-statistics {display:none}
+#public .annual-table {max-height:420px;overflow:auto}
+#public .annual-table thead th {position:sticky;top:0;background:#eaf1ed}
+#public .bibliometric-grid th a {display:inline-block;min-height:26px}
+#public .database-inspector .database-titlebar {flex-wrap:wrap}
+#public .database-status,#public .database-controls label {font:13px/1.4 var(--ui-font)}
+#public .database-titlebar {gap:8px;align-items:center}
+#public #database-current-source {font-size:11px}
+#public .database-controls input {padding-inline:10px}
+#public .database-grid thead th {position:sticky;top:0;z-index:1;background:#e5efeb}
+#public .database-table-list button {min-height:44px}
+#public .database-inspector-columns pre {background:#f6f9f8;border:1px solid var(--hair);padding:14px}
+#public.classic-method .method-lead {font:italic 22px/1.35 Georgia,serif;color:#136b59;margin:0 0 18px}
+#public.classic-method #method-overview {padding-top:0}
+#public.classic-method :is(main,footer) {max-width:1080px}
+#public.classic-method main>section {min-width:0}
+#public.classic-method main :is(h1,h2) {text-wrap:balance}
+#public.classic-method main dt {font-size:16px;font-weight:bold;margin-top:12px;color:#125948}
+#public.classic-method main dd {margin:3px 0 0;font-size:15px;line-height:1.55}
+@media(min-width:990px) {
+  #public.classic-method main {display:grid;grid-template-columns:196px minmax(0,1fr);column-gap:clamp(34px,4vw,70px)}
+  #public.classic-method main>:is(section,hr) {grid-column:2}
+  #public.classic-method .page-tools {grid-area:1/1/span 35/2;position:sticky;top:30px;align-self:start;display:grid;gap:4px;padding-right:25px;border-right:1px solid #ceded5}
+  #public.classic-method .page-tools a {justify-self:start}
+}
+@media(max-width:860px) {
+  #public main {padding-top:24px}
+  #public .database-shell {grid-template-columns:1fr}
+  #public .database-tree {display:flex;flex-direction:column;border-right:0}
+  #public .database-tree > .database-titlebar {display:none}
+  #public .database-tree:has(#database-table-list[hidden]) .database-legend {display:none}
+  #public .database-tree #tables-toggle {width:100%;display:flex;justify-content:space-between;align-items:center;color:#fff;text-align:left;background:#103638;padding:8px 12px;border:0;border-radius:0;font:550 14px/1.4 var(--ui-font)}
+  #public #tables-toggle:after {content:"＋"}
+  #public #tables-toggle[aria-expanded=true]:after {content:"−"}
+  #public .database-controls {padding:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #public .database-controls label:first-child {grid-column:span 2}
+  #public .database-controls button {font-size:12px;padding:4px 2px}
+  #public .database-controls select {padding:4px;font-size:14px}
+  #public .database-main-pane>.database-titlebar {flex-wrap:wrap;gap:3px 12px}
+  #public .page-tools {gap:3px 17px}
+  #public .metrics {display:grid;grid-template-columns:1fr 1fr}
+  #public .metrics article {min-width:0;padding:10px 12px}
+  #public .metrics article:nth-child(2) {border:none}
+  #public .metrics span {font-size:20px}
+  #public .metrics p {font-size:12px}
+  #public .intro h1,#public.classic-method h1 {font-size:35px}
+  #public .intro-copy {font-size:14px}
+  #public .scope-note {border-left:0;padding:0}
+  #public .scope-note p {margin:3px 0 0}
+  #public .section-heading {gap:4px}
+  #public #bibliometric-empty {display:grid;justify-content:start;padding:16px}
+  #public #bibliometric-empty button {justify-self:start;font-size:13px}
+}
+
+#public #literature-statistics:has(#bibliometric-empty:not([hidden])) > .section-heading > p {display:none}
+#public.classic-stats :is(.definitions-section,.operations-disclosure) {
+  border-radius:12px;padding:14px 18px;font:14px/1.5 var(--ui-font);border:1px solid var(--hair);background:white;
+}
+#public.classic-stats .definitions-section h2 {font:600 19px/1.3 var(--ui-font);letter-spacing:-.02em}
+#public.classic-stats .definitions-section>p {font:14px/1.55 var(--ui-font);color:var(--muted)}
+#public.classic-stats .operations-disclosure>summary {padding:4px 0;background:none;color:#106557;font:600 15px/1.4 var(--ui-font);border:0}
+#public.classic-stats .definitions-section .section-heading {padding:0 0 8px}
+@media(max-width:860px) {
+  #public .database-controls label:nth-child(2) {grid-column:3/4}
+  #public .database-controls label:nth-child(1) {grid-column:1/3}
+  #public .database-grid td:first-child {max-width:min(65vw,340px)}
 }

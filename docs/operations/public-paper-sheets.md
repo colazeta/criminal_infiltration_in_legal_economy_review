@@ -129,3 +129,25 @@ drops filters, notes and other URL parameters. Detailed analysis requires
 an explicit request and uses the existing public projections. Missing
 projections leave the register comparison available. Neither the personal
 labels nor the comparison writes to the archive or changes review status.
+
+### Register navigation and bibliography
+
+The archive, atlas, statistics, method and public data pages share a
+research menu. The scientific model and curator service retain their own
+technical navigation. The archive chart covers the last twelve publication
+years ending at the latest dated entry. Each bar applies one year. Counts
+keep other filters active and omit undated entries. Category filters count
+primary and secondary hypotheses from verified, source-bound summaries.
+The atlas shows the primary hypothesis only.
+
+Bookmarks are optional and browser-local. The first deliberate save writes
+only public IDs under `cile:reading-list:1`. Denied storage falls back to
+memory. The saved view URL refers to the current browser's list. Shared
+paper and comparison links omit list membership. A bookmark is independent
+of a reader's private annotation file.
+
+The archive and atlas can export the current selection, including results
+beyond the visible page. Both exports retain register status and separate
+IDs even for duplicate DOIs. RIS uses the generic reference type where the
+register has no verified type. The atlas's separate CSV still carries its
+geographic breakdown. Exporting leaves registry and review state unchanged.

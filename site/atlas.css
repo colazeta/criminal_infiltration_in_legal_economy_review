@@ -1,3 +1,4 @@
+@import url("./navigation.css?v=1");
 /* The atlas is a dedicated analytical view with its own map and plot scales. */
 .atlas {
   --ink:#142e31; --muted:#586a6c; --hair:#dbe2df; --teal:#007664;
@@ -25,16 +26,7 @@
 .atlas :is(h1,h2,h3,p) {margin:0}
 .atlas h1 {font:normal clamp(38px,4.2vw,64px)/1.07 Georgia,"Times New Roman",serif;letter-spacing:-.043em}
 .atlas h2 {font:600 clamp(21px,1.55vw,25px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.038em}
-.atlas .mast {background:#fff;border-bottom:1px solid var(--hair)}
-.atlas :is(.mast-inner,nav,.identity,.heading,.actions,.inputs,.years,.toolbar,.barhead,.jump,.map-foot,#legend,#pagination,footer,#chips) {display:flex;align-items:center;gap:10px}
-.atlas .mast-inner {min-height:68px;gap:30px}
-.atlas .identity {font-size:17px;font-weight:650;line-height:1.1;letter-spacing:-.035em;margin-right:auto}
-.atlas .identity small {display:block;margin-top:5px;font:normal 11px/1.1 Arial,sans-serif;color:var(--muted);letter-spacing:.065em}
-.atlas .mast a {text-decoration:none}
-.atlas nav {gap:clamp(16px,2.4vw,36px);color:var(--muted);font-size:14px}
-.atlas nav a:hover {color:var(--teal);text-decoration:underline}
-.atlas .current {border-left:1px solid var(--hair);padding:4px 0 4px 25px;color:var(--teal);font-size:14px;font-weight:650}
-.atlas .current:before {content:'';display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:8px;vertical-align:2px}
+.atlas :is(.heading,.actions,.inputs,.years,.toolbar,.barhead,.jump,.map-foot,#legend,#pagination,footer,#chips) {display:flex;align-items:center;gap:10px}
 .atlas .heading,.atlas .barhead,.atlas .toolbar,.atlas .map-foot,.atlas footer {justify-content:space-between}
 .atlas .heading {margin:32px 0 24px;flex-wrap:wrap}
 .atlas .heading p {font-size:15px;color:var(--muted);margin-top:7px}
@@ -144,9 +136,6 @@
 .atlas #tooltip {position:fixed;z-index:100;pointer-events:none;padding:8px 12px;max-width:min(310px,80vw);border-radius:7px;background:#fff;color:var(--ink);box-shadow:0 2px 18px #132f3133;border:1px solid var(--hair);font-size:13px;font-weight:550}
 @media (max-width:1000px){
   .atlas .wrap {width:95%}
-  .atlas .mast-inner {gap:13px}
-  .atlas nav {gap:12px;font-size:13px}
-  .atlas .current {padding-left:16px}
   .atlas .ranking {padding:20px 16px}
   .atlas .panorama {grid-template-columns:minmax(0,2.5fr) minmax(242px,1fr)}
   .atlas .carto {padding:14px}
@@ -155,8 +144,6 @@
   .atlas .inputs select {font-size:13px}
 }
 @media (max-width:800px){
-  .atlas .mast-inner {flex-wrap:wrap;padding:13px 0 9px}
-  .atlas nav {order:3;overflow:auto;gap:18px;width:100%}
   .atlas .duo,.atlas .source-grid,.atlas .panorama {grid-template-columns:100%;gap:0}
   .atlas .heading {margin:24px 0 16px;gap:14px}
   .atlas .heading p {font-size:14px}
@@ -175,8 +162,6 @@
 }
 @media (max-width:540px){
   .atlas .wrap {width:92%}
-  .atlas .mast-inner {gap:10px}
-  .atlas nav {font-size:12px;gap:12px}
   .atlas .actions {width:100%}
   .atlas .actions button {flex:1;font-size:13px;min-height:36px}
   .atlas #modes {gap:0;width:100%;justify-content:space-between}
@@ -200,8 +185,6 @@
 @media(min-width:801px) {
   .atlas .panorama .ranking {contain:size}
   .atlas .panorama .carto {min-height:398px}
-  .atlas .mast .mast-inner {gap:24px}
-  .atlas .mast nav {gap:clamp(14px,2.1vw,36px)}
   .atlas #countries {min-height:0}
 }
 .atlas .heading p a {white-space:nowrap}
@@ -230,3 +213,28 @@
 .atlas #shortcuts button {background:none;border:0;border-left:1px solid #6f8584;border-radius:0;font:inherit;min-height:20px;padding:4px 0 4px 14px}
 .atlas #shortcuts a:hover,.atlas #shortcuts button:hover {text-decoration:underline}
 @media (max-width:380px){.atlas #shortcuts {font-size:12px;gap:9px}}
+
+.atlas .wrap {width:min(92%,1336px)}
+.atlas .atlas-sections {display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 9px}
+.atlas .atlas-sections a {min-height:35px;display:flex;align-items:center;font-size:14px;font-weight:550;text-decoration:none;color:#086854}
+.atlas .atlas-sections a:hover {text-decoration:underline}
+.atlas .toolbar {margin-bottom:5px}
+@media(max-width:630px) {
+  .atlas .atlas-sections {gap:0 12px}
+  .atlas .atlas-sections a {font-size:13px;min-height:34px}
+}
+@media(max-width:402px) {
+  .atlas .atlas-sections {display:grid;grid-template-columns:repeat(3,1fr)}
+}
+
+.atlas #papers .barhead {justify-content:start;flex-wrap:wrap}
+.atlas #papers-title {margin-right:auto}
+.atlas #references {font-size:13px;font-weight:600;background:#103638;color:#fff;padding-inline:14px}
+.atlas #references:not(:disabled):hover {background:#176058}
+.atlas #list .atlas-save {min-height:36px;margin-top:8px;padding:4px 8px;gap:6px;color:#116551;font-weight:500;font-size:13px}
+.atlas #list .atlas-save[aria-pressed=true] {background:#dcf0df}
+.atlas .atlas-save[aria-pressed=true] svg {fill:currentColor}
+.atlas #action-message {color:#116551;font-size:13px}
+.atlas #action-message:empty {display:none}
+.atlas .atlas-sections {order:initial;overflow:visible}
+.atlas #map-title,.atlas #time-title {scroll-margin-top:16px}
