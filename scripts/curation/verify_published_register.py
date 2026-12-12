@@ -26,6 +26,8 @@ RENDERER_ASSETS = ('paper-register.js', 'paper-sheet-support.js', 'paper-sheet-r
                    'paper-sheet-manual.js', 'paper-taxonomy.js',
                    'workspace.js', 'index.html', 'styles.css', 'classic-site.css', 'application.css',
                    'reading.css', 'public.css', 'paper-reader.js', 'pdf-pages.mjs', 'pdf-pages.css',
+                   'study-pair.js', 'study-compare.js', 'study-compare.css', 'study-desk.mjs',
+                   'study-desk.css', 'pdf-text.mjs', 'study-marks.mjs',
                    'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs',
                    'bibliometrics.js', 'categorisation-statistics.js', 'geography-statistics.js',
                    'database.html', 'database.css', 'database.js', 'stats.html',

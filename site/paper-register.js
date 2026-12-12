@@ -374,7 +374,7 @@
   };
   let records = [];
   let processing = null;
-  let workspace = null;
+  let workspace = null, comparison = null;
   let currentPage = 1;
   let pageSize = 25;
   let searchTimer = null;
@@ -619,6 +619,7 @@
       action.setAttribute('aria-label',(pdf?'Sfoglia PDF · ':'Apri scheda · ')+record.title);
       action.addEventListener('click',()=>openSheet(record,action,Boolean(pdf)));
       links.append(action);
+      if(comparison)links.append(comparison.choice(record));
       row.append(el('td',record.year||'—'),citation,links);fragment.append(row);
     }
     if(!found.length){
@@ -628,7 +629,7 @@
     list.replaceChildren(fragment);list.setAttribute('aria-busy','false');
     if (dialog.open && processing?.taxonomy) {
       const current = records.find(record => record.id === openedRecordId);
-      const section = dialog.querySelector('.paper-taxonomy');
+      const section = document.querySelector('.paper-taxonomy');
       if(current && section)processing.taxonomy.sheet(section,current);
     }
     workspace?.refreshFilters();
@@ -652,6 +653,8 @@
 
   function connectWorkspace() {
     if(!globalThis.CILEWorkspace)return;
+    const openPaper=record=>openSheet(record,null);
+    comparison=globalThis.CILEPair?.attach({register:records,openPaper,flush:()=>workspace.beforeCompare()});
     workspace=globalThis.CILEWorkspace.attach({
       controls,pager,dialog,getRecords:()=>records,getResults:filteredRecords,
       resultScope:()=>processing?.filterStatus()==='partial'?' · dati parziali':'',
@@ -687,7 +690,7 @@
         currentPage=view.page;pageSize=view.size;sizeSelect.value=String(pageSize);
         render();return ignored;
       },
-      openPaper:record=>openSheet(record,null),
+      openPaper,restorePair:value=>comparison?.restore(value),
     });
   }
 

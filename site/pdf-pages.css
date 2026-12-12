@@ -16,8 +16,8 @@
 .reading .pdf-pages .pdf-controls button {font-size:19px}
 .reading .pdf-pages .pdf-controls .pdf-reduce {margin-left:14px}
 .reading .pdf-pages .pdf-controls button:is(.pdf-fit,.pdf-toggle) {font-size:13px; min-width:52px}
-.reading .pdf-pages .pdf-controls button:not(:disabled):hover {background:#e2eee7}
-.reading .pdf-pages .pdf-controls button[aria-pressed=true] {background:#006b5b; border-color:#006b5b; color:#fff}
+.reading .pdf-pages .pdf-controls button:not(:disabled,[aria-pressed=true]):hover {background:#e2eee7}
+.reading .pdf-pages .pdf-controls button[aria-pressed=true]:not(:disabled) {background:#006b5b; border-color:#006b5b; color:#fff}
 .reading .pdf-pages .pdf-controls button:disabled {background:#f5f7f6; color:#657672; opacity:.65}
 .reading .pdf-pages :is(button,input,.pdf-viewport):focus-visible {outline:3px solid #c7680b; outline-offset:0}
 .reading .pdf-pages .pdf-viewport {
@@ -35,4 +35,39 @@
   .reading .pdf-pages .pdf-controls button {min-width:32px; padding:0 4px; min-height:40px}
   .reading .pdf-pages .pdf-controls .pdf-reduce {margin-left:3px}
   .reading .pdf-pages .pdf-controls button:is(.pdf-fit,.pdf-toggle) {min-width:45px}
+}
+
+/* PDF.js lays out text in unrotated page coordinates. Use the CSS viewport
+   scale here, independent of the canvas's device-pixel backing resolution. */
+.reading .pdf-pages .pdf-surface {
+  position:relative; margin:auto; isolation:isolate;
+}
+.reading .pdf-pages .pdf-surface canvas {user-select:none; -webkit-user-select:none}
+.reading .pdf-pages .pdf-text {
+  position:absolute; top:0; left:0; overflow:clip; color:transparent;
+  transform-origin:0 0; line-height:1; text-align:initial; letter-spacing:normal;
+  word-spacing:normal; -webkit-text-size-adjust:none; text-size-adjust:none;
+  forced-color-adjust:none; user-select:text; -webkit-user-select:text;
+}
+.reading .pdf-pages .pdf-text[data-main-rotation="90"] {transform:rotate(90deg) translateY(-100%)}
+.reading .pdf-pages .pdf-text[data-main-rotation="180"] {transform:rotate(180deg) translate(-100%,-100%)}
+.reading .pdf-pages .pdf-text[data-main-rotation="270"] {transform:rotate(270deg) translateX(-100%)}
+.reading .pdf-pages .pdf-text span {
+  position:absolute; color:transparent; white-space:pre; cursor:text; transform-origin:0 0;
+  -webkit-user-select:text; user-select:text;
+  font-size:calc(var(--total-scale-factor) * var(--min-font-size,1) * var(--font-height));
+  transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(calc(1 / var(--min-font-size,1)));
+}
+.reading .pdf-pages .pdf-text ::selection {color:transparent; background:rgb(21 124 201 / .3)}
+.reading .pdf-pages .pdf-ink {
+  position:absolute; inset:0; pointer-events:none; user-select:none;
+  mix-blend-mode:multiply; overflow:hidden;
+}
+.reading .pdf-pages .pdf-mark {position:absolute; border-radius:2px; opacity:.65}
+.reading .pdf-pages .pdf-method {background:#9cd5ff}
+.reading .pdf-pages .pdf-finding {background:#ffcf64}
+.reading .pdf-pages .pdf-taxonomy {background:#70e1c2}
+.reading .pdf-pages .pdf-mark.is-active {opacity:.85; box-shadow:inset 0 -2px #1e5152}
+@media (forced-colors:active) {
+  .reading .pdf-pages .pdf-mark {outline:1px solid Highlight}
 }
