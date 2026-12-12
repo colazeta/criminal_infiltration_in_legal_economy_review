@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 from datetime import datetime, timezone
 from urllib.parse import urlencode, urlsplit, parse_qs
@@ -89,9 +90,10 @@ def projection_diagnostics(audit):
     return d
 
 
-def check_annotations(candidate_ids, fetcher=public_get):
+def check_annotations(candidate_ids, fetcher=public_get, *, seed_id=None):
     """Deployment smoke test. Never log text, identifiers, private notes or raw errors."""
     populated = total = fields = 0
+    seed = {}
     for candidate_id in candidate_ids:
         data = fetcher(ORIGIN + '/api/public-annotations?' + urlencode({'id': candidate_id}))
         if (not isinstance(data, dict) or set(data) != {
@@ -113,7 +115,14 @@ def check_annotations(candidate_ids, fetcher=public_get):
                         or any(set(f) != {'field_name', 'value'} for f in section['fields'])):
                     raise RuntimeError('invalid_annotation_fields')
                 fields += len(section['fields'])
-    return {'checked': total, 'with_reading_support': populated, 'visible_fields': fields}
+        # Public envelope digest for the already reviewed document seed only.
+        # This is independent of the consent/eligibility and private PDF gates.
+        if candidate_id == seed_id:
+            seed = {'seed_public_revision': data['revision'], 'seed_reading_count': len(data['annotations']),
+                    'seed_conflicts': data['conflicts']}
+    if seed_id is not None and not seed:
+        raise RuntimeError('missing_seed_readback')
+    return {'checked': total, 'with_reading_support': populated, 'visible_fields': fields, **seed}
 
 
 def check(expected_commit, *, caller=call, fetcher=public_get):
@@ -182,9 +191,13 @@ def main():
     args = parser.parse_args()
     result = check(args.expected_commit or current_commit())
     if result['verified'] and result['projection_diagnostics'] is not None:
-        sample = [row['id'] for row in result['verified_records'][:5]]
         try:
-            result['annotation_sample'] = check_annotations(sample)
+            manifest = Path(__file__).resolve().parents[2] / 'config' / 'verified-document-seed.json'
+            seed = json.loads(manifest.read_text(encoding='utf-8'))['candidate_id']
+            if not re.fullmatch(r'CAND-[A-Za-z0-9-]{1,100}', seed):
+                raise RuntimeError('invalid_seed')
+            sample = [seed] + [row['id'] for row in result['verified_records'] if row['id'] != seed][:4]
+            result['annotation_sample'] = check_annotations(sample, seed_id=seed)
         except Exception:
             print(json.dumps(result, ensure_ascii=False, indent=2))
             raise SystemExit('public_annotation_verification_failed') from None
