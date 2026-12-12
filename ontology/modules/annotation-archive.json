@@ -147,5 +147,30 @@
     ]
   },
   "privacy_boundary": "Private immutable GitHub snapshots; public projection includes only named reading fields and safe source URLs. No reviewer, analyst notes, original source text or complete-analysis attestation.",
-  "identity_boundary": "Exact consistent issue and annotation markers bind an existing candidate target; absent or conflicting markers are retained exceptions. No canonical work or source-content version is inferred."
+  "identity_boundary": "Exact consistent issue and annotation markers bind an existing candidate target; absent or conflicting markers are retained exceptions. No canonical work or source-content version is inferred.",
+  "public_projection": {
+    "endpoint": "GET /api/public-annotations?id=<CandidateRecord ID>",
+    "version": "CILE-PUBLIC-ANNOTATIONS-1",
+    "projector": "curator-app/src/public-annotations.js",
+    "fields": {
+      "schema_version": "extraction_schema_version",
+      "projection_version": "schema:version",
+      "candidate_id": "candidate_id",
+      "annotations": "AssistantRecommendation",
+      "assessment_state": "annotation_review_state",
+      "updated_at": "ingress_updated_at",
+      "sections": "AnalyticalAnnotation",
+      "scope": "annotation_scope",
+      "group_label": "v2_heading",
+      "fields": "schema:hasPart",
+      "field_name": "annotation_field",
+      "value": "extraction_value",
+      "classes": "ClinicalContributionProposal",
+      "category": "extraction_category",
+      "role": "annotation_class_role",
+      "conflicts": "annotation_visibility_state",
+      "revision": "enrichment_content_sha256"
+    },
+    "rules": "Count conflicting source heads separately. Use only current authorised display fields with verified receipts and the unreviewed_manual_support state. Suppress private IDs, raw comments and actor provenance. A public revision is the digest of the outward payload excluding revision."
+  }
 }

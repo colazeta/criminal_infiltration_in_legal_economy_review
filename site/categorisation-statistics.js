@@ -413,7 +413,7 @@
     metricNodes.coverage.textContent=unobserved?'—':pct(data.classified,data.total);
     metricNodes.multi.textContent=String(data.multi);
     metricNodes.represented.textContent=`${data.represented}/6`;
-    status.textContent=(unobserved?`Dati parziali: classificazioni consultabili per ${checked} di ${data.total} paper. `:'')+
+    status.textContent=(unobserved?`Dati parziali. Stato della classificazione noto per ${checked} di ${data.total} record. `:'')+
       `${data.classified} paper con categorie proposte${unobserved?' nei dati disponibili':''}. Le categorie non indicano l’inclusione nel corpus.`;
     renderCategoryTable(data);renderEvolution(data);renderCombinations(data);renderStates(data);
   }

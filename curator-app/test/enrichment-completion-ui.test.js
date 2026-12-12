@@ -48,7 +48,7 @@ for(const availability of ['not_assessed','not_registered','stale','withheld']) 
     const {sheet}=setup();const data={...fixture(),availability,research:null};
     const parent=new Element('section');sheet.render(parent,data);
     assert.equal(sheet.progress(data).completed,false);assert.equal(sheet.progress(data).references,null);
-    assert.match(parent.textContent,/Stato del completamento non disponibile/);
+    assert.match(parent.textContent,/Stato della validazione non disponibile/);
     assert.match(parent.textContent,/References e citazioni/);
     assert.match(parent.textContent,/Decisione scientifica separata/);
     assert.doesNotMatch(parent.textContent,/QA e adjudication|end-to-end/);
@@ -83,7 +83,7 @@ test('Completed control gives no false percentage or positive result and compose
   assert.equal(filter.matches(candidate),false);assert.match(filter.emptyMessage(),/dati delle analisi non sono stati caricati/);
   const completion=controls.following.querySelector('#register-completion-status');
   assert.equal(completion.hidden,true);assert.equal(completion.textContent,'');
-  assert.doesNotMatch(controls.following.textContent,/\d+%|Completamento registrato: 0/);
+  assert.doesNotMatch(controls.following.textContent,/\d+%|Validazione scientifica attestata per 0 record/);
   controls.fire('reset');assert.equal(filter.matches(candidate),true);
 });
 
@@ -91,4 +91,16 @@ test('transport failure stays unknown rather than a zero-reference or completed 
   const {sheet}=setup();const parent=new Element('section');await sheet.load(parent,candidate);
   assert.match(parent.textContent,/non significa che l’analisi sia assente/);
   assert.doesNotMatch(parent.textContent,/Completed.*Sì|0 references/);
+});
+
+test('validation on the current revision is separate from the public assessment data',()=>{
+  const {sheet}=setup(),data=fixture(),parent=new Element('section');
+  const completion={status:'accepted',completed:true,completed_at:'2026-09-14T12:00:00Z',protocol_version:'CILE-ENRICH-1',
+    codebook_version:'1.0.0',research_revision:data.revision,revision:'b'.repeat(64),reference_coverage:[],outgoing_references:{identifiers:[]}};
+  sheet.render(parent,data,completion);
+  assert.match(parent.textContent,/Validazione attestata il 2026-09-14/);
+  assert.match(parent.textContent,/Non verificabile dai dati pubblici/);
+  assert.doesNotMatch(parent.textContent,/non validata scientificamente|Completamento registrato/);
+  sheet.render(parent,data,{...completion,research_revision:'e'.repeat(64)});
+  assert.doesNotMatch(parent.textContent,/Validazione attestata il/);
 });

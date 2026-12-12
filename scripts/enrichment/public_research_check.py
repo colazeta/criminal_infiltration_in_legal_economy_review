@@ -34,7 +34,7 @@ def public_get(url):
     parsed = urlsplit(url)
     query = parse_qs(parsed.query, keep_blank_values=True)
     research = (parsed.scheme == 'https' and parsed.netloc == urlsplit(ORIGIN).netloc
-                and parsed.path == '/api/public-paper-research' and not parsed.fragment
+                and parsed.path in {'/api/public-paper-research', '/api/public-annotations'} and not parsed.fragment
                 and set(query) == {'id'} and len(query['id']) == 1
                 and re.fullmatch(r'CAND-[A-Za-z0-9-]{1,100}', query['id'][0]))
     if not research and url != REGISTER_URL:
@@ -69,6 +69,53 @@ def normal_doi(value):
     return re.sub(r'^https?://(?:dx\.)?doi\.org/', '', str(value or '').strip(), flags=re.I).lower()
 
 
+DIAGNOSTICS = {
+    'current_full_text_proposals_verified', 'withheld_normalised_read', 'withheld_source_read',
+    'withheld_proposal_integrity', 'withheld_source_integrity', 'withheld_extraction_validation',
+    'withheld_projection_shape', 'withheld_private_content', 'withheld_source_overlap_check',
+}
+
+
+def projection_diagnostics(audit):
+    # Older deployments have no evidence for these counts. Never impute zero.
+    d = audit.get('diagnostics')
+    if d is None:
+        return None
+    if (not isinstance(d, dict) or set(d) != DIAGNOSTICS
+            or any(type(v) is not int or v < 0 for v in d.values())
+            or sum(v for k, v in d.items() if k.startswith('withheld_')) != audit['counts']['withheld']
+            or d['current_full_text_proposals_verified'] > audit['counts']['available'] + audit['counts']['withheld']):
+        raise RuntimeError('invalid_projection_diagnostics')
+    return d
+
+
+def check_annotations(candidate_ids, fetcher=public_get):
+    """Deployment smoke test. Never log text, identifiers, private notes or raw errors."""
+    populated = total = fields = 0
+    for candidate_id in candidate_ids:
+        data = fetcher(ORIGIN + '/api/public-annotations?' + urlencode({'id': candidate_id}))
+        if (not isinstance(data, dict) or set(data) != {
+                'schema_version', 'projection_version', 'candidate_id', 'annotations', 'conflicts', 'revision'}
+                or data['schema_version'] != 1 or data['projection_version'] != 'CILE-PUBLIC-ANNOTATIONS-1'
+                or data['candidate_id'] != candidate_id or type(data['conflicts']) is not int or data['conflicts'] < 0
+                or data['revision'] != digest({k: v for k, v in data.items() if k != 'revision'})
+                or not isinstance(data['annotations'], list)):
+            raise RuntimeError('invalid_public_annotations')
+        total += 1
+        populated += bool(data['annotations'])
+        for annotation in data['annotations']:
+            if (set(annotation) != {'assessment_state', 'updated_at', 'sections', 'classes'}
+                    or annotation['assessment_state'] != 'unreviewed_manual_support'
+                    or any(set(c) != {'role', 'category'} for c in annotation['classes'])):
+                raise RuntimeError('invalid_annotation_envelope')
+            for section in annotation['sections']:
+                if (set(section) != {'scope', 'group_label', 'fields'}
+                        or any(set(f) != {'field_name', 'value'} for f in section['fields'])):
+                    raise RuntimeError('invalid_annotation_fields')
+                fields += len(section['fields'])
+    return {'checked': total, 'with_reading_support': populated, 'visible_fields': fields}
+
+
 def check(expected_commit, *, caller=call, fetcher=public_get):
     audit = caller('public-research-audit', expected_commit=expected_commit)
     if audit.get('projection_version') != 'CILE-PUBLIC-RESEARCH-1':
@@ -78,13 +125,24 @@ def check(expected_commit, *, caller=call, fetcher=public_get):
         raise RuntimeError('invalid_audit_inventory')
     register = fetcher(REGISTER_URL)
     registered = {r['id']: r for r in register['records']}
+    if len(registered) != len(register['records']):
+        raise RuntimeError('duplicate_public_register_id')
+    private_ids = {row['id'] for row in rows}
+    missing_targets = sorted(set(registered) - private_ids)
+    unregistered = sorted(private_ids - set(registered))
+    if any(row['availability'] not in {'available','withheld','stale','not_assessed'} for row in rows):
+        raise RuntimeError('invalid_audit_availability')
+    if any(value != (len(rows) if key == 'registered' else sum(r['availability'] == key for r in rows))
+           for key, value in audit['counts'].items()
+           if key in {'registered', 'available', 'withheld', 'stale', 'not_assessed'}):
+        raise RuntimeError('inconsistent_audit_inventory')
     # Verify every populated context and every blocked/stale record; sample at most
     # five unpopulated entries. The receipt states this denominator explicitly.
     selected = [r for r in rows if r['availability'] in {'available', 'withheld', 'stale'}]
     selected += [r for r in rows if r['availability'] == 'not_assessed'][:5]
     if len(selected) > 1000:
         raise RuntimeError('explicit_paged_audit_required')
-    mismatches, unregistered, checked, transport_errors = [], [], [], []
+    mismatches, checked, transport_errors = [], [], []
     for row in selected:
         try:
             data = fetcher(ORIGIN + '/api/public-paper-research?' + urlencode({'id': row['id']}))
@@ -98,7 +156,7 @@ def check(expected_commit, *, caller=call, fetcher=public_get):
         candidate = data.get('candidate')
         current = registered.get(row['id'])
         if not current:
-            unregistered.append(row['id'])
+            continue
         elif (not candidate or candidate['id'] != current['id'] or candidate['title'] != current['title']
               or normal_doi(candidate.get('doi')) != normal_doi(current.get('doi'))
               or sorted(candidate.get('sourceLinks', [])) != sorted(current.get('sourceLinks', []))):
@@ -106,7 +164,8 @@ def check(expected_commit, *, caller=call, fetcher=public_get):
         else:
             checked.append({'id': row['id'], 'title': current['title'], 'availability': data['availability'], 'revision': data['revision'],
                             'primary': data['research']['framework']['primary'] if data.get('research') else None})
-    return {'verified': not mismatches and not unregistered and not transport_errors,
+    return {'verified': not mismatches and not unregistered and not missing_targets and not transport_errors,
+            'missing_private_targets': missing_targets, 'projection_diagnostics': projection_diagnostics(audit),
             'checked_at': datetime.now(timezone.utc).isoformat(), 'commit': expected_commit,
             'projection_version': 'CILE-PUBLIC-RESEARCH-1', 'source_counts': audit['counts'],
             'public_register_count': len(registered), 'verified_http_records': len(checked),
@@ -122,6 +181,13 @@ def main():
     parser.add_argument('--expected-commit', default=os.environ.get('GITHUB_SHA'))
     args = parser.parse_args()
     result = check(args.expected_commit or current_commit())
+    if result['verified'] and result['projection_diagnostics'] is not None:
+        sample = [row['id'] for row in result['verified_records'][:5]]
+        try:
+            result['annotation_sample'] = check_annotations(sample)
+        except Exception:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            raise SystemExit('public_annotation_verification_failed') from None
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if not result['verified']:
         raise SystemExit('public_research_verification_failed')

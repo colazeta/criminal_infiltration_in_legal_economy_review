@@ -16,8 +16,8 @@
     <link rel="stylesheet" href="./application.css?v=sections-20260929" />
     <script src="./stats.js?v=notices-20260918" defer></script>
     <script src="./workspace.js?v=reader-20260929" defer></script>
-    <script src="./paper-register.js?v=reader-20260929" defer></script>
-    <script src="./enrichment-statistics.js?v=autoload-20260918" defer></script>
+    <script src="./paper-register.js?v=review-20261212" defer></script>
+    <script src="./enrichment-statistics.js?v=review-20261212" defer></script>
     <script src="./bibliometrics.js?v=status-20260917" defer></script>
   </head>
   <body class="classic-site classic-stats">
@@ -133,7 +133,12 @@
         </div>
       </section>
 
-      <section class="definitions-section" id="enrichment-statistics"><div class="section-heading"><h2>Avanzamento dell’arricchimento</h2></div><p role="status" id="enrichment-statistics-status">Caricamento dello stato delle analisi…</p><p>Il completamento dell’arricchimento non equivale all’inclusione nel corpus. <a href="./method.html#reading-status">Come leggere gli stati</a>.</p><button type="button" id="enrichment-statistics-refresh" hidden>Riprova caricamento</button></section>
+      <section class="definitions-section" id="enrichment-statistics">
+        <div class="section-heading"><h2>Analisi e validazione scientifica</h2></div>
+        <p role="status" id="enrichment-statistics-status">Caricamento dello stato delle analisi…</p>
+        <p>Il numero delle valutazioni completate non è disponibile nei dati pubblici. La validazione richiede una revisione umana. L’inclusione nel corpus è una decisione separata. <a href="./method.html#reading-status">Come leggere questi dati</a></p>
+        <button type="button" id="enrichment-statistics-refresh" hidden>Riprova caricamento</button>
+      </section>
 
       <details class="operations-disclosure" id="research-statistics">
         <summary>Ricerche bibliografiche <span id="research-statistics-state">· Dati da caricare</span></summary>

@@ -11,9 +11,9 @@
     const view=P.analysisSummary(index);status.textContent=view.text;
     button.hidden=!['error','partial'].includes(view.phase);
     counts.hidden=!view.counts;counts.textContent='';
-    if(view.counts){const c=view.counts;
-      counts.textContent=`Analisi dettagliate: ${c.analyses}. Basate sul testo completo: ${c.fullText}. Completamento registrato: ${c.completed} su ${view.denominator} paper con dati caricati.`;
-      if(view.percentage!==null)counts.textContent+=` Quota con completamento registrato: ${new Intl.NumberFormat('it-IT',{maximumFractionDigits:1}).format(view.percentage)}%.`;
+    if(view.counts){
+      const labels=P.analysisText(view);
+      counts.textContent=labels.coverage+' '+labels.validation;
     }
   }
   async function refresh(){

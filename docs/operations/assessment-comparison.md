@@ -34,3 +34,19 @@ The proposal revision used at F3 is the current privacy-filtered research projec
 - `persist-comparison`
 
 Private packet/identity files are mode `0600`; source/reference bodies are never printed. The helper re-reads current source state immediately before reference persistence and re-reads the current proposal projection immediately before comparison persistence. All service calls remain commit-fenced and use the existing HMAC/nonce/replay boundary.
+
+## Revalidation, 12 December 2026
+
+The client reconstructs the reference identity from the assessment and its
+actual model and prompt fingerprint. It reads the immutable reference back,
+rechecks the current private source packet and validates the assessment
+against that packet before displaying a proposal. It repeats the checks before
+persistence and verifies current input, projection and exact stored output
+before reporting F3. No new checkpoint format is introduced. Use this client
+for F3. An isolated generic storage acknowledgement does not prove comparison.
+
+If the current public projection is withheld, stop before commissioning a
+comparison. Use the signed aggregate diagnostic and the authenticated curator
+view to investigate. Do not copy private text to GitHub or shorten the source
+overlap guard to obtain a displayable result. A new reviewed redaction or
+authorised replacement must preserve proposal history and evidence.

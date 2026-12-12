@@ -43,6 +43,56 @@ class PublicResearchCheckTests(unittest.TestCase):
         self.assertFalse(result['verified'])
         self.assertEqual(result['unregistered_records'], ['CAND-TEST'])
 
+    def test_inventory_equality_is_not_inferred_from_sample_or_equal_counts(self):
+        candidate, _, audit = self.fixture()
+        records = [dict(candidate, id=f'CAND-TEST-{i}') for i in range(6)]
+        payloads = [{'candidate': item, 'availability': 'not_assessed', 'research': None} for item in records]
+        for data in payloads:
+            data['revision'] = digest(data)
+        audit['records'] = [{'id': d['candidate']['id'], 'availability': d['availability'],
+                             'revision': d['revision']} for d in payloads]
+        audit['counts'] = {'registered': 6, 'not_assessed': 6}
+        def fetch(url):
+            if 'paper-register' in url:
+                return {'records': records[:5] + [dict(candidate, id='CAND-OTHER')]}
+            return payloads[int(url[-1])]
+        result = check('a' * 40, caller=lambda *a, **kw: audit, fetcher=fetch)
+        self.assertFalse(result['verified'])
+        self.assertEqual(result['verified_http_records'], 5)
+        self.assertEqual(result['missing_private_targets'], ['CAND-OTHER'])
+        self.assertEqual(result['unregistered_records'], ['CAND-TEST-5'])
+        self.assertIsNone(result['projection_diagnostics'])
+
+    def test_annotation_readback_is_candidate_bound_and_aggregate_only(self):
+        from scripts.enrichment.public_research_check import check_annotations
+        item = {'assessment_state': 'unreviewed_manual_support', 'updated_at': '2026-10-04T00:00:00Z',
+                'sections': [{'scope': 'overview', 'group_label': '', 'fields': [
+                    {'field_name': 'summary', 'value': 'example text'}]}], 'classes': []}
+        data = {'schema_version': 1, 'projection_version': 'CILE-PUBLIC-ANNOTATIONS-1',
+                'annotations': [item], 'conflicts': 0, 'candidate_id': 'CAND-TEST'}
+        fetch = lambda url: dict(data, revision=digest(data))
+        self.assertEqual(check_annotations(['CAND-TEST'], fetch),
+                         {'checked': 1, 'with_reading_support': 1, 'visible_fields': 1})
+        with self.assertRaises(RuntimeError):
+            check_annotations(['CAND-OTHER'], fetch)
+        with self.assertRaises(RuntimeError):
+            check_annotations(['CAND-TEST'], lambda url: dict(data, revision='a' * 64))
+        item['reviewer'] = 'private'
+        with self.assertRaises(RuntimeError):
+            check_annotations(['CAND-TEST'], fetch)
+
+    def test_only_bounded_aggregate_projection_diagnostics_can_be_logged(self):
+        from scripts.enrichment.public_research_check import DIAGNOSTICS, projection_diagnostics
+        diagnostics = dict.fromkeys(DIAGNOSTICS, 0)
+        audit = {'diagnostics': diagnostics, 'counts': {'available': 0, 'withheld': 1}}
+        with self.assertRaises(RuntimeError):
+            projection_diagnostics(audit)
+        diagnostics['withheld_source_read'] = 1
+        self.assertEqual(projection_diagnostics(audit), diagnostics)
+        diagnostics['private_details'] = 'secret'
+        with self.assertRaises(RuntimeError):
+            projection_diagnostics(audit)
+
     def test_duplicate_audit_ids_fail(self):
         _, _, audit = self.fixture()
         audit['records'] *= 2

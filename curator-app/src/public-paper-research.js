@@ -84,18 +84,26 @@ async function seal(candidate,availability,research=null){
   const out={schema_version:1,projection_version:'CILE-PUBLIC-RESEARCH-1',candidate,availability,research};
   out.revision=await sha256(canonicalJson(out));return validatePublicResearch(out);
 }
-export async function projectResearch(target,proposal,sources){
+// Only the signed aggregate audit supplies a counter. The public response and
+// its hash never contain diagnostic details, errors, private IDs or source text.
+function count(audit,key){if(audit)audit[key]++}
+export async function projectResearch(target,proposal,sources,audit=null){
   const raw=JSON.parse(target.record_json);
   const candidate={id:raw.id,title:raw.title,doi:normalDoi(raw.doi),sourceLinks:raw.sourceLinks};
   if(candidate.id!==target.record_id||await sha256(canonicalJson(raw))!==target.input_sha256)throw Error('identity_integrity');
   if(!proposal)return seal(candidate,'not_assessed');
   if(proposal.input_sha256!==target.input_sha256)return seal(candidate,'stale');
+  let stage='withheld_proposal_integrity';
   try{
     const input=JSON.parse(proposal.payload_json);
     if(await sha256(canonicalJson(input))!==proposal.payload_sha256)throw Error('proposal_integrity');
+    stage='withheld_source_integrity';
     for(const source of sources)if(await sha256(source.text)!==source.content_sha256)throw Error('source_integrity');
+    stage='withheld_extraction_validation';
     validateExtraction(input,target,sources);
     if(!/^\d{4}-\d{2}-\d{2}T/.test(proposal.created_at)||!Number.isFinite(Date.parse(proposal.created_at)))throw Error('date_invalid');
+    if(input.source_coverage==='full_text')count(audit,'current_full_text_proposals_verified');
+    stage='withheld_projection_shape';
     const sourceMap=new Map(input.source_ids.map((id,i)=>[id,`source-${i+1}`]));
     const spanMap=new Map(input.spans.map((s,i)=>[s.id,`evidence-${i+1}`]));
     const idMaps=Object.fromEntries(GROUPS.map(g=>[g,new Map(input[g].map((r,i)=>[r.id,`${g}-${i+1}`]))]));
@@ -117,14 +125,17 @@ export async function projectResearch(target,proposal,sources){
     research.internal_notes='not_released';
     research.sources=input.source_ids.map(id=>{const s=sources.find(s=>s.source_id===id);return{id:sourceMap.get(id),url:s.source_url,kind:s.evidence_kind,version:s.version_label,checked_at:s.observed_at}});
     research.spans=input.spans.map((s,i)=>({id:spanMap.get(s.id),source_id:sourceMap.get(s.source_id),locator:`evidence segment ${i+1}`}));
+    stage='withheld_private_content';
     const ids=[target.target_id,proposal.proposal_id,...sources.flatMap(s=>[s.source_id,s.storage_key]),...input.spans.map(s=>s.id)];
     function inspect(v){if(typeof v==='string')safeText(v,ids);else if(v&&typeof v==='object')for(const x of Object.values(v))inspect(x)}inspect(research);
+    stage='withheld_source_overlap_check';
     checkParaphrases(research,sources);
+    stage='withheld_projection_shape';
     if(JSON.stringify(research).length>750000)throw Error('publication_limit');
     return await seal(candidate,'available',research);
-  }catch{return seal(candidate,'withheld')}
+  }catch{count(audit,stage);return seal(candidate,'withheld')}
 }
-export async function readPublicResearch(env,id){
+export async function readPublicResearch(env,id,audit=null){
   if(!validCandidate(id))throw Error('invalid_candidate');
   const db=env.REVIEW_DB;
   const target=await query(db,'SELECT * FROM enrichment_targets WHERE record_id=? AND cycle_id=? AND active=1',id,cycle.review_id).first();
@@ -132,8 +143,10 @@ export async function readPublicResearch(env,id){
   let proposal=await query(db,'SELECT * FROM enrichment_proposals WHERE target_id=? ORDER BY CASE WHEN input_sha256=? THEN 0 ELSE 1 END,created_at DESC,proposal_id DESC LIMIT 1',target.target_id,target.input_sha256).first();
   const sources=[];
   if(proposal&&proposal.input_sha256===target.input_sha256){
+    let stage='withheld_normalised_read';
     try{
       const input=await readNormalizedExtraction(db,proposal);
+      stage='withheld_source_read';
       proposal={...proposal,payload_json:canonicalJson(input)};
       if(!Array.isArray(input.source_ids)||input.source_ids.length>20)throw Error('source_limit');
       let total=0;
@@ -144,10 +157,11 @@ export async function readPublicResearch(env,id){
         const text=await object.text();total+=text.length;if(total>8000000)throw Error('source_limit');sources.push({...s,text});
       }
     }catch{
+      count(audit,stage);
       const empty=await projectResearch(target,null,[]);return seal(empty.candidate,'withheld');
     }
   }
-  return projectResearch(target,proposal,sources);
+  return projectResearch(target,proposal,sources,audit);
 }
 export async function readPublicCompletion(env,id,research=null){
   if(!validCandidate(id))throw Error('invalid_candidate');
@@ -166,13 +180,19 @@ export async function publicResearchAudit(env){
   counts.stored_proposals=Number((await query(env.REVIEW_DB,'SELECT COUNT(*) n FROM enrichment_proposals').first()).n);
   counts.stored_sources=Number((await query(env.REVIEW_DB,'SELECT COUNT(*) n FROM enrichment_sources').first()).n);
   counts.stored_adjudication_receipts=Number((await query(env.REVIEW_DB,'SELECT COUNT(*) n FROM enrichment_adjudication_receipts').first()).n);
+  const diagnostics={
+    current_full_text_proposals_verified:0,withheld_normalised_read:0,withheld_source_read:0,
+    withheld_proposal_integrity:0,withheld_source_integrity:0,withheld_extraction_validation:0,
+    withheld_projection_shape:0,withheld_private_content:0,withheld_source_overlap_check:0,
+  };
   const records=[];
   for(const target of targets){
-    const out=await readPublicResearch(env,target.record_id),completion=await readPublicCompletion(env,target.record_id,out);
+    const out=await readPublicResearch(env,target.record_id,diagnostics),completion=await readPublicCompletion(env,target.record_id,out);
     counts[out.availability]++;if(out.research?.framework.primary)counts.classified++;if(out.research?.generation_kind==='automated')counts.automated++;if(completion.completed)counts.completed++;
     records.push({id:target.record_id,availability:out.availability,revision:out.revision,completion_status:completion.status,completion_revision:completion.revision});
   }
-  return{schema_version:1,projection_version:'CILE-PUBLIC-RESEARCH-1',counts,records};
+  if(Object.entries(diagnostics).reduce((n,[k,v])=>n+(k.startsWith('withheld_')?v:0),0)!==counts.withheld)throw Error('projection_audit_mismatch');
+  return{schema_version:1,projection_version:'CILE-PUBLIC-RESEARCH-1',counts,records,diagnostics};
 }
 
 const INDEX_PAGE_SIZE=50;

@@ -27,7 +27,7 @@ for(const [name,progress,phase] of [
 test('partial results use only their loaded denominator and no global percentage',()=>{
   const s=P.analysisSummary(index([row({accepted:true})],{checked:1,scanned:true,errors:1}));
   assert.equal(s.phase,'partial');assert.equal(s.denominator,1);assert.equal(s.counts.completed,1);assert.equal(s.percentage,null);
-  assert.match(s.text,/1 di 3/);assert.match(s.text,/soltanto questi 1/);
+  assert.match(s.text,/1 di 3/);assert.match(s.text,/Conteggi limitati ai record caricati/);
 });
 test('successful complete reads may show an actual zero',()=>{
   const s=P.analysisSummary(index([row({available:false}),row({available:false}),row({available:false})],{checked:3,scanned:true}));
@@ -36,6 +36,8 @@ test('successful complete reads may show an actual zero',()=>{
 test('completion still requires the exact validated receipt revision',()=>{
   const r=row({accepted:true});r.completion.research_revision='c'.repeat(64);
   const s=P.analysisSummary(index([r],{total:1,checked:1,scanned:true}));assert.equal(s.counts.completed,0);
+  delete r.researchRevision;delete r.completion.research_revision;
+  assert.equal(P.isCompleted(r),false);
 });
 test('full text and classification alone do not imply completion',()=>{
   const s=P.analysisSummary(index([row()],{total:1,checked:1,scanned:true}));
@@ -62,11 +64,11 @@ vm.runInContext(fs.readFileSync(new URL('../../site/paper-sheet-research.js',imp
 const sheet=sheetContext.CILEPaperResearch;
 test('missing completion response is unknown, not a negative finding',()=>{
   const parent=new Element('section');sheet.renderProgress(parent,{availability:'not_assessed',research:null});
-  assert.match(parent.textContent,/Stato del completamento non disponibile/);assert.doesNotMatch(parent.textContent,/Completamento non registrato|Completed|end-to-end/);
+  assert.match(parent.textContent,/Stato della validazione non disponibile/);assert.doesNotMatch(parent.textContent,/Nessuna validazione attestata per questa versione|Completed|end-to-end/);
 });
 test('an observed negative completion receipt differs from an unavailable response',()=>{
   const parent=new Element('section');sheet.renderProgress(parent,{availability:'not_assessed',research:null},row().completion);
-  assert.match(parent.textContent,/Completamento non registrato/);assert.doesNotMatch(parent.textContent,/QA e adjudication/);
+  assert.match(parent.textContent,/Nessuna validazione attestata per questa versione/);assert.doesNotMatch(parent.textContent,/QA e adjudication/);
 });
 test('manual annotations never overwrite a current structured public analysis',()=>{
   vm.runInContext(fs.readFileSync(new URL('../../site/paper-sheet-manual.js',import.meta.url),'utf8'),sheetContext);

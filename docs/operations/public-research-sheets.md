@@ -72,7 +72,7 @@ internal `analyst_limitations` working note is exposed. The public framework
 rationale is a source-linked analyst paraphrase, not the private notes field.
 Response-local study/evidence identifiers preserve relationships without exposing
 private identifiers. Credentialled, signed, non-HTTPS and private-service URLs
-are rejected. Long verbatim source sequences (25 consecutive normalised words),
+are rejected. Verbatim source overlap (five consecutive normalised words),
 obvious credentials, and private identifiers in text withhold the projection.
 These are conservative publication safeguards, not a substitute for scientific
 review or a guarantee that every paraphrase is correct.
@@ -107,3 +107,24 @@ URL exclusion, all six classes and abstentions, multiple studies, analysis-local
 variables/findings, null effects, same-count content revisions, stale identity,
 failed and delayed requests, and the unchanged private authentication boundary.
 Unit fixtures are synthetic and remain software tests, not calibration evidence.
+
+## Readback and diagnostic counts, 12 December 2026
+
+The signed audit checks the complete active candidate ID set against the served
+register before accepting the separate HTTP sample. The sample still covers
+every populated, stale and withheld research sheet and up to five unassessed
+records. Verification of an HTTP response includes a withheld response whose
+digest matches. It does not imply the proposal is readable.
+
+The signed aggregate reports the stage where each withheld projection stopped.
+Read failures, extracted-content checks, private-content screening, five-word
+overlap checks and output shape checks remain distinct. A stage identifies the
+check to investigate, without revealing the source phrase, private IDs or errors.
+A missing diagnostic on an older deployment means unknown. The full-text
+proposal count requires a current, reloaded, structurally valid extraction and
+source hashes. It can include a withheld record. It does not attest a comparison,
+complete assessment or scientific validation.
+
+The legacy public completion field means accepted validation. Display it as
+validation only. No F5 numerator is available from this field. See the
+[completion contract](completion-first-v5.md).

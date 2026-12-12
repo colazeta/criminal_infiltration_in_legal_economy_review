@@ -4,6 +4,8 @@ import {isolatedStore,captureBackup} from '../../scripts/architecture/private-ba
 import {archiveBackupPage} from '../src/archive-preservation.js';
 import {syncTargets} from '../src/paper-enrichment.js';
 import {ingestAnnotation,parseAnnotation,readPublicAnnotations,listPrivateAnnotations,readPrivateAnnotation,auditAnnotations,reconcileAnnotationCensus} from '../src/annotation-archive.js';
+import {servePublicAnnotations} from '../src/public-annotations.js';
+import {canonicalJson,sha256} from '../src/review-v2.js';
 import {serviceSignature} from '../src/enrichment-store.js';
 
 const now=Date.parse('2026-09-19T00:00:00Z'),secret='annotation-test-only-private-backup-key',commit='d'.repeat(40);
@@ -130,4 +132,107 @@ test('machine ingress requires the signed deployed version and bounds each batch
  assert.equal((await send(data,false)).status,401);assert.equal((await send({...data,expected_commit:'e'.repeat(40)})).status,409);
  assert.equal((await send({...data,ingress:Array(26).fill(input())})).status,422);
  const response=await send(data);assert.equal(response.status,200);const receipts=(await response.json()).receipts;assert.equal(receipts.length,2);assert.equal(receipts[0].annotation_id,receipts[1].annotation_id);assert.equal(receipts[1].replayed,true);x.db.close();
+});
+
+const endpoint='https://worker.example/api/public-annotations';
+const publicRequest=()=>new Request(endpoint+'?id='+candidate,{headers:{Cookie:'private',Authorization:'private'}});
+async function publicFixture(t){
+ const x=await fixture();t.after(()=>x.db.close());
+ x.core.env.CURATOR_LOGIN=x.env.CURATOR_LOGIN;
+ return x;
+}
+
+test('public route emits only sealed reading fields and no raw GitHub link, internal ids or private text',async t=>{
+ const x=await publicFixture(t),data=input();
+ data.comment.body+=[
+   'https://unrelated.example/path','https://docs.iza.org/paper?download=private',
+   'https://docs.iza.org/secret%2Fvalue','https://docs.iza.org/paper?%61pi_key=hidden',
+   'https://doi.org/10.1234/fixture','### Findings',
+   '- reviewer: hidden','- field_id: hidden','- PRIVATE REVIEWER','- token=hidden',
+   '- github_pat_short','- client_secret=hidden','- https://unrelated.example/',
+   '- Observed associations were heterogeneous.', '- analyst_limitations: hidden', '- hidden'
+ ].join('\n');
+ const receipt=await ingestAnnotation(x.env,data,now);
+ const store={fetch:async req=>{
+  assert.equal(req.url,'https://enrichment.internal/public-annotations?id='+candidate);
+  assert.equal(req.method,'GET');assert.deepEqual([...req.headers],[]);
+  return x.core.fetch(req);
+ }};
+ const response=await servePublicAnnotations(publicRequest(),store);
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('Cache-Control'),'no-store');
+ assert.equal(response.headers.get('Access-Control-Allow-Origin'),'https://colazeta.github.io');
+ assert.equal(response.headers.get('Access-Control-Allow-Credentials'),null);
+ const {revision,...view}=await response.json();
+ assert.equal(revision,await sha256(canonicalJson(view)));
+ assert.equal(view.candidate_id,candidate);assert.equal(view.projection_version,'CILE-PUBLIC-ANNOTATIONS-1');
+ const [first]=view.annotations;
+ assert.deepEqual(Object.keys(first).sort(),['assessment_state','classes','sections','updated_at']);
+ assert.equal(first.assessment_state,'unreviewed_manual_support');
+ assert.deepEqual(first.sections.find(s=>s.scope==='sources').fields.map(f=>f.value),
+   ['https://example.org/publication','https://doi.org/10.1234/fixture']);
+ const raw=JSON.stringify(view);
+ assert.match(raw,/Observed associations were heterogeneous/);
+ for(const forbidden of [receipt.annotation_id,'annotation_id','unparsed_lines','issuecomment','PRIVATE',
+   'hidden','github_pat','unrelated','secret','download','field_id','reviewer','storage_key','actor'])assert.ok(!raw.includes(forbidden),forbidden);
+ assert.equal(x.db.prepare('SELECT COUNT(*) n FROM enrichment_proposals').get().n,0);
+});
+
+test('public route accepts only one bounded id and GET, and does not forward upstream errors',async()=>{
+ let calls=0;
+ const store={fetch:async()=>{calls++;return new Response('private error',{status:500})}};
+ for(const query of ['', '?id=X','?id='+candidate+'&id='+candidate,'?id='+candidate+'&view=raw','?id=CAND-123%2Fextra'])
+   assert.equal((await servePublicAnnotations(new Request(endpoint+query),store)).status,400);
+ for(const method of ['POST','PUT','HEAD','DELETE'])
+   assert.equal((await servePublicAnnotations(new Request(endpoint,{method}),store)).status,405);
+ assert.equal((await servePublicAnnotations(new Request(endpoint,{method:'OPTIONS'}),store)).status,204);
+ assert.equal(calls,0);
+ const response=await servePublicAnnotations(publicRequest(),store);
+ assert.equal(response.status,503);assert.deepEqual(await response.json(),{error:'annotations_temporarily_unavailable'});
+ assert.equal((await servePublicAnnotations(publicRequest(),null)).status,503);
+});
+
+test('mismatched candidate, digest, scope, state and leaking fields are rejected even across the store boundary',async t=>{
+ const x=await publicFixture(t);await ingestAnnotation(x.env,input(),now);
+ const original=await readPublicAnnotations(x.env,candidate);
+ for(const change of [
+   d=>d.candidate_id='CAND-OTHER', d=>d.annotations[0].annotation_id='hidden',
+   d=>d.annotations[0].assessment_state='approved', d=>d.annotations[0].classes[0].role='accepted',
+   d=>d.annotations[0].sections[0].fields[0].field_name='analyst_limitations',
+   d=>d.annotations[0].sections[0].fields[0].value='Bearer hidden',
+   d=>d.annotations[0].sections[0].fields[0].actor='hidden',
+   d=>d.annotations[0].sections[0].scope='unexpected'
+ ]){
+  const copy=structuredClone(original);delete copy.revision;change(copy);copy.revision=await sha256(canonicalJson(copy));
+  const result=await servePublicAnnotations(publicRequest(),{fetch:async()=>Response.json(copy)});
+  assert.equal(result.status,503);assert.doesNotMatch(await result.text(),/hidden/);
+ }
+ original.revision='0'.repeat(64);
+ assert.equal((await servePublicAnnotations(publicRequest(),{fetch:async()=>Response.json(original)})).status,503);
+});
+
+test('a missing or altered source, graph or receipt cannot be served as an empty result',async t=>{
+ for(const damage of [
+   x=>x.db.exec("DROP TRIGGER enrichment_annotation_receipts_no_update; UPDATE enrichment_annotation_receipts SET source_sha256=lower(hex(randomblob(32)))"),
+   x=>x.db.exec("DROP TRIGGER enrichment_annotation_fields_no_update; UPDATE enrichment_annotation_fields SET value='changed'"),
+   x=>x.kv.clear(), x=>{x.core.env.CURATOR_LOGIN='different-login'}
+ ]){
+   const x=await publicFixture(t);await ingestAnnotation(x.env,input(),now);damage(x);
+   const response=await servePublicAnnotations(publicRequest(),x.core);
+   assert.equal(response.status,503);
+   assert.deepEqual(await response.json(),{error:'annotations_temporarily_unavailable'});
+ }
+});
+
+test('an in-flight withdrawal cannot return the annotation that was just withdrawn',async t=>{
+ const x=await publicFixture(t);const data=input();await ingestAnnotation(x.env,data,now);
+ const original=x.env.REVIEW_EVIDENCE.get;
+ let withdrawn=false;
+ x.env.REVIEW_EVIDENCE.get=async key=>{
+   if(!withdrawn){withdrawn=true;await ingestAnnotation(x.env,{...data,action:'withdraw'},now+1)}
+   return original(key);
+ };
+ assert.equal((await servePublicAnnotations(publicRequest(),x.core)).status,503);
+ const subsequent=await servePublicAnnotations(publicRequest(),x.core);
+ assert.equal(subsequent.status,200);assert.deepEqual((await subsequent.json()).annotations,[]);
 });

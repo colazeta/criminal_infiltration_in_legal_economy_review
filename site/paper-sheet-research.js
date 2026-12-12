@@ -53,11 +53,10 @@
     return result;
   }
   function renderProgress(parent,data,completion=null) {
-    const p=progress(data,completion),box=section(parent,'Stato dell’analisi e completamento');
-    box.setAttribute('aria-label','Stato dell’analisi e completamento');
-    const completionLabels={not_attested:'Completamento non registrato',stale:'Completamento riferito a una versione precedente',withheld:'Dati del completamento non disponibili',not_registered:'Paper non presente nel registro delle analisi'};
-    const completed=p.completed?'Completamento registrato':completionLabels[completion?.status]||'Stato del completamento non disponibile';
-    box.append(el('h4',completed));
+    const p=progress(data,completion),box=section(parent,'Stato dell’analisi e validazione');
+    box.setAttribute('aria-label','Stato dell’analisi e validazione');
+    const validationLabels={not_attested:'Nessuna validazione attestata per questa versione',stale:'Validazione riferita a una versione precedente',withheld:'Validazione non consultabile',not_registered:'Paper assente dall’indice delle analisi'};
+    const validation=p.completed?'Validazione attestata il '+completion.completed_at:validationLabels[completion?.status]||'Stato della validazione non disponibile';
     const stages=el('dl'),r=data?.research;
     const availability={not_assessed:'Nessuna analisi dettagliata registrata',not_registered:'Paper non presente nel registro delle analisi',stale:'Analisi riferita a una versione precedente',withheld:'Analisi non disponibile per la consultazione pubblica'};
     const framework=r?.framework?.status;
@@ -66,8 +65,9 @@
       ['Analisi dettagliata',p.extraction?'Disponibile come proposta':availability[p.availability]||'Dato non caricato'],
       ['Riferimenti e citazioni',completion?.reference_coverage?.length?'Copertura disponibile nella sezione Riferimenti':completion?'Copertura non ancora registrata':'Dati non caricati'],
       ['Classificazione',p.classification?'Categoria proposta':framework==='outside_framework'?'Fuori dalle sei classi: valutazione proposta':framework==='insufficient_evidence'?'Evidenza insufficiente per classificare':'Dato non disponibile'],
-      ['Controllo di completamento',p.completed?'Registrato il '+completion.completed_at:completed],
-      ['Inclusione nel corpus','Decisione scientifica separata: consulta lo stato di revisione del paper']
+      ['Completamento della valutazione','Non verificabile dai dati pubblici'],
+      ['Validazione scientifica',validation],
+      ['Inclusione nel corpus','Decisione scientifica separata. Consulta lo stato di revisione del paper.']
     ];
     for(const [label,value]of rows)stages.append(el('dt',label),el('dd',value));
     const help=el('a','Come leggere questi stati');help.href='./method.html#reading-status';
@@ -102,7 +102,9 @@
       if(v.evidence_span_ids?.length){const evidence=section(line,'Fonti e localizzazione');for(const id of v.evidence_span_ids){const span=spans.get(id),source=sourceMap.get(span?.source_id);if(!source)continue;const p=el('p');const href=safeUrl(source.url);if(href){const a=el('a',new URL(href).hostname);a.href=href;a.rel='noreferrer noopener';p.append(a)}p.append(el('span',' · '+span.locator));evidence.append(p)}}
       parent.append(line);
     }
-    parent.append(el('p',r.generation_kind==='automated'?'Estrazione automatica preliminare, non validata scientificamente. La classificazione resta una proposta.':'Estrazione preliminare non confermata. La modalità di produzione non è attestata come revisione umana.'));
+    const validated=globalThis.CILEPaperProcessing?.isCompleted({completionVerified:true,completion,researchRevision:data.revision,research:data.availability});
+    if(validated)parent.append(el('p',r.generation_kind==='automated'?'Proposta di estrazione automatica. Validazione scientifica attestata per questa versione.':'Validazione scientifica attestata per questa versione.'));
+    else parent.append(el('p',r.generation_kind==='automated'?'Estrazione automatica presentata come proposta non validata scientificamente. La classificazione è preliminare.':'Estrazione preliminare non confermata. La modalità di produzione non è attestata come revisione umana.'));
     parent.append(el('p','Base documentale: '+COVERAGE[r.source_coverage]+' · Analisi aggiornata: '+r.updated_at));
     const geography=section(parent,'Ambito geografico dell’analisi');
     if(!r.studies.length)geography.append(el('p','Nessuno studio strutturato disponibile: il paese non viene dedotto dal titolo o dagli autori.'));

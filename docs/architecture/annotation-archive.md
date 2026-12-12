@@ -138,3 +138,24 @@ or migration receipt. The live workflow must acquire all current parents/comment
 Tests cover concurrent replay, explicit group preservation, private redaction,
 untrusted commenter markers, marker conflicts, competing annotations, source edits,
 equal-time conflicts, rollback/retry, withdrawal and encrypted isolated restoration.
+
+## Governed public reading route, 12 December 2026
+
+[Deployment 41301306789](https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/actions/runs/41301306789)
+verified the migration and replay of 318 annotations, with 292 candidate-bound
+observations. These totals count annotations. They do not measure eligible works
+or eight-part assessment coverage.
+
+The first delivery step exposes the already authorised reading projection via
+`GET /api/public-annotations?id=<CandidateRecord ID>`. Each read checks the
+active target, stored source and parent, attribution authority, current revision,
+receipt and reconstructed graph. Conflict and withdrawn bodies are excluded.
+The closed field list and response digest are mapped in the existing ontology
+module. Sources remain subject to the display policy. A failed request means
+unknown. The data are unreviewed reading aids. Human approval and full-text
+reuse rights remain separate.
+
+Before switching the browser, verify the deployed revision, the sample of
+candidate-bound HTTP responses and the existing archive integrity checks.
+The deployment check emits only aggregate sample counts. The observer remains
+read-only and there is no separate annotation scheduler.
