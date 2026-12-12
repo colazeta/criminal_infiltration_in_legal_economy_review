@@ -224,7 +224,7 @@
     addOption(category, 'all', 'Tutte le classi proposte');
     Object.entries(CLASSES).forEach(([value, text]) => addOption(category, value, text));
     const first = el('label'); first.append(el('span', 'Contenuto disponibile'), mode);
-    const second = el('label'); second.append(el('span', 'Classe proposta'), category);
+    const second = el('label'); second.append(el('span', 'Categoria dell’analisi pubblica'), category);
     const refresh = el('button', 'Riprova caricamento'); refresh.type='button'; refresh.hidden=true;
     const status = el('p'); status.id='register-processing-status'; status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
     mode.setAttribute('aria-describedby', status.id); category.setAttribute('aria-describedby', status.id);
@@ -278,6 +278,7 @@
     refresh.addEventListener('click', () => index.scan());
     controls.addEventListener('reset', () => { mode.value='all'; category.value='all'; taxonomy?.reset(); update(); });
     void index.scan(); update();
+    const matchesAnalysis=record=>matches(index.rows.get(record.id),mode.value,category.value);
     return {
       taxonomy,
       filterStatus:() => {
@@ -288,7 +289,8 @@
         const phase=analysisSummary(index).phase;
         return phase==='ready'&&mode.value==='content'&&rows.some(row=>row.support!=='checked')?'partial':phase;
       },
-      matches:record => (!taxonomy || taxonomy.matches(record)) && matches(index.rows.get(record.id), mode.value, category.value),
+      matchesAnalysis,
+      matches:record => (!taxonomy || taxonomy.matches(record)) && matchesAnalysis(record),
       pdf:record => index.rows.get(record.id)?.pdf,
       describe:record => {
         const row=index.rows.get(record.id);
@@ -374,7 +376,7 @@
   };
   let records = [];
   let processing = null;
-  let workspace = null, comparison = null;
+  let workspace = null, comparison = null, catalogue = null;
   let currentPage = 1;
   let pageSize = 25;
   let searchTimer = null;
@@ -417,16 +419,17 @@
     accessStates.forEach((value) => addOption(elements.access, value, accessLabels[value] || value));
   }
 
-  function filteredRecords() {
+  function filteredRecords(skip) {
     const found = records.filter((record) => {
       return (
+        (!catalogue || catalogue.accepts(record)) &&
         globalThis.CILEWorkspace.searchMatches(record,state.query) &&
-        (state.year === "all" || String(record.year) === state.year) &&
+        (skip === "year" || state.year === "all" || String(record.year) === state.year) &&
         (state.author === "all" || splitAuthors(record.authors).includes(state.author)) &&
         (state.venue === "all" || String(record.venue || "").trim() === state.venue) &&
         (state.review === "all" || record.reviewStatus === state.review) &&
         (state.access === "all" || record.accessStatus === state.access) &&
-        (!processing || processing.matches(record))
+        (!processing || (skip==='taxonomy' ? processing.matchesAnalysis(record) : processing.matches(record)))
       );
     });
 
@@ -457,6 +460,11 @@
 
   function openSheet(record, button, readPdf=false) {
     sheetLifetime?.abort();
+    if(!document.getElementById('sheet-layout-style')){
+      const style=document.createElement('link');
+      style.id='sheet-layout-style';style.rel='stylesheet';style.href='./sheet-layout.css?v=1';
+      document.head.append(style);
+    }
     sheetLifetime=new AbortController();
     globalThis.CILEReader?.close();
     opener = button;openedRecordId=record.id;
@@ -501,7 +509,10 @@
     notes.setAttribute('data-annotation-panel', record.id);
     notes.setAttribute('aria-live', 'polite');
     const reader=globalThis.CILEReader?.controls(dialog,record);
-    if(reader)body.append(reader.bar);
+    if(reader){
+      if(catalogue)reader.bar.append(catalogue.marker(record,true));
+      body.append(reader.bar);
+    }
     body.append(support);
     const orientation = el('section');
     orientation.className = 'paper-taxonomy';
@@ -598,6 +609,13 @@
     previous.disabled=page.page===1;next.disabled=page.page===pages;pager.hidden=found.length===0;
     const active=document.getElementById('register-active-filters');
     if(active){const n=[...controls.querySelectorAll('.register-filter-grid select')].filter(select=>select.value!=='all').length;active.textContent=n?` · ${n}`:'';}
+    // An index page can arrive while somebody is navigating by keyboard.
+    // Keep focus on the same action if that record is still visible.
+    const focused=list.contains(document.activeElement)?document.activeElement:null;
+    const focusID=focused?.closest('tr')?.querySelector('[data-record-id]')?.dataset.recordId;
+    const oldAction=focused?.classList.contains('paper-title')?'.paper-title':
+      focused?.classList.contains('save-paper')?'.save-paper':
+      focused?.classList.contains('pick-paper')?'.pick-paper':'.read-paper,.read-pdf';
     const fragment=document.createDocumentFragment();
     for (const record of visible) {
       const row = document.createElement('tr');
@@ -618,20 +636,26 @@
       action.setAttribute('aria-haspopup','dialog');
       action.setAttribute('aria-label',(pdf?'Sfoglia PDF · ':'Apri scheda · ')+record.title);
       action.addEventListener('click',()=>openSheet(record,action,Boolean(pdf)));
+      if(catalogue)links.append(catalogue.marker(record));
       links.append(action);
       if(comparison)links.append(comparison.choice(record));
       row.append(el('td',record.year||'—'),citation,links);fragment.append(row);
     }
     if(!found.length){
-      const row=document.createElement('tr'),cell=el('td',processing?.emptyMessage()||(records.length?'Nessun record corrisponde ai filtri correnti. Azzera i filtri per tornare al registro.':'Nessun lavoro ancora registrato.'));
+      const row=document.createElement('tr'),cell=el('td',catalogue?.empty()||processing?.emptyMessage()||(records.length?'Nessun record corrisponde ai filtri correnti. Azzera i filtri per tornare al registro.':'Nessun lavoro ancora registrato.'));
       cell.colSpan=3;cell.className='register-empty';row.append(cell);fragment.append(row);
     }
     list.replaceChildren(fragment);list.setAttribute('aria-busy','false');
+    if(focusID){
+      const target=[...list.querySelectorAll('[data-record-id]')].find(n=>n.dataset.recordId===focusID);
+      target?.closest('tr')?.querySelector(oldAction)?.focus({preventScroll:true});
+    }
     if (dialog.open && processing?.taxonomy) {
       const current = records.find(record => record.id === openedRecordId);
       const section = document.querySelector('.paper-taxonomy');
       if(current && section)processing.taxonomy.sheet(section,current);
     }
+    catalogue?.update(found,processing,filterStatus);
     workspace?.refreshFilters();
     workspace?.refreshResults();
   }
@@ -644,6 +668,7 @@
   elements.access.addEventListener("change", (event) => { state.access = event.target.value; render(); });
   elements.sort.addEventListener("change", (event) => { state.sort = event.target.value; render(); });
   controls.addEventListener("reset", () => {
+    if(catalogue)catalogue.saved=false;
     window.setTimeout(() => {
       clearTimeout(searchTimer);currentPage=1;
       Object.assign(state, { query: "", year: "all", author: "all", venue: "all", review: "all", access: "all", sort: "newest" });
@@ -654,6 +679,8 @@
   function connectWorkspace() {
     if(!globalThis.CILEWorkspace)return;
     const openPaper=record=>openSheet(record,null);
+    if(globalThis.CILEReadingList?.bookmarks && document.getElementById('reading-list'))
+      catalogue=globalThis.CILECatalogue?.mount({records,filtered:filteredRecords,render});
     comparison=globalThis.CILEPair?.attach({register:records,openPaper,flush:()=>workspace.beforeCompare()});
     workspace=globalThis.CILEWorkspace.attach({
       controls,pager,dialog,getRecords:()=>records,getResults:filteredRecords,
@@ -665,13 +692,14 @@
         (target||elements.search).focus({preventScroll:true});
         target?.scrollIntoView({block:'nearest'});
       },
-      getState:()=>({...state,page:currentPage,size:pageSize,
+      getState:()=>({...state,saved:catalogue?.saved?'1':undefined,page:currentPage,size:pageSize,
         content:document.getElementById('register-processing-filter')?.value||'all',
         taxonomy:document.getElementById('register-taxonomy-filter')?.value||'all',
         category:document.getElementById('register-framework-filter')?.value||'all'}),
       applyState:view=>{
         clearTimeout(searchTimer);
         const ignored=[];
+        if(catalogue)catalogue.saved=view.saved==='1';
         state.query=view.query;elements.search.value=view.query;
         for(const key of ['year','author','venue','review','access','sort']) {
           const fallback=key==='sort'?'newest':'all',select=elements[key];
@@ -691,6 +719,16 @@
         render();return ignored;
       },
       openPaper,restorePair:value=>comparison?.restore(value),
+    });
+    if(catalogue)document.getElementById('reading-list').addEventListener('click',event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      workspace.beforeCompare();
+      const url=globalThis.CILEWorkspace.viewURL(location.href,catalogue.saved?{}:{saved:'1'});
+      history.pushState({},'',url);
+      workspace.restore();
+      elements.search.focus({preventScroll:true});
+      window.scrollTo(0,0);
     });
   }
 

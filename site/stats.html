@@ -13,45 +13,54 @@
     <link rel="stylesheet" href="./classic-site.css" />
     <link rel="stylesheet" href="./bibliometrics.css?v=sections-20260929" />
     <link rel="stylesheet" href="./statistics-notice.css?v=20260918" />
-    <link rel="stylesheet" href="./public.css?v=reading-20261212" />
+    <link rel="stylesheet" href="./public.css?v=library-1" />
     <link rel="stylesheet" href="./application.css?v=sections-20260929" />
     <script src="./stats.js?v=notices-20260918" defer></script>
     <script src="./workspace.js?v=notes-20261212" defer></script>
     <script src="./paper-register.js?v=notes-20261212" defer></script>
     <script src="./bibliometrics.js?v=reading-20261212" defer></script>
+    <script src="./navigation.js?v=1" defer></script>
   </head>
   <body id="public" class="classic-site classic-stats">
     <a class="skip-link" href="#literature-statistics">Vai alle statistiche</a>
 
-    <header class="site-header"><div class="header-inner">
-        <a class="brand" href="./index.html" aria-label="Criminal Infiltration — archivio">
-          <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(32 20 20)"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="7"/><path d="M3 20h34"/></g><circle cx="31" cy="12" r="4" fill="#138674" stroke="#fff" stroke-width="1.8"/></svg>
-          <span><strong>Criminal Infiltration</strong><small>Living literature review</small></span>
+    <header id="site-nav" lang="it">
+      <div class="nav-inner">
+        <a class="review-home" href="./index.html" aria-label="Criminal Infiltration · Archivio">
+          <svg width="40" height="42" viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <g transform="rotate(29 21 21)"><circle cx="21" cy="21" r="17"/><ellipse cx="21" cy="21" rx="8" ry="17"/><ellipse cx="21" cy="21" rx="17" ry="7"/><path d="M4 21H38"/></g>
+            <circle cx="31" cy="12" r="4.3" fill="#cdf496" stroke="#103638"/>
+          </svg>
+          <span>Criminal Infiltration<small lang="en">Living literature review</small></span>
         </a>
-        <nav class="app-nav" aria-label="Navigazione principale" lang="it"><a href="./index.html">Archivio</a><a href="./database.html">Database</a><a href="./stats.html" aria-current="page">Statistiche</a><a href="./method.html">Metodo</a><a href="./model.html">Modello</a><a href="./curate.html">Curatore</a></nav>
-        <a class="atlas-link" href="./atlas.html" lang="it">Atlante</a>
-      </div></header>
+        <nav aria-label="Navigazione principale">
+          <a href="./index.html">Archivio</a><a href="./atlas.html">Atlante</a><a href="./stats.html" aria-current="page">Statistiche</a><a href="./method.html">Metodo</a>
+          <details id="more-tools">
+            <summary>Altro</summary>
+            <div><a href="./database.html">Database</a><a href="./model.html">Modello scientifico</a><a href="./aml.html">Raccolta antiriciclaggio</a><a href="./curate.html">Area curatore</a></div>
+          </details>
+        </nav>
+        <a href="./index.html?saved=1" id="reading-list">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#bookmark-line"/></svg>
+          Salvati <span id="saved-total" hidden></span>
+        </a>
+        <svg width="0" height="0" aria-hidden="true" class="icons"><defs><path id="bookmark-line" d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z" stroke-linejoin="round"/></defs></svg>
+      </div>
+    </header>
 
     <main id="main-content">
       <section class="intro" aria-labelledby="stats-page-title">
         <div>
-          <p class="eyebrow">Bibliometria + audit della living review</p>
-          <h1 id="stats-page-title">Come evolve la letteratura e come cresce l’archivio</h1>
-          <p class="intro-copy">
-            <a href="./atlas.html"><strong>Apri l’atlante interattivo di paesi, università e categorie →</strong></a><br>Le statistiche bibliometriche descrivono pubblicazioni, journal e autori.
-            Per impostazione predefinita usano soltanto il corpus valutato; un’opzione
-            separata permette di osservare anche i record in attesa di valutazione scientifica senza
-            trasformarli in inclusioni scientifiche.
-          </p>
+          <p class="eyebrow">Bibliometria</p>
+          <h1 id="stats-page-title">Statistiche della ricerca</h1>
+          <p class="intro-copy">Esplora pubblicazioni, riviste e autori per anno. Per confrontare paesi, università e categorie, <a href="./atlas.html">apri l’atlante</a>.</p>
         </div>
         <aside class="scope-note" aria-label="Avviso interpretativo">
           <span class="scope-dot" aria-hidden="true"></span>
           <div>
             <strong>Nuovo non significa eleggibile</strong>
             <p>
-              Il corpus valutato sostiene inferenze sulla letteratura inclusa. Il registro
-              pending è una vista esplorativa: i suoi metadata possono essere incompleti o
-              non ancora verificati e non vengono normalizzati silenziosamente.
+              Le statistiche partono dal corpus valutato. Puoi estendere la vista al registro provvisorio, che comprende anche metadati incompleti o ancora da verificare.
             </p>
           </div>
         </aside>
@@ -65,7 +74,7 @@
             <p class="eyebrow">Struttura del campo</p>
             <h2 id="literature-statistics-title">Statistiche della letteratura</h2>
           </div>
-          <p>Top 10 journal e autori sono determinati sull’intera vista selezionata e poi seguiti anno per anno: la composizione del top 10 non cambia ad ogni anno.</p>
+          <p>Le prime dieci riviste e i primi dieci autori sono individuati sull’intero periodo selezionato. Il confronto annuale segue gli stessi nomi.</p>
         </div>
 
         <div class="bibliometric-controls" role="group" aria-label="Perimetro delle statistiche bibliometriche">
@@ -75,14 +84,15 @@
 
         <section class="metrics stats-metrics" aria-label="Indicatori bibliometrici">
           <article><span id="bibliometric-total">—</span><p>record nella vista</p></article>
-          <article><span id="bibliometric-authors">—</span><p>autori distinti nei metadata correnti</p></article>
-          <article><span id="bibliometric-venues">—</span><p>journal / sedi distinti</p></article>
+          <article><span id="bibliometric-authors">—</span><p>autori distinti nei metadati</p></article>
+          <article><span id="bibliometric-venues">—</span><p>riviste o sedi distinte</p></article>
           <article><span id="bibliometric-years">—</span><p>intervallo degli anni osservati</p></article>
         </section>
 
         <div id="bibliometric-empty" class="empty-state" hidden>
-          <h3>Il corpus valutato è ancora vuoto</h3>
-          <p>Attiva “Includi record in attesa di valutazione scientifica” per una vista esplorativa del registro operativo. Questa vista non equivale ad inclusione scientifica.</p>
+          <div><h3>Il corpus valutato è ancora vuoto</h3>
+          <p>Puoi consultare la distribuzione degli studi in attesa di valutazione. I risultati sono esplorativi.</p></div>
+          <button type="button" id="open-pending" hidden>Esplora il registro</button>
         </div>
         <div id="bibliometric-error" class="empty-state error-state" hidden>
           <h3>Le statistiche bibliometriche non possono essere caricate</h3>
@@ -96,18 +106,18 @@
             <article class="bibliometric-panel" aria-labelledby="publications-year-title">
               <h3 id="publications-year-title">Pubblicazioni per anno</h3>
               <p>Conteggio annuale e crescita cumulativa. Gli anni intermedi senza pubblicazioni restano visibili come zero.</p>
-              <div class="table-scroll"><table><thead><tr><th>Anno</th><th>Paper</th><th>Cumulativo</th><th>Volume relativo</th></tr></thead><tbody id="publications-by-year-body"></tbody></table></div>
+              <div class="table-scroll annual-table" tabindex="0" aria-label="Pubblicazioni per anno"><table><thead><tr><th>Anno</th><th>Paper</th><th>Cumulativo</th><th>Volume relativo</th></tr></thead><tbody id="publications-by-year-body"></tbody></table></div>
             </article>
 
             <article class="bibliometric-panel" aria-labelledby="top-journals-title">
-              <h3 id="top-journals-title">Journal / sedi più presenti</h3>
+              <h3 id="top-journals-title">Riviste e sedi più presenti</h3>
               <p>Top 10 per numero di lavori nella vista corrente. Le sedi mancanti non vengono imputate.</p>
-              <div class="table-scroll"><table><thead><tr><th>#</th><th>Journal / sede</th><th>Paper</th><th>Quota</th></tr></thead><tbody id="top-journals-body"></tbody></table></div>
+              <div class="table-scroll"><table><thead><tr><th>#</th><th>Rivista o sede</th><th>Paper</th><th>Quota</th></tr></thead><tbody id="top-journals-body"></tbody></table></div>
             </article>
           </div>
 
           <details class="operations-disclosure">
-            <summary id="journal-evolution-title">Evoluzione annuale dei top 10 journal / sedi</summary>
+            <summary id="journal-evolution-title">Evoluzione delle prime dieci riviste e sedi</summary>
             <article class="bibliometric-panel" aria-labelledby="journal-evolution-title">
               <p>La matrice usa un top 10 fisso sull’intera vista selezionata. L’intensità della cella rappresenta il conteggio annuale; il numero resta sempre visibile.</p>
               <div id="journal-evolution"></div>
@@ -117,8 +127,8 @@
           <div class="bibliometric-grid">
             <article class="bibliometric-panel" aria-labelledby="top-authors-title">
               <h3 id="top-authors-title">Autori più presenti</h3>
-              <p>Il conteggio grezzo è affiancato dal fractional count: ogni paper attribuisce 1/n a ciascuno dei suoi n autori.</p>
-              <div class="table-scroll"><table><thead><tr><th>#</th><th>Autore</th><th>Paper</th><th>Fractional</th></tr></thead><tbody id="top-authors-body"></tbody></table></div>
+              <p>Il conteggio frazionario assegna a ciascun autore una quota pari a uno diviso il numero di autori del paper.</p>
+              <div class="table-scroll"><table><thead><tr><th>#</th><th>Autore</th><th>Paper</th><th>Frazionario</th></tr></thead><tbody id="top-authors-body"></tbody></table></div>
             </article>
 
             <article class="bibliometric-panel" aria-labelledby="author-method-title">
@@ -129,7 +139,7 @@
           </div>
 
           <details class="operations-disclosure">
-            <summary id="author-evolution-title">Evoluzione annuale dei top 10 autori</summary>
+            <summary id="author-evolution-title">Evoluzione dei primi dieci autori</summary>
             <article class="bibliometric-panel" aria-labelledby="author-evolution-title">
               <p>Conteggi grezzi per anno per i dieci autori più presenti nell’intera vista selezionata.</p>
               <div id="author-evolution"></div>

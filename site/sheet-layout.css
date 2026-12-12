@@ -1,0 +1,206 @@
+/* The public sheet owns the scroll position. Moving the live sheet body into
+   the PDF reader hands sizing and navigation back to the reader. */
+@media screen {
+  .reading .paper-sheet {
+    --ink: #132e31;
+    --teal: #006b58;
+    --muted: #52696a;
+    --hair: #dce5e1;
+    --tint: #e7f3ed;
+    --bar: 64px;
+    --inset: clamp(24px, 3.2vw, 46px);
+    width: min(1120px, 95vw);
+    max-height: 94dvh;
+    scroll-padding-block: calc(var(--bar) + 18px) 16px;
+    border-radius: 16px;
+    box-shadow: 0 16px 70px #132e3133;
+    background: white;
+    color: var(--ink);
+  }
+  .reading .paper-sheet::backdrop { background: rgb(11 34 35 / 53%) }
+  .reading .paper-sheet .paper-sheet-bar {
+    padding: 10px 24px;
+    min-height: var(--bar);
+    z-index: 3;
+  }
+  .reading .paper-sheet .paper-sheet-bar > span,
+  .reading .paper-sheet .sheet-contents strong {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .095em;
+    text-transform: uppercase;
+  }
+  .reading .paper-sheet .sheet-result-navigation { gap: 5px }
+  .reading .paper-sheet .sheet-result-navigation span { margin-right: 10px }
+  .reading .paper-sheet .paper-sheet-bar button { padding: 8px 12px; font-size: 13px }
+  .reading .paper-sheet .paper-sheet-bar > button { border-color: transparent; background: #edf3f0 }
+  .reading .paper-sheet .paper-sheet-bar > button:hover { background: #dceae3 }
+  .reading .paper-sheet .sheet-layout {
+    padding: 0;
+    display: grid;
+    grid-template-columns: clamp(210px, 21vw, 250px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .reading .paper-sheet .sheet-contents {
+    position: sticky;
+    top: var(--bar);
+    overflow: auto;
+    max-height: calc(94dvh - var(--bar));
+    padding: 30px 16px 24px;
+    scrollbar-width: thin;
+  }
+  .reading .paper-sheet .sheet-contents strong { display: block; padding: 0 10px 12px }
+  .reading .paper-sheet .sheet-contents ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none }
+  .reading .paper-sheet .sheet-contents select { display: none }
+  .reading .paper-sheet .sheet-contents button {
+    display: block;
+    text-align: left;
+    width: 100%;
+    padding: 9px 10px;
+    font: 500 14px/1.35 "Helvetica Neue", Arial, sans-serif;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    border: 0;
+  }
+  .reading .paper-sheet .sheet-contents button:is(:hover, :focus, [aria-current]) {
+    background: var(--tint);
+    color: var(--teal);
+  }
+  .reading .paper-sheet .paper-sheet-body {
+    min-width: 0;
+    padding: var(--inset) var(--inset) 40px;
+    border-left: 1px solid var(--hair);
+    line-height: 1.6;
+  }
+  .reading .paper-sheet .paper-sheet-body h2 {
+    margin: 0 0 12px;
+    font: 400 clamp(29px, 3vw, 40px)/1.13 Georgia, serif;
+    letter-spacing: -.03em;
+    text-wrap: pretty;
+  }
+  .reading .paper-sheet .sheet-citation { color: #355251; font-size: 16px }
+  .reading .paper-sheet .sheet-boundary { margin: 6px 0 0; font-size: 13px }
+  .reading .paper-sheet .reading-actions { margin: 18px 0 24px; gap: 10px }
+  .reading .paper-sheet .reading-actions > span { gap: 10px }
+  .reading .paper-sheet .reading-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 6px 11px;
+    text-decoration: none;
+    border-radius: 8px;
+    color: var(--teal);
+  }
+  .reading .paper-sheet .reading-actions a:only-child { background: var(--tint) }
+  .reading .paper-sheet .reading-actions a:hover { background: #dceae3; text-decoration: underline }
+  .reading .paper-sheet .paper-support > h3 {
+    padding-top: 21px;
+    margin: 0;
+    font: 400 26px/1.25 Georgia, serif;
+    letter-spacing: -.025em;
+  }
+  .reading .paper-sheet .paper-support > h4 { margin: 6px 0 0; line-height: 1.45 }
+  .reading .paper-sheet .paper-support > p { font: 18px/1.6 Georgia, serif; margin: 12px 0 24px; max-width: 74ch }
+  .reading .paper-sheet .paper-sheet-body summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 13px 0;
+    color: var(--ink);
+    line-height: 1.45;
+    list-style: none;
+  }
+  .reading .paper-sheet summary::-webkit-details-marker { display: none }
+  .reading .paper-sheet summary::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 6px 3px 0;
+    border: solid var(--teal);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .reading .paper-sheet details[open] > summary::after { transform: rotate(225deg); margin-block: 4px 0 }
+  .reading .paper-sheet .paper-sheet-body details[open] > summary,
+  .reading .paper-sheet .paper-sheet-body summary:hover { color: var(--teal) }
+  .reading .paper-sheet .paper-sheet-body :is(section, details):focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 4px;
+  }
+  .reading .paper-sheet .paper-sheet-body dl {
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+    gap: 0;
+    padding: 4px 14px;
+    background: #f5f8f6;
+    border-radius: 9px;
+  }
+  .reading .paper-sheet .paper-sheet-body :is(dt,dd) { padding-block: 8px }
+  .reading .paper-sheet .paper-sheet-body dt { padding-right: 12px }
+  .reading .paper-sheet .paper-sheet-body :is(dt,dd):nth-child(n+3) { border-top: 1px solid var(--hair) }
+  .reading .paper-sheet .research-fact { margin: 14px 0 }
+  .reading .paper-sheet .research-fact > strong { display: block }
+  .reading .paper-sheet .research-fact > small { color: var(--muted) }
+  .reading .paper-sheet .sheet-actions > a { margin-right: auto }
+  .reading .paper-sheet .sheet-action-feedback:empty { display: none }
+}
+@media screen and (max-width: 900px) {
+  .reading .paper-sheet {
+    --bar: 60px;
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    scroll-padding-top: calc(var(--bar) + 68px);
+  }
+  .reading .paper-sheet .paper-sheet-bar { padding: 8px 16px }
+  .reading .paper-sheet .sheet-layout { display: block }
+  .reading .paper-sheet .paper-sheet-body { border: 0; padding-top: 20px; max-width: 790px; margin: auto }
+  .reading .paper-sheet .sheet-contents {
+    z-index: 2;
+    padding: 7px 16px;
+    background: #f5f8f6;
+    border-bottom: 1px solid var(--hair);
+    max-height: none;
+  }
+  .reading .paper-sheet .sheet-contents :is(strong,ol) { display: none }
+  .reading .paper-sheet .sheet-contents select {
+    display: block;
+    width: 100%;
+    padding: 6px 8px;
+    background: transparent;
+    font-size: 16px;
+    text-overflow: ellipsis;
+  }
+}
+@media screen and (max-width: 730px) {
+  .reading .paper-sheet { --inset: clamp(16px, 5vw, 24px) }
+  .reading .paper-sheet .paper-sheet-bar { padding: 7px 12px; gap: 6px }
+  .reading .paper-sheet .sheet-result-navigation span { flex-basis: auto; margin: 0 auto 0 0; text-align: left }
+  .reading .paper-sheet .paper-sheet-bar button { padding: 7px 9px }
+  .reading .paper-sheet .paper-sheet-body h2 { font-size: clamp(26px, 5.7vw, 31px) }
+  .reading .paper-sheet .sheet-citation { font-size: 15px }
+  .reading .paper-sheet .paper-support > p { font-size: 17px }
+  .reading .paper-sheet .sheet-contents { padding: 6px 10px }
+}
+@media screen and (max-width: 530px) {
+  .reading .paper-sheet .paper-sheet-bar { flex-wrap: nowrap; padding-inline: 8px; gap: 4px }
+  .reading .paper-sheet .paper-sheet-bar button { flex-shrink: 0 }
+  .reading .paper-sheet .sheet-result-navigation button { font-size: 0; width: 40px; padding: 0 }
+  .reading .paper-sheet .sheet-result-navigation button::before { content: "←"; font-size: 20px }
+  .reading .paper-sheet .sheet-result-navigation .sheet-next::before { content: "→" }
+  .reading .paper-sheet .paper-sheet-body dl { display: block; padding: 6px 12px }
+  .reading .paper-sheet .paper-sheet-body dd:nth-child(n+3) { border: 0 }
+  .reading .paper-sheet .paper-sheet-body dt { padding-bottom: 0; font-size: 13px }
+  .reading .paper-sheet .paper-sheet-body dd { padding-top: 0 }
+  .reading .paper-sheet .reading-actions { gap: 6px }
+  .reading .paper-sheet .reading-actions :is(a,button) { font-size: 13px; padding-inline: 8px }
+  .reading .paper-sheet .sheet-actions > a { flex-basis: 100%; margin-bottom: 4px }
+}
+@media screen and (max-width: 900px) and (max-height: 490px) {
+  .reading .paper-sheet .sheet-contents { position: static }
+  .reading .paper-sheet { scroll-padding-top: calc(var(--bar) + 12px) }
+}

@@ -1,0 +1,66 @@
+/* Shared public navigation. Technical and curator environments have their own shell. */
+:is(#public,body) #site-nav {
+  position:relative;z-index:6;background:#103638;color:#fff;
+  font:14px/1.35 "Helvetica Neue",Arial,sans-serif;
+}
+:is(#public,body) #site-nav .nav-inner {
+  width:min(92%,1336px);min-height:74px;padding:0;margin:auto;display:flex;
+  align-items:center;gap:clamp(28px,5vw,84px);
+}
+:is(#public,body) #site-nav .icons {position:absolute;width:0;height:0;pointer-events:none}
+:is(#public,body) #site-nav :is(a,summary) {
+  display:flex;gap:8px;align-items:center;margin:0;padding:0;border:0;
+  text-decoration:none;color:inherit;background:none;cursor:pointer;min-height:42px;
+  font:500 14px/1.35 "Helvetica Neue",Arial,sans-serif;white-space:nowrap;letter-spacing:0;
+}
+:is(#public,body) #site-nav .review-home {font-weight:650;font-size:18px;line-height:1.15;letter-spacing:-.03em;gap:11px;margin-right:auto}
+:is(#public,body) #site-nav .review-home svg {flex:none;color:#b1e3d3}
+:is(#public,body) #site-nav .review-home small {display:block;color:#b8cfca;font-size:11px;line-height:1.2;font-weight:400;letter-spacing:.07em;margin-top:4px}
+:is(#public,body) #site-nav nav {
+  display:flex;align-items:center;align-self:stretch;gap:clamp(20px,2.4vw,36px);
+  margin:0;padding:0;order:0;flex-wrap:nowrap;overflow:visible;background:none;
+  width:auto;border:none;position:static;color:#deebe7;
+}
+:is(#public,body) #site-nav nav>a,:is(#public,body) #site-nav nav details {height:100%;position:relative;display:flex;align-items:center}
+:is(#public,body) #site-nav nav>a[aria-current]::after,:is(#public,body) #site-nav details:has([aria-current])::after {
+  content:"";height:3px;border-radius:4px 4px 0 0;background:#c9f49c;position:absolute;inset:auto 0 0;
+}
+:is(#public,body) #site-nav nav>a[aria-current],:is(#public,body) #site-nav :is(summary,a):hover,:is(#public,body) #site-nav details[open] summary,:is(#public,body) #site-nav details:has([aria-current]) summary {color:#cef69e}
+:is(#public,body) #site-nav nav details {padding:0;border:0;margin:0;background:none;min-height:42px}
+:is(#public,body) #site-nav summary {height:100%;list-style:none}
+:is(#public,body) #site-nav summary::-webkit-details-marker {display:none}
+:is(#public,body) #site-nav summary::after {content:"";width:6px;height:6px;transform:translateY(-2px) rotate(45deg);border-right:1.6px solid;border-bottom:1.6px solid}
+:is(#public,body) #site-nav details[open] summary::after {transform:translateY(2px) rotate(225deg)}
+:is(#public,body) #site-nav details>div {position:absolute;top:calc(100% - 1px);right:-12px;width:232px;background:white;color:#132e31;box-shadow:0 12px 32px #052d3526;border:1px solid #d5e0dc;padding:7px;border-radius:0 0 12px 12px}
+:is(#public,body) #site-nav details a {padding:9px 14px;border-radius:6px}
+:is(#public,body) #site-nav details a:is(:hover,[aria-current]) {background:#e8f4ec;color:#006654}
+:is(#public,body) #site-nav details a:last-child {border-top:1px solid #dce5e1;border-radius:0}
+:is(#public,body) #site-nav #reading-list {padding:6px 14px;border:1px solid #648685;border-radius:8px;font-weight:550;min-height:39px}
+:is(#public,body) #site-nav #reading-list:is(:hover,[aria-current]) {background:#d4f7bd;border-color:#d4f7bd;color:#103638}
+:is(#public,body) #site-nav [hidden] {display:none!important}
+:is(#public,body) #site-nav #saved-total {font-size:12px;line-height:1.6;font-weight:600;min-width:19px;text-align:center;background:#cdf496;color:#133131;border-radius:20px;padding:0 4px}
+:is(#public,body) #site-nav :focus-visible {outline:3px solid #efae60;outline-offset:3px}
+:is(#public,body) #site-nav + main {scroll-margin-top:12px}
+@media (max-width:955px) {
+  :is(#public,body) #site-nav .nav-inner {gap:20px}
+  :is(#public,body) #site-nav nav {gap:16px}
+}
+@media (max-width:840px) {
+  :is(#public,body) #site-nav .nav-inner {display:grid;grid-template-columns:1fr auto;gap:0;min-height:0;padding-top:10px}
+  :is(#public,body) #site-nav .review-home {font-size:16px;gap:7px}
+  :is(#public,body) #site-nav .review-home svg {width:31px;height:31px}
+  :is(#public,body) #site-nav .review-home small {font-size:10px;letter-spacing:.045em}
+  :is(#public,body) #site-nav #reading-list {grid-area:1/2;font-size:13px;gap:5px;min-height:36px;padding:5px 9px}
+  :is(#public,body) #site-nav nav {grid-area:2/1/3/-1;justify-content:space-between;gap:0;min-height:46px;margin:2px 0 0}
+  :is(#public,body) #site-nav nav :is(a,summary) {font-size:13px;gap:6px}
+  :is(#public,body) #site-nav nav details>div {right:0}
+}
+@media(max-width:355px) {
+  :is(#public,body) #site-nav .nav-inner {width:94%}
+  :is(#public,body) #site-nav .review-home {font-size:15px}
+  :is(#public,body) #site-nav #reading-list {padding:4px 6px}
+  :is(#public,body) #site-nav nav :is(a,summary) {font-size:12px}
+}
+@media print {:is(#public,body) #site-nav {display:none}}
+
+@media (scripting:none) {#site-nav #reading-list {display:none}}

@@ -112,6 +112,17 @@
     return Array.from({ length: last - first + 1 }, (_, index) => first + index);
   }
 
+  // Link a count only if the active population and the register coincide.
+  function registerCell(key,value,count) {
+    const node=cell('th',String(value));
+    if(count && state.includePending && !state.archive.length && pending().length===state.register.length){
+      const a=document.createElement('a');
+      a.href='./index.html?'+key+'='+encodeURIComponent(value);
+      a.textContent=String(value);a.title='Apri nel registro';
+      node.replaceChildren(a);
+    }
+    return node;
+  }
   function renderAnnual(data) {
     ui.annual.replaceChildren();
     const byYear = counts(data.map(yearOf));
@@ -130,7 +141,7 @@
       fill.style.width = `${(value / maximum) * 100}%`;
       track.append(fill);
       barCell.append(track);
-      row.append(cell("th", String(year)), cell("td", String(value)), cell("td", String(cumulative)), barCell);
+      row.append(registerCell("year", year,value), cell("td", String(value)), cell("td", String(cumulative)), barCell);
       ui.annual.append(row);
     });
   }
@@ -140,7 +151,7 @@
     const ranking = rank(counts(data.map(venueOf)));
     ranking.forEach(([venue, value], index) => {
       const row = document.createElement("tr");
-      row.append(cell("td", String(index + 1)), cell("th", venue), cell("td", String(value)), cell("td", `${format.format((value / data.length) * 100)}%`));
+      row.append(cell("td", String(index + 1)), registerCell("venue",venue,value), cell("td", String(value)), cell("td", `${format.format((value / data.length) * 100)}%`));
       ui.journals.append(row);
     });
     if (!ranking.length) {
@@ -167,7 +178,7 @@
     const ranking = rank(raw);
     ranking.forEach(([author, value], index) => {
       const row = document.createElement("tr");
-      row.append(cell("td", String(index + 1)), cell("th", author), cell("td", String(value)), cell("td", format.format(fractional.get(author) || 0)));
+      row.append(cell("td", String(index + 1)), registerCell("author",author,value), cell("td", String(value)), cell("td", format.format(fractional.get(author) || 0)));
       ui.authorRanking.append(row);
     });
     if (!ranking.length) {
@@ -243,7 +254,7 @@
     const withAuthors = data.filter((record) => authorsOf(record).length).length;
     const withVenue = data.filter((record) => venueOf(record)).length;
     const pct = (value) => data.length ? `${format.format((value / data.length) * 100)}%` : "—";
-    ui.quality.textContent = `Copertura metadata nella vista: anno ${withYear}/${data.length} (${pct(withYear)}); autori ${withAuthors}/${data.length} (${pct(withAuthors)}); journal/sede ${withVenue}/${data.length} (${pct(withVenue)}). Le varianti nominali non vengono fuse automaticamente.`;
+    ui.quality.textContent = `Metadati disponibili · Anno ${withYear}/${data.length} (${pct(withYear)}) · Autori ${withAuthors}/${data.length} (${pct(withAuthors)}) · Rivista o sede ${withVenue}/${data.length} (${pct(withVenue)}). Le varianti dei nomi restano separate.`;
   }
 
   function render() {
@@ -258,9 +269,19 @@
     ui.venues.textContent = String(uniqueVenues.size);
     ui.years.textContent = years.length ? `${years[0]}–${years[years.length - 1]}` : "—";
     ui.scope.textContent = state.includePending
-      ? `Vista esplorativa: corpus valutato + ${pendingCount} record in attesa di valutazione scientifica. I metadata dei pending sono provvisori e la loro presenza non equivale a inclusione scientifica.`
-      : `Vista predefinita: solo corpus valutato (${state.archive.length} record). Attiva il toggle per aggiungere i ${pendingCount} record in attesa di valutazione scientifica.`;
+      ? `Vista esplorativa con ${pendingCount} record provvisori oltre al corpus valutato. I record in attesa rimangono esclusi dal corpus scientifico.`
+      : `Stai consultando il corpus valutato (${state.archive.length} record). Altri ${pendingCount} record sono in attesa.`;
 
+    const browse=$('#open-pending');
+    if(browse){
+      browse.hidden=!pendingCount||state.includePending;
+      browse.textContent='Esplora '+pendingCount+' paper';
+      browse.onclick=()=>{
+        ui.toggle.checked=true;
+        ui.toggle.dispatchEvent(new Event('change'));
+        ui.toggle.focus();
+      };
+    }
     ui.empty.hidden = data.length !== 0;
     ui.content.hidden = data.length === 0;
     globalThis.CILEBibliometricView = data;

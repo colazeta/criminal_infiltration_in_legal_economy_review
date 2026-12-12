@@ -9,59 +9,101 @@
     />
     <title>Criminal Infiltration Literature Archive</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%230e2b30'/%3E%3Cg fill='none' stroke='%23c9fa87' stroke-width='2'%3E%3Ccircle cx='21' cy='21' r='14'/%3E%3Cellipse cx='21' cy='21' rx='7' ry='14' transform='rotate(35 21 21)'/%3E%3C/g%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./reading.css?v=2" />
+    <link rel="stylesheet" href="./reading.css?v=3" />
     <link rel="stylesheet" href="./application.css?v=sections-20260929" />
     <script src="./app.js?v=corpus-20261212" defer></script>
+    <script src="./navigation.js?v=1" defer></script>
   </head>
   <body class="reading" lang="it">
     <a class="skip-link" href="#register">Vai al registro dei paper</a>
 
-    <header class="mast">
-    <div class="wrap mast-inner">
-      <a class="identity" href="./index.html">
-        <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(32 20 20)"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="7"/><path d="M3 20h34"/></g><circle cx="31" cy="12" r="4" fill="#138674" stroke="#fff" stroke-width="1.8"/></svg>
-        <span>Criminal Infiltration<small>Living literature review</small></span>
-      </a>
-      <nav aria-label="Navigazione principale"><a href="./index.html" aria-current="page">Archivio</a><a href="./database.html">Database</a><a href="./stats.html">Statistiche</a><a href="./method.html">Metodo</a><a href="./model.html">Modello</a><a href="./curate.html">Curatore</a></nav>
-      <a class="current" href="./atlas.html">Atlante</a>
-    </div>
-  </header>
+    <header id="site-nav" lang="it">
+      <div class="nav-inner">
+        <a class="review-home" href="./index.html" aria-label="Criminal Infiltration · Archivio">
+          <svg width="40" height="42" viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <g transform="rotate(29 21 21)"><circle cx="21" cy="21" r="17"/><ellipse cx="21" cy="21" rx="8" ry="17"/><ellipse cx="21" cy="21" rx="17" ry="7"/><path d="M4 21H38"/></g>
+            <circle cx="31" cy="12" r="4.3" fill="#cdf496" stroke="#103638"/>
+          </svg>
+          <span>Criminal Infiltration<small lang="en">Living literature review</small></span>
+        </a>
+        <nav aria-label="Navigazione principale">
+          <a href="./index.html" aria-current="page">Archivio</a><a href="./atlas.html">Atlante</a><a href="./stats.html">Statistiche</a><a href="./method.html">Metodo</a>
+          <details id="more-tools">
+            <summary>Altro</summary>
+            <div><a href="./database.html">Database</a><a href="./model.html">Modello scientifico</a><a href="./aml.html">Raccolta antiriciclaggio</a><a href="./curate.html">Area curatore</a></div>
+          </details>
+        </nav>
+        <a href="./index.html?saved=1" id="reading-list">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#bookmark-line"/></svg>
+          Salvati <span id="saved-total" hidden></span>
+        </a>
+        <svg width="0" height="0" aria-hidden="true" class="icons"><defs><path id="bookmark-line" d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z" stroke-linejoin="round"/></defs></svg>
+      </div>
+    </header>
 
     <main id="main-content">
       <section id="register" aria-labelledby="page-title">
-        <h1 id="page-title" lang="en">Criminal infiltration in the legal economy</h1>
+        <div class="catalogue-intro">
+        <p class="section-label">Archivio della letteratura</p>
+        <h1 id="page-title">Infiltrazione criminale <em>nell’economia legale</em></h1>
         <div class="scope">
-          <span>Il registro comprende anche lavori in attesa di valutazione.</span>
+          <span>Il registro include anche studi in attesa di valutazione.</span>
           <details id="register-overview">
             <summary>Dati e copertura</summary>
             <p><strong id="register-total-count">—</strong> record nel registro · <strong id="register-metadata-count">—</strong> con metadati verificati · <strong id="register-summary-count">—</strong> sintesi disponibili · <strong id="included-count">—</strong> pubblicazioni nel corpus valutato. <a href="./method.html">Metodo</a></p>
           </details>
         </div>
+        </div>
+        <button id="browse-toggle" type="button" aria-controls="explore" aria-expanded="false" hidden>Esplora per anno e categoria</button>
+        <aside id="explore" aria-label="Esplora il registro">
+          <a class="atlas-preview" href="./atlas.html">
+            <span>Atlante della ricerca <span aria-hidden="true">↗</span></span>
+            <small>Paesi, università e collaborazioni</small>
+          </a>
+          <section id="trend" hidden>
+            <div class="topic-heading"><h2>Pubblicazioni per anno</h2><a href="./atlas.html#time-title">Tutti gli anni</a></div>
+            <div id="trend-plot" role="group" aria-label="Filtra per anno"></div>
+            <p id="trend-caption"></p>
+          </section>
+          <section id="contributions" hidden>
+            <div class="topic-heading"><h2>Categorie</h2><a href="./atlas.html#categorie">Nell’atlante</a></div>
+            <div id="class-list" role="group" aria-label="Filtra per categoria proposta"></div>
+            <p id="class-info"></p>
+          </section>
+        </aside>
+        <div id="catalogue">
+        <p id="saved-hint" hidden></p>
         <form class="controls register-controls" id="register-controls" role="search" aria-label="Cerca nel registro">
           <div class="register-search-row">
-            <label class="search-field"><span class="visually-hidden">Cerca titolo, autore, rivista, DOI o ID</span><input id="register-search" type="search" maxlength="600" aria-describedby="register-search-help" autocomplete="off" placeholder="Cerca per titolo, autore, rivista, DOI o ID"></label>
-            <label><span class="visually-hidden">Ordina</span><select id="register-sort-order"><option value="newest">Più recenti</option><option value="oldest">Meno recenti</option><option value="title">Titolo A–Z</option></select></label>
-            <button type="reset">Azzera filtri</button>
+            <label class="search-field"><span class="visually-hidden">Cerca titolo, autore, rivista, DOI o ID</span><input id="register-search" type="search" aria-keyshortcuts="/" maxlength="600" aria-describedby="register-search-help" autocomplete="off" placeholder="Titolo, autore, rivista o DOI"><kbd aria-hidden="true">/</kbd></label>
           </div>
+            <label class="catalogue-sort"><span class="visually-hidden">Ordina</span><select id="register-sort-order"><option value="newest">Più recenti</option><option value="oldest">Meno recenti</option><option value="title">Titolo A–Z</option></select></label>
+
           <p id="register-search-help" class="visually-hidden">Cerca tutte le parole, anche in campi diversi. Accenti e maiuscole non cambiano i risultati.</p>
           <details class="filter-drawer" id="register-filter-panel">
-            <summary>Filtri e tassonomia <span id="register-active-filters"></span></summary>
+            <summary aria-label="Filtri e tassonomia"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="2.8"/><circle cx="15" cy="17" r="2.8"/></svg> Filtri<span id="register-active-filters"></span></summary>
             <div id="register-taxonomy"><p class="register-search-help">Le proposte automatiche richiedono il caricamento delle sintesi e della tassonomia.</p></div>
             <div class="register-filter-grid">
               <label><span>Anno</span><select id="register-year-filter"><option value="all">Tutti gli anni</option></select></label>
               <label><span>Autore</span><select id="register-author-filter"><option value="all">Tutti gli autori</option></select></label>
               <label><span>Rivista / sede</span><select id="register-venue-filter"><option value="all">Tutte le sedi</option></select></label>
               <label><span>Revisione scientifica</span><select id="register-review-filter"><option value="all">Tutti gli stati</option></select></label>
-              <label><span>Accesso all’acquisizione</span><select id="register-access-filter"><option value="all">Tutti gli stati</option></select></label>
+              <label><span>Accesso al testo</span><select id="register-access-filter"><option value="all">Tutti gli stati</option></select></label>
             </div>
           </details>
+          <button type="reset" id="reset-register">Azzera filtri</button>
         </form>
         <noscript><p>La ricerca interattiva e il lettore PDF richiedono JavaScript. Puoi comunque consultare i riferimenti e le fonti.</p><table class="register-table"><tbody id="static-register"></tbody></table></noscript>
         <div class="register-actions">
           <p id="register-count" aria-live="polite">Caricamento del registro…</p>
-          <button type="button" id="compare-start" aria-pressed="false" hidden>Confronta due paper</button>
+          <div class="list-tools">
+            <button type="button" id="compare-start" aria-pressed="false" hidden>Confronta due paper</button>
+            <button type="button" id="export-matches" hidden><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Esporta</button>
+          </div>
         </div>
         <div class="table-scroll register-table-wrap"><table class="daily-table register-table"><caption class="visually-hidden">Record del registro. Apri un titolo per leggere la scheda; revisione, accesso e analisi hanno stati distinti.</caption><thead class="visually-hidden"><tr><th scope="col">Anno</th><th scope="col">Pubblicazione</th><th scope="col">Lettura</th></tr></thead><tbody id="registered-papers"></tbody></table></div>
+        <a class="return-search" href="#register-search">Torna alla ricerca ↑</a>
+        </div>
       </section>
 
       <details class="reviewed-disclosure">
@@ -141,6 +183,7 @@
       </details>
     </main>
 
+    <p id="list-feedback" role="status" aria-live="polite"></p>
     <footer>
       <details><summary>Dati e documentazione</summary><div class="page-tools">
         <a href="./database.html">Esplora i dati</a>
@@ -160,6 +203,7 @@
     <script src="./paper-sheet-manual.js?v=notes-20261212" defer></script>
     <script src="./paper-taxonomy.js?v=orientation-1" defer></script>
     <script src="./paper-reader.js?v=2" defer></script>
+    <script src="./catalogue.js?v=1" defer></script>
     <script src="./study-pair.js?v=1" defer></script>
     <script src="./workspace.js?v=notes-20261212" defer></script>
     <script src="./paper-register.js?v=notes-20261212" defer></script>

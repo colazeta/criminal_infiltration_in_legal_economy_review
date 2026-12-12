@@ -2,13 +2,14 @@
 (() => {
   'use strict';
   const DEFAULTS = {query:'',year:'all',author:'all',venue:'all',review:'all',access:'all',sort:'newest',content:'all',category:'all',page:1,size:25,paper:''};
-  const PARAMS = {query:'q',year:'year',author:'author',venue:'venue',review:'review',access:'access',sort:'sort',content:'content',category:'category',taxonomy:'taxonomy',page:'page',size:'size',paper:'paper',compare:'compare'};
+  const PARAMS = {query:'q',year:'year',author:'author',venue:'venue',review:'review',access:'access',sort:'sort',content:'content',category:'category',taxonomy:'taxonomy',page:'page',size:'size',paper:'paper',compare:'compare',saved:'saved'};
   const clean = value => typeof value==='string' && value.length<=600 && !/[\u0000-\u001f\u007f]/.test(value) ? value : '';
   function readView(value) {
     const url=new URL(value), result={...DEFAULTS};
     for(const [key,param] of Object.entries(PARAMS)) {
       if(url.searchParams.getAll(param).length!==1)continue;
       const text=clean(url.searchParams.get(param));
+      if(key==='saved' && text!=='1')continue;
       if(!text || key==='taxonomy' && text==='all')continue;
       if(key==='page') {if(/^[1-9]\d{0,4}$/.test(text))result.page=Number(text);}
       else if(key==='size') {if(['25','50','100'].includes(text))result.size=Number(text);}
@@ -20,6 +21,7 @@
     const url=new URL(base);url.search='';url.hash='';
     for(const [key,param] of Object.entries(PARAMS)) {
       const value=view[key]??DEFAULTS[key];
+      if(key==='saved' && value!=='1')continue;
       if(key==='taxonomy' && value==='all')continue;
       if(value!==DEFAULTS[key] && clean(String(value)))url.searchParams.set(param,String(value));
     }
@@ -266,7 +268,7 @@
     window.addEventListener('afterprint',()=>{printState.forEach(([node,open])=>{if(node.isConnected)node.open=open;});printState=[];});
     queueMicrotask(restore);
     function beforeCompare(){clearTimeout(timer);save('replaceState','');}
-    return {sheetOpened,sheetClosed,beforeCompare,refreshFilters,refreshResults:()=>{if(dialog.open)refreshNavigation();},sheetUpdated:()=>refreshContents()};
+    return {restore,sheetOpened,sheetClosed,beforeCompare,refreshFilters,refreshResults:()=>{if(dialog.open)refreshNavigation();},sheetUpdated:()=>refreshContents()};
   }
   globalThis.CILEWorkspace={readView,viewURL,paperURL,reference,searchMatches,neighbours,mountFilters,contents,attach};
   if(typeof window!=='undefined') {
