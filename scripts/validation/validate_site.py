@@ -100,7 +100,7 @@ def check_reference(path: Path, reference: str, ids: set[str]) -> None:
 def validate_pages() -> None:
     pages = sorted(SITE.glob("*.html"))
     expected_languages = {
-        "index.html": "en",
+        "index.html": "it",
         "database.html": "it",
         "aml.html": "en",
         "404.html": "en",
@@ -410,7 +410,7 @@ def validate_assets() -> None:
     for required in (
         "Il corpus valutato è ancora vuoto",
         "I lavori acquisiti sono visibili nel registro qui sopra",
-        "No publications match these filters",
+        "Nessuna pubblicazione corrisponde ai filtri",
     ):
         if required not in javascript:
             fail(f"app.js missing governed empty-state copy: {required}")

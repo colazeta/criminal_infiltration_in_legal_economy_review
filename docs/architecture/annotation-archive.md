@@ -3,8 +3,8 @@
 This is the implemented 0008 migration and writer contract,
 `CILE-ANNOTATION-ARCHIVE-1`, under ontology profile 0.4.3. Application in production
 must be evidenced by the protected ingestion and complete-store audit receipts.
-It does not complete the candidate/CSV authority transition or certify that the
-browser's older GitHub reader has already been replaced.
+The candidate/CSV authority transition remains separate. See the receipt and
+browser boundary below.
 
 ## Meaning and authority
 
@@ -119,8 +119,7 @@ reading fields, proposed class roles and public source URLs. It withholds confli
 and withdrawals and excludes attribution, hidden analyst notes, source storage keys,
 credential-like text and unrecognised sections. The private audit checks every
 original source and reconstructed graph, including withheld and unresolved records.
-External API and browser cutover must follow the successful migration receipt;
-this document does not claim that remaining browser GitHub reads are already retired.
+The public reader must only consume the current closed projection.
 
 ## Controlled preflight, 19 September 2026
 
@@ -155,7 +154,16 @@ module. Sources remain subject to the display policy. A failed request means
 unknown. The data are unreviewed reading aids. Human approval and full-text
 reuse rights remain separate.
 
-Before switching the browser, verify the deployed revision, the sample of
-candidate-bound HTTP responses and the existing archive integrity checks.
-The deployment check emits only aggregate sample counts. The observer remains
-read-only and there is no separate annotation scheduler.
+[Deployment 48949300631](https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/actions/runs/48949300631)
+verified the deployed revision, 1,407 inputs, 318 annotation replays, 292
+candidate-bound annotations and five live reading responses. Four had reading
+support with 170 visible fields across the sample. The
+[independent audit](https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/actions/runs/48949747234)
+verified integrity across 295 targets. These counts apply to that capture only.
+
+The browser now reads the candidate-specific endpoint on demand, verifies the
+closed envelope, candidate ID and revision digest, and never reconstructs
+reading notes from GitHub comments. Missing data, withheld conflicts and failed
+verification have separate messages. Single-note groups are accessible from
+the desktop and mobile contents list. A changed or closed sheet discards late
+responses. No new scheduler or automatic publication authority is introduced.

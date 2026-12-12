@@ -47,7 +47,14 @@ test('public pages keep the same Method destination and explicit workspace loadi
     assert.match(html,/<nav[\s\S]*?method\.html/);
     if(['index','stats'].includes(page)) {
       assert.ok(html.indexOf('workspace.js?v=')<html.indexOf('paper-register.js?v='));
-      assert.ok(html.includes('workspace.js?v=reader-20260929'));
+      assert.ok(html.includes('workspace.js?v=notes-20261212'));
     }
   }
+});
+
+test('reading notes enter both contents controls and open any collapsed parent',()=>{
+  assert.match(source,/selector!=='.paper-annotations'\|\|groups.length>1/);
+  assert.match(source,/node:section,label:'Note · '/);
+  assert.match(source,/if\(ancestor.tagName==='DETAILS'\)ancestor.open=true/);
+  assert.match(source,/list.append\(item\)[\s\S]*select.append\(option\)/);
 });

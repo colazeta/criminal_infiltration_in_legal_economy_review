@@ -462,7 +462,11 @@
     research.className = "paper-research";
     support.className='paper-support';
     const provenance=el('details');provenance.className='sheet-provenance';provenance.append(el('summary','Identità bibliografica, stati e fonti del registro'),metadata);
-    body.append(support,research,provenance);
+    const notes = el('section', 'Caricamento delle note di lettura…');
+    notes.className = 'paper-annotations';
+    notes.setAttribute('data-annotation-panel', record.id);
+    notes.setAttribute('aria-live', 'polite');
+    body.append(support,notes,research,provenance);
     provenance.append(el("h3", "Fonti registrate all’acquisizione"));
     for (const [index, url] of (record.sourceLinks || []).entries()) {
       try {
@@ -481,6 +485,10 @@
     workspace?.sheetOpened(record);
     title.focus({preventScroll:true});
     const isCurrent = () => dialog.open && sequence === sheetSequence;
+    if (globalThis.CILEManualResearch) {
+      globalThis.CILEManualResearch.load(notes, record, isCurrent)
+        .finally(() => { if (isCurrent()) workspace?.sheetUpdated(); });
+    } else notes.textContent = 'Le note di lettura non sono disponibili. Ricarica la pagina per riprovare.';
     import("./paper-sheet-research.js?v=review-20261212")
       .then(() => globalThis.CILEPaperResearch.load(research, record, isCurrent))
       .catch(() => { if (isCurrent()) research.textContent = "Il pannello di ricerca non è disponibile; non è una conferma dell’assenza di analisi."; })

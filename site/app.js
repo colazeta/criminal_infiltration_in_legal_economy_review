@@ -81,23 +81,23 @@ function paperCard(record) {
   citation.textContent = citationParts.join(" · ");
 
   const details = makeElement("details", "record-details");
-  const summary = makeElement("summary", null, "Why this record is included");
+  const summary = makeElement("summary", null, "Motivazione dell’inclusione");
   const detailsGrid = makeElement("div", "details-grid");
 
   const relevance = makeElement("div");
   relevance.append(
-    makeElement("h4", null, "Relevance note"),
-    makeElement("p", null, record.reason || "No public relevance note available."),
+    makeElement("h4", null, "Pertinenza per la ricerca"),
+    makeElement("p", null, record.reason || "Nota di pertinenza non disponibile."),
   );
 
   const metadata = makeElement("dl");
   const rows = [
-    ["Decision", formatCode(record.screeningDecision)],
-    ["Screening stage", formatCode(record.screeningStage)],
-    ["Scope fit", formatCode(record.scopeFit)],
-    ["Document type", formatCode(record.documentType)],
-    ["Publisher", record.publisher],
-    ["Metadata confidence", formatCode(record.metadataConfidence)],
+    ["Decisione", formatCode(record.screeningDecision)],
+    ["Fase di valutazione", formatCode(record.screeningStage)],
+    ["Pertinenza", formatCode(record.scopeFit)],
+    ["Tipo di documento", formatCode(record.documentType)],
+    ["Editore", record.publisher],
+    ["Affidabilità dei metadati", formatCode(record.metadataConfidence)],
     ["DOI", record.doi],
   ];
   rows.forEach(([label, value]) => {
@@ -111,11 +111,11 @@ function paperCard(record) {
 
   const footer = makeElement("div", "paper-footer");
   footer.append(
-    makeElement("span", null, `Source: ${record.sourceBasis || "canonical registry"}`),
+    makeElement("span", null, `Fonte · ${record.sourceBasis || "registro canonico"}`),
   );
-  if (record.openAccess?.status === "verified_open") footer.append(makeLink("Read open full text · " + (record.openAccess.version === "accepted" ? "accepted manuscript" : "version of record"), record.openAccess.fullTextUrl, "paper-link"));
+  if (record.openAccess?.status === "verified_open") footer.append(makeLink("Leggi il testo integrale · " + (record.openAccess.version === "accepted" ? "manoscritto accettato" : "versione pubblicata"), record.openAccess.fullTextUrl, "paper-link"));
   if (record.links?.doi) {
-    footer.append(makeLink("Open DOI ↗", record.links.doi, "paper-link"));
+    footer.append(makeLink("Apri DOI ↗", record.links.doi, "paper-link"));
   }
 
   article.append(top, title, citation, details, footer);
@@ -155,18 +155,19 @@ function filteredRecords() {
 function render() {
   const records = filteredRecords();
   const corpusIsEmpty = state.payload && state.payload.records.length === 0;
+  elements.controls.hidden = Boolean(corpusIsEmpty);
   elements.list.replaceChildren(...records.map(paperCard));
   elements.list.setAttribute("aria-busy", "false");
-  elements.count.textContent = `${records.length} publication${records.length === 1 ? "" : "s"} shown`;
+  elements.count.textContent = `${records.length} ${records.length === 1 ? "pubblicazione visualizzata" : "pubblicazioni visualizzate"}`;
   elements.empty.hidden = records.length !== 0;
   if (records.length === 0 && corpusIsEmpty) {
     elements.emptyTitle.textContent = "Il corpus valutato è ancora vuoto";
     elements.emptyCopy.textContent =
-      "I lavori acquisiti sono visibili nel registro qui sopra. Entreranno in questa raccolta dopo la tua analisi e la verifica dell’accesso aperto.";
+      "I lavori acquisiti sono visibili nel registro qui sopra. Per l’inclusione servono una decisione scientifica, la verifica dell’accesso aperto e l’approvazione alla pubblicazione.";
   } else if (records.length === 0) {
-    elements.emptyTitle.textContent = "No publications match these filters";
+    elements.emptyTitle.textContent = "Nessuna pubblicazione corrisponde ai filtri";
     elements.emptyCopy.textContent =
-      "Clear one or more filters to return to the full included corpus.";
+      "Rimuovi uno o più filtri per rivedere le pubblicazioni incluse.";
   }
 }
 
@@ -213,7 +214,7 @@ function populateMetrics(payload) {
   set("#included-count", payload.counts.included);
   set("#editorial-count", payload.counts.editorialQueue);
   set("#archive-version", `v${payload.archiveVersion}`);
-  set("#coverage-date", payload.searchCoverageThrough || "Not yet searched");
+  set("#coverage-date", payload.searchCoverageThrough || "Data non disponibile");
 }
 
 elements.search.addEventListener("input", (event) => {
@@ -267,5 +268,5 @@ fetch("./data/archive.json")
   .catch(() => {
     elements.list.hidden = true;
     elements.error.hidden = false;
-    elements.count.textContent = "Archive unavailable";
+    elements.count.textContent = "Corpus non disponibile";
   });

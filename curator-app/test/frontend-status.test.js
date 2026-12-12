@@ -70,10 +70,10 @@ test('an observed negative completion receipt differs from an unavailable respon
   const parent=new Element('section');sheet.renderProgress(parent,{availability:'not_assessed',research:null},row().completion);
   assert.match(parent.textContent,/Nessuna validazione attestata per questa versione/);assert.doesNotMatch(parent.textContent,/QA e adjudication/);
 });
-test('manual annotations never overwrite a current structured public analysis',()=>{
+test('manual annotations never overwrite a current structured public analysis',async()=>{
   vm.runInContext(fs.readFileSync(new URL('../../site/paper-sheet-manual.js',import.meta.url),'utf8'),sheetContext);
   const parent=new Element('section');parent.setAttribute('data-research-availability','available');parent.textContent='Existing current research';
-  assert.equal(sheetContext.CILEManualResearch.hydratePresetFields(parent,{}),false);assert.equal(parent.textContent,'Existing current research');
+  assert.equal(await sheetContext.CILEManualResearch.load(parent,{id:'CAND-TEST'}),false);assert.equal(parent.textContent,'Existing current research');
 });
 test('register and enrichment statistics share their display-state calculation',()=>{
   const stats=fs.readFileSync(new URL('../../site/enrichment-statistics.js',import.meta.url),'utf8');
