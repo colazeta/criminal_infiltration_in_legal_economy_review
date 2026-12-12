@@ -143,6 +143,34 @@ class RetrievalEnrichmentPreservationTests(unittest.TestCase):
         conflict = dict(fresh, resolved_doi="10.1234/other")
         self.assertEqual(MODULE.preserve_selected_paper_resolution(row, previous, conflict), conflict)
 
+    def test_rate_limit_retains_only_the_matching_providers_dated_locator(self):
+        row = self.queue_row()
+        previous = dict(self.selected_previous(), source_urls=row["source_links"],
+                        resolution_sources="OpenAlex", match_method="OpenAlex:title_year",
+                        match_confidence="medium", notes="Unpaywall:not_configured")
+        failed = dict(previous, checked_at="2026-11-01", resolution_status="source_link_only",
+                      best_url=row["source_links"], best_url_kind="source", full_text_url="",
+                      resolution_sources="", match_method="source_only",
+                      notes="OpenAlex:HTTP 429; Unpaywall:not_configured")
+        preserve = MODULE.preserve_selected_paper_resolution
+        retained = preserve(row, previous, failed)
+        self.assertEqual(retained["checked_at"], previous["checked_at"])
+        self.assertEqual(retained["full_text_url"], previous["full_text_url"])
+        self.assertEqual(retained["match_confidence"], "medium")
+        self.assertIn("2026-11-01", retained["notes"])
+        self.assertIn("OpenAlex:HTTP 429", retained["notes"])
+        self.assertTrue(MODULE.should_refresh(row, retained, failed["checked_at"], 30))
+        self.assertEqual(preserve(row, retained, failed), retained)
+
+        for changes in (dict(notes="Crossref:HTTP 429"), dict(notes="OpenAlex:HTTP 404"),
+                        dict(notes=""), dict(resolved_doi="10.1234/other"),
+                        dict(full_text_url="https://new.example/paper.pdf")):
+            fresh = dict(failed, **changes)
+            self.assertEqual(preserve(row, previous, fresh), fresh)
+        for changes in (dict(title="Other"), dict(doi="10.1234/other"), dict(candidate_id="OTHER"),
+                        dict(source_links="https://new.example/source")):
+            self.assertEqual(preserve(dict(row, **changes), previous, failed), failed)
+
     def test_identity_change_disables_preservation(self):
         row = self.queue_row()
         row["title"] = "Different Work"

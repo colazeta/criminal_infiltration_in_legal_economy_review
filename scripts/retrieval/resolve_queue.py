@@ -441,6 +441,43 @@ def same_identity(row: dict[str, str], existing: dict[str, str]) -> bool:
     )
 
 
+def retain_failed_provider_locator(
+    row: dict[str, str], previous: dict[str, str], resolved: dict[str, str],
+) -> dict[str, str]:
+    """Retain a dated observation only when its own provider could not be checked."""
+    if (
+        previous.get("resolution_status") != "full_text"
+        or resolved.get("full_text_url")
+        or not safe_url(previous.get("full_text_url")).startswith("https://")
+        or previous.get("full_text_url") != previous.get("best_url")
+        or previous.get("best_url_kind") != "full_text"
+        or not valid_iso_date(previous.get("checked_at", ""))
+        or not same_identity(row, previous)
+        or not same_identity(row, resolved)
+        or row.get("candidate_id") != resolved.get("candidate_id")
+        or set(split_urls(row.get("source_links"))) != set(split_urls(previous.get("source_urls")))
+        or normalise_doi(previous.get("resolved_doi")) != normalise_doi(resolved.get("resolved_doi"))
+    ):
+        return resolved
+
+    # Only a single matching provider is attributable. An unrelated provider's
+    # outage must never revive evidence that the actual source stopped reporting.
+    provider = previous.get("resolution_sources", "")
+    if provider not in {"OpenAlex", "Crossref", "Unpaywall"}:
+        return resolved
+    if previous.get("match_method") not in {f"{provider}:doi", f"{provider}:title_year"}:
+        return resolved
+    for error in split_labels(resolved.get("notes")):
+        if re.fullmatch(rf"{provider}:(HTTP (429|5[0-9]{{2}})|URLError|TimeoutError|JSONDecodeError)", error):
+            # Keep the original observation date and confidence. Do not refresh
+            # the cache for a failed request or grow the note on repeated errors.
+            return dict(previous, notes=(
+                f"Prior full-text locator retained without re-verification. "
+                f"Refresh {resolved['checked_at']}: {resolved['notes']}"
+            ))
+    return resolved
+
+
 def preserve_selected_paper_resolution(
     row: dict[str, str],
     previous: dict[str, str] | None,
@@ -453,9 +490,12 @@ def preserve_selected_paper_resolution(
     full-text locator to a landing page solely because a metadata provider omitted
     the PDF on a later call. Preservation is restricted to an unchanged queue
     identity and to rows carrying the explicit selected-paper provenance marker.
+    Other records may retain a dated locator only on a matching provider error.
     """
-    if not previous or SELECTED_PAPER_NOTE not in str(previous.get("notes") or ""):
+    if not previous or row.get("candidate_id") != previous.get("candidate_id"):
         return resolved
+    if SELECTED_PAPER_NOTE not in str(previous.get("notes") or ""):
+        return retain_failed_provider_locator(row, previous, resolved)
     # An explicitly recorded queue DOI may have been reconciled since the
     # previous retrieval. Retain evidence only when it matches the previously
     # resolved DOI for this exact candidate/title; no new identity is inferred.
@@ -465,8 +505,6 @@ def preserve_selected_paper_resolution(
         and normalise_doi(row.get("doi")) == normalise_doi(previous.get("resolved_doi"))
         and clean(row.get("title")) == clean(previous.get("title"))
     )
-    if row.get("candidate_id") != previous.get("candidate_id"):
-        return resolved
     if not same_identity(row, previous) and not promoted_doi:
         return resolved
     old_resolved_doi = normalise_doi(previous.get("resolved_doi"))

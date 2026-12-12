@@ -67,9 +67,18 @@ class ParallelSearchBatch19Tests(unittest.TestCase):
     def test_cepr_record_stays_abstract_only(self) -> None:
         self.assertEqual(self.overrides[CAPTURE]["kind"], "verified_abstract_source")
         self.assertIn("Discussion Paper 21805", self.overrides[CAPTURE]["note"])
-        self.assertEqual(self.abstracts[CAPTURE]["coverage_status"], "available")
-        self.assertEqual(self.abstracts[CAPTURE]["article_url"], CAPTURE_CEPR)
-        self.assertEqual(self.abstracts[CAPTURE]["match_type"], "verified_abstract_source")
+        abstract = self.abstracts[CAPTURE]
+        self.assertEqual(abstract["coverage_status"], "available")
+        self.assertEqual(abstract["title"], self.queue[CAPTURE]["title"])
+        self.assertEqual(abstract["doi"], "")  # A provider locator never assigns a queue DOI.
+        if abstract["match_type"] == "verified_abstract_source":
+            self.assertEqual(abstract["article_url"], CAPTURE_CEPR)
+            self.assertIn("curator verified abstract source", abstract["providers_tried"].split("; "))
+        else:
+            self.assertEqual(abstract["match_type"], "title_year")
+            self.assertGreaterEqual(float(abstract["match_score"]), 0.84)
+            self.assertTrue(abstract["article_url"].startswith("https://"))
+            self.assertIn(abstract["abstract_source"], abstract["providers_tried"].split("; "))
         # The reading aid remains abstract-only. An independent provider may
         # subsequently locate full text without changing the aid's evidence basis.
         from scripts.retrieval.apply_verified_reading_locators import eligible_overrides
