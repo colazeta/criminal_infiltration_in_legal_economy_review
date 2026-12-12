@@ -24,7 +24,7 @@ test('pending summary and research states do not assert zero processed papers',a
   assert.doesNotMatch(view.status(),/0 sintesi disponibili|0 analisi AI/);
   for(const id of ['register-completion-status','register-enrichment-breakdown'])assert.equal(view.controls.following.querySelector('#'+id).hidden,true);
   finish();await tick();
-  assert.match(view.status(),/1 sintesi disponibili/);
+  assert.match(view.status(),/1 sintesi disponibile/);
   assert.doesNotMatch(view.status(),/stati delle sintesi verificati/);
 });
 
@@ -35,7 +35,7 @@ test('complete research responses cannot hide failed synopsis reads in the combi
   });
   await tick();
   const select=view.controls.querySelector('#register-processing-filter');select.value='content';select.fire('change');await tick();
-  assert.match(view.status(),/Dati delle analisi caricati per tutti i 1 paper/);
+  assert.match(view.status(),/Stato delle analisi caricato per l’intero registro/);
   assert.match(view.status(),/Impossibile caricare le sintesi/);
   assert.doesNotMatch(view.status(),/0 sintesi disponibili/);
   assert.equal(view.filter.filterStatus(),'partial');

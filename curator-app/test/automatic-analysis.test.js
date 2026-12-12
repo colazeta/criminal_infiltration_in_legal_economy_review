@@ -92,25 +92,25 @@ test('statistics load automatically and skip the synopsis dataset they never use
  const calls=[];const v=statistics(async url=>{calls.push(url);return ok(url.startsWith('./')?{schemaVersion:1,records:[record]}:indexPage([indexRow(record,projection)]));});
  assert.equal(v.button.hidden,true);assert.equal(v.counts.hidden,true);await tick();
  assert.equal(calls.length,2);assert.ok(!calls.includes('./paper-support.json'));
- assert.equal(v.counts.hidden,false);assert.match(v.counts.textContent,/Analisi dettagliate: 1/);assert.equal(v.button.hidden,true);
+ assert.equal(v.counts.hidden,false);assert.match(v.counts.textContent,/1 analisi consultabile/);assert.equal(v.button.hidden,true);
 });
 
 test('statistics automatic failure stays unknown; one retry recovers and hides the button',async()=>{
  let failed=true;const v=statistics(async url=>{if(failed)throw Error('offline');return ok(url.startsWith('./')?{schemaVersion:1,records:[record]}:indexPage([indexRow(record,projection)]));});
  await tick();assert.equal(v.counts.hidden,true);assert.equal(v.button.hidden,false);assert.match(v.status.textContent,/Impossibile/);
  failed=false;v.button.fire('click');assert.equal(v.button.hidden,true);await tick();
- assert.equal(v.button.hidden,true);assert.match(v.counts.textContent,/Analisi dettagliate: 1/);
+ assert.equal(v.button.hidden,true);assert.match(v.counts.textContent,/1 analisi consultabile/);
 });
 
 test('observed zero remains distinct from not loaded after a successful automatic read',async()=>{
  const v=statistics(async url=>ok(url.startsWith('./')?{schemaVersion:1,records:[record]}:indexPage([indexRow(record)])));
- await tick();assert.equal(v.counts.hidden,false);assert.match(v.counts.textContent,/Analisi dettagliate: 0/);assert.equal(v.button.hidden,true);
+ await tick();assert.equal(v.counts.hidden,false);assert.match(v.counts.textContent,/0 analisi consultabili/);assert.equal(v.button.hidden,true);
 });
 
 test('partial index coverage does not certify the whole register',async()=>{
  const v=register(async url=>ok(url.startsWith('./')?{}:indexPage([indexRow(record,projection)])),[record,{...record,id:'CAND-OTHER'}]);
  await tick();assert.equal(v.button.hidden,false);assert.match(v.panel.textContent,/1 di 2/);
- assert.match(v.panel.querySelector('#register-completion-status').textContent,/su 1 paper/);
+ assert.match(v.panel.querySelector('#register-completion-status').textContent,/su 1\./);
 });
 
 test('all HTML menus and public footer links omit the AML tab; historical collection data remain',()=>{
@@ -122,6 +122,27 @@ test('all HTML menus and public footer links omit the AML tab; historical collec
 });
 
 test('entry assets use a new cache key and method explains automatic reading',()=>{
- for(const file of ['index.html','stats.html'])assert.match(fs.readFileSync(new URL('../../site/'+file,import.meta.url),'utf8'),/paper-register\.js\?v=reader-20260929/);
+ for(const file of ['index.html','stats.html'])assert.match(fs.readFileSync(new URL('../../site/'+file,import.meta.url),'utf8'),/paper-register\.js\?v=review-20261212/);
  assert.match(fs.readFileSync(new URL('../../site/method.html',import.meta.url),'utf8'),/caricate automaticamente all’apertura/);
+});
+
+test('public counts separate withheld analysis, unavailable assessment completion and validation',async()=>{
+ const records=[record,{...record,id:'CAND-WITHHELD'},{...record,id:'CAND-PENDING'}];
+ const page=indexPage([indexRow(record,projection,true),indexRow(records[1],{availability:'withheld',research:null}),indexRow(records[2])]);
+ const statsView=statistics(async url=>ok(url.startsWith('./')?{schemaVersion:1,records}:page));
+ const v=register(async url=>ok(url.startsWith('./')?{}:page),records);
+ await tick();
+ for(const container of [statsView.counts,v.panel]){
+  assert.match(container.textContent,/1 analisi consultabile/);
+  assert.match(container.textContent,/1 analisi non pubblica/);
+  assert.match(container.textContent,/Validazione scientifica attestata per 1 record su 3/);
+  assert.doesNotMatch(container.textContent,/Completamento registrato|%/);
+ }
+ assert.match(v.panel.textContent,/valutazioni completate non è disponibile/);
+ const mode=v.controls.querySelector('#register-processing-filter');
+ mode.value='withheld';mode.fire('change');
+ assert.deepEqual(records.map(r=>v.filter.matches(r)),[false,true,false]);
+ mode.value='completed';mode.fire('change');
+ assert.deepEqual(records.map(r=>v.filter.matches(r)),[true,false,false]);
+ assert.match(v.filter.describe(record),/Analisi validata/);
 });

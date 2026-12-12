@@ -13,11 +13,12 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 from urllib.parse import quote
-from urllib.request import Request, urlopen
 
+from scripts.enrichment.public_research_check import public_get
 from scripts.enrichment.service_client import ORIGIN, call, current_commit
 
 REFERENCE_PROTOCOL = 'CILE-ASSESSMENT-REFERENCE-1'
@@ -74,7 +75,9 @@ def source_snapshot(packet: dict) -> str:
 
 def source_packet_by_target(target: str, candidate_id: str, expected_commit: str) -> dict:
     result = call('packet', expected_commit=expected_commit, target_id=target)
-    if result.get('status') != 'source_ready' or result.get('target', {}).get('record_id') != candidate_id:
+    record = result.get('target') or {}
+    if (result.get('status') != 'source_ready' or record.get('record_id') != candidate_id
+            or record.get('target_id') != target):
         raise RuntimeError('candidate_source_packet_unavailable')
     source_snapshot(result)
     return result
@@ -95,6 +98,25 @@ validateFrameworkAssessment(p.proposal.framework);"""
         raise RuntimeError('reference_assessment_native_validation_failed')
 
 
+def reference_identity(candidate_id: str, input_sha: str, snapshot: str, assessment: dict) -> dict:
+    """Derive the original private key again without trusting an editable packet."""
+    if (not isinstance(assessment, dict) or assessment.get('target_id') != target_id(candidate_id)
+            or assessment.get('input_sha256') != input_sha):
+        raise RuntimeError('reference_assessment_binding_failure')
+    generator = assessment.get('generated_by')
+    if not isinstance(generator, dict):
+        raise RuntimeError('reference_assessor_fingerprint_required')
+    agent, model, prompt = (generator.get(key) for key in ('agent', 'model', 'prompt_sha256'))
+    if not isinstance(agent, str) or not agent.startswith('independent-reference:') or not agent.partition(':')[2].strip():
+        raise RuntimeError('independent_reference_agent_required')
+    if not isinstance(model, str) or not model.strip() or not isinstance(prompt, str) or not re.fullmatch('[a-f0-9]{64}', prompt):
+        raise RuntimeError('reference_assessor_fingerprint_required')
+    binding = {'protocol': REFERENCE_PROTOCOL, 'candidate_id': candidate_id,
+               'input_sha256': input_sha, 'source_snapshot_sha256': snapshot}
+    request_sha = sha({**binding, 'assessment_sha256': sha(assessment), 'generated_by': generator})
+    return {**binding, 'request_sha256': request_sha, 'stage': 'reference'}
+
+
 def persist_reference(args) -> None:
     commit = args.expected_commit or current_commit()
     retained = load_object(args.packet, 'source_packet')
@@ -108,28 +130,17 @@ def persist_reference(args) -> None:
     if retained_snapshot != current_snapshot or target.get('input_sha256') != current['target'].get('input_sha256'):
         raise RuntimeError('reference_source_packet_stale')
     assessment = load_object(args.assessment, 'reference_assessment')
+    identity = reference_identity(candidate_id, target['input_sha256'], current_snapshot, assessment)
     native_validate(current, assessment)
-    if assessment.get('target_id') != current_target_id or assessment.get('input_sha256') != target.get('input_sha256'):
-        raise RuntimeError('reference_assessment_binding_failure')
-    agent = (assessment.get('generated_by') or {}).get('agent','')
-    if not isinstance(agent, str) or not agent.startswith('independent-reference:'):
-        raise RuntimeError('independent_reference_agent_required')
-    assessment_sha = sha(assessment)
-    request_sha = sha({'protocol':REFERENCE_PROTOCOL,'candidate_id':candidate_id,'input_sha256':target['input_sha256'],
-                       'source_snapshot_sha256':current_snapshot,'assessment_sha256':assessment_sha,
-                       'generated_by':assessment.get('generated_by')})
-    checkpoint = {'protocol':REFERENCE_PROTOCOL,'candidate_id':candidate_id,'input_sha256':target['input_sha256'],
-                  'source_snapshot_sha256':current_snapshot,'request_sha256':request_sha,'stage':'reference',
-                  'output':{'assessment':assessment}}
+    checkpoint = {**identity, 'output': {'assessment': assessment}}
     call('development-checkpoint-put', expected_commit=commit, checkpoint=checkpoint)
-    identity = {key: checkpoint[key] for key in ('protocol','candidate_id','input_sha256','source_snapshot_sha256','request_sha256','stage')}
     readback = call('development-checkpoint-get', expected_commit=commit, checkpoint=identity)
-    if readback.get('status') != 'found' or sha(readback['checkpoint']['output']['assessment']) != assessment_sha:
+    if readback.get('status') != 'found' or sha(readback.get('checkpoint')) != sha(checkpoint):
         raise RuntimeError('reference_checkpoint_readback_failed')
     if args.identity_output:
         private_write(args.identity_output, identity)
-    print(canonical({'status':'reference_persisted_readback_verified','candidate_id':candidate_id,'reference_sha256':assessment_sha,
-                     'source_snapshot_sha256':current_snapshot,'request_sha256':request_sha,'scientific_validation':False,'assessment_completed':False}))
+    print(canonical({'status':'reference_persisted_readback_verified','candidate_id':candidate_id,'reference_sha256':sha(assessment),
+                     'source_snapshot_sha256':current_snapshot,'request_sha256':identity['request_sha256'],'scientific_validation':False,'assessment_completed':False}))
 
 
 def source_packet(args) -> None:
@@ -142,29 +153,52 @@ def source_packet(args) -> None:
                      'source_snapshot_sha256':snapshot,'private_output_written':True}))
 
 
-def read_reference(identity: dict, commit: str) -> dict:
+def current_sources(identity: dict, commit: str) -> dict:
+    candidate_id = identity['candidate_id']
+    current = source_packet_by_target(target_id(candidate_id), candidate_id, commit)
+    if (current['target'].get('input_sha256') != identity['input_sha256']
+            or source_snapshot(current) != identity['source_snapshot_sha256']):
+        raise RuntimeError('reference_source_packet_stale')
+    return current
+
+
+def read_reference(identity: dict, candidate_id: str, commit: str) -> dict:
+    if (identity.get('protocol') != REFERENCE_PROTOCOL or identity.get('stage') != 'reference'
+            or identity.get('candidate_id') != candidate_id):
+        raise RuntimeError('reference_candidate_binding_failure')
     result = call('development-checkpoint-get', expected_commit=commit, checkpoint=identity)
-    if result.get('status') != 'found' or result.get('checkpoint',{}).get('protocol') != REFERENCE_PROTOCOL:
+    if result.get('status') != 'found':
         raise RuntimeError('reference_checkpoint_required')
-    return result['checkpoint']
+    checkpoint = result['checkpoint']
+    assessment = checkpoint['output']['assessment']
+    expected = reference_identity(candidate_id, identity['input_sha256'], identity['source_snapshot_sha256'], assessment)
+    if identity != expected or checkpoint != {**expected, 'output': {'assessment': assessment}}:
+        raise RuntimeError('reference_checkpoint_readback_failed')
+    native_validate(current_sources(identity, commit), assessment)
+    return checkpoint
 
 
-def public_research(candidate_id: str) -> dict:
+def public_research(candidate_id: str, input_sha: str) -> dict:
     url = ORIGIN + '/api/public-paper-research?id=' + quote(candidate_id, safe='')
-    with urlopen(Request(url, headers={'Accept':'application/json','User-Agent':'cile-assessment-comparison/1.0'}), timeout=20) as response:
-        data = json.load(response)
-    if data.get('availability') != 'available' or not isinstance(data.get('revision'), str) or len(data['revision']) != 64 or not isinstance(data.get('research'), dict):
+    data = public_get(url)
+    if (not isinstance(data, dict) or data.get('projection_version') != 'CILE-PUBLIC-RESEARCH-1'
+            or data.get('availability') != 'available' or not isinstance(data.get('research'), dict)
+            or data['research'].get('source_coverage') != 'full_text'):
         raise RuntimeError('current_proposal_projection_unavailable')
+    # syncTargets hashes exactly the four candidate fields emitted by projectResearch.
+    candidate = data.get('candidate')
+    if not isinstance(candidate, dict) or candidate.get('id') != candidate_id or sha(candidate) != input_sha:
+        raise RuntimeError('comparison_proposal_candidate_mismatch')
+    if data.get('revision') != sha({k: v for k, v in data.items() if k != 'revision'}):
+        raise RuntimeError('comparison_proposal_integrity_failure')
     return data
 
 
 def comparison_packet(args) -> None:
     commit = args.expected_commit or current_commit()
     identity = load_object(args.reference_identity, 'reference_identity')
-    reference = read_reference(identity, commit)
-    if reference.get('candidate_id') != args.candidate_id:
-        raise RuntimeError('reference_candidate_binding_failure')
-    proposal = public_research(args.candidate_id)
+    reference = read_reference(identity, args.candidate_id, commit)
+    proposal = public_research(args.candidate_id, reference['input_sha256'])
     packet = {'protocol':COMPARISON_PROTOCOL,'candidate_id':args.candidate_id,'input_sha256':reference['input_sha256'],
               'source_snapshot_sha256':reference['source_snapshot_sha256'],'reference_sha256':sha(reference['output']['assessment']),
               'proposal_revision':proposal['revision'],'reference_assessment':reference['output']['assessment'],
@@ -172,6 +206,12 @@ def comparison_packet(args) -> None:
     private_write(args.output, packet)
     print(canonical({'status':'comparison_packet_written_after_reference_readback','candidate_id':args.candidate_id,
                      'reference_sha256':packet['reference_sha256'],'proposal_revision':packet['proposal_revision'],'private_output_written':True}))
+
+
+def check_projection(packet: dict) -> None:
+    current = public_research(packet['candidate_id'], packet['input_sha256'])
+    if current['revision'] != packet.get('proposal_revision') or sha(current) != sha(packet.get('proposal_projection')):
+        raise RuntimeError('comparison_proposal_projection_stale')
 
 
 def persist_comparison(args) -> None:
@@ -182,11 +222,14 @@ def persist_comparison(args) -> None:
     if set(result) != required:
         raise RuntimeError('invalid_comparison_result_fields')
     candidate_id = packet.get('candidate_id')
-    if candidate_id != args.candidate_id:
+    if candidate_id != args.candidate_id or packet.get('protocol') != COMPARISON_PROTOCOL:
         raise RuntimeError('comparison_candidate_binding_failure')
-    current = public_research(candidate_id)
-    if current.get('revision') != packet.get('proposal_revision'):
-        raise RuntimeError('comparison_proposal_projection_stale')
+    assessment = packet.get('reference_assessment')
+    if not isinstance(assessment, dict) or sha(assessment) != packet.get('reference_sha256'):
+        raise RuntimeError('comparison_reference_digest_mismatch')
+    reference_key = reference_identity(candidate_id, packet['input_sha256'], packet['source_snapshot_sha256'], assessment)
+    read_reference(reference_key, candidate_id, commit)
+    check_projection(packet)
     comparison = {'protocol':COMPARISON_PROTOCOL,'candidate_id':candidate_id,'input_sha256':packet['input_sha256'],
                   'source_snapshot_sha256':packet['source_snapshot_sha256'],'proposal_revision':packet['proposal_revision'],
                   'reference_sha256':packet['reference_sha256'],**result}
@@ -200,8 +243,12 @@ def persist_comparison(args) -> None:
     call('development-checkpoint-put', expected_commit=commit, checkpoint=checkpoint)
     identity = {key: checkpoint[key] for key in ('protocol','candidate_id','input_sha256','source_snapshot_sha256','proposal_revision','reference_sha256','request_sha256','stage')}
     readback = call('development-checkpoint-get', expected_commit=commit, checkpoint=identity)
-    if readback.get('status') != 'found' or sha(readback['checkpoint']['output']['comparison']) != sha(comparison):
+    if readback.get('status') != 'found' or sha(readback.get('checkpoint')) != sha(checkpoint):
         raise RuntimeError('comparison_checkpoint_readback_failed')
+    # Preserve the immutable history if inputs changed during the write, but
+    # never report a historical comparison as a current F3 transition.
+    current_sources(reference_key, commit)
+    check_projection(packet)
     if args.identity_output:
         private_write(args.identity_output, identity)
     print(canonical({'status':'independent_comparison_persisted_readback_verified','candidate_id':candidate_id,

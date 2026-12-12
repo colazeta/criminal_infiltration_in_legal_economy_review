@@ -46,7 +46,7 @@ test('public pages keep the same Method destination and explicit workspace loadi
     const html=fs.readFileSync(new URL('../../site/'+page+'.html',import.meta.url),'utf8');
     assert.match(html,/<nav[\s\S]*?method\.html/);
     if(['index','stats'].includes(page)) {
-      assert.ok(html.indexOf('workspace.js?v=reader-20260929')<html.indexOf('paper-register.js?v=reader-20260929'));
+      assert.ok(html.indexOf('workspace.js?v=')<html.indexOf('paper-register.js?v='));
       assert.ok(html.includes('workspace.js?v=reader-20260929'));
     }
   }

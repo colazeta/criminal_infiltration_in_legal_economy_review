@@ -100,3 +100,43 @@ test('index endpoint is bounded, credential-free and rejects arbitrary parameter
  for(const suffix of ['&cursor=-1','&cursor=10001','&cursor=0&cursor=0','&id='+record.id,'&sql=SELECT','&revision=wrong'])assert.equal((await servePublicResearch(new Request('https://worker.example/api/public-paper-research?view=index'+suffix),store)).status,400);
  await assert.rejects(readPublicIndex(x.env,1),/invalid_index_cursor/);
 });
+
+test('signed audit separates projection blockers without changing the public payload',async()=>{
+ const x=await setup();
+ x.input.summary.value='the text is preserved privately';
+ await x.persist();
+ const before=await readPublicResearch(x.env,record.id);
+ const audit=await publicResearchAudit(x.env);
+ assert.equal(before.availability,'withheld');
+ assert.equal(audit.counts.withheld,1);
+ assert.equal(audit.diagnostics.withheld_source_overlap_check,1);
+ assert.equal(audit.diagnostics.current_full_text_proposals_verified,0);
+ assert.equal(audit.records[0].revision,before.revision);
+ assert.equal(JSON.stringify(audit).includes(x.input.summary.value),false);
+ assert.equal(Object.hasOwn(before,'diagnostics'),false);
+ x.kv.set(x.source.storage_key,'modified');
+ const changed=await publicResearchAudit(x.env);
+ assert.equal(changed.diagnostics.withheld_source_integrity,1);
+ assert.equal(changed.diagnostics.withheld_source_overlap_check,0);
+ x.kv.clear();
+ assert.equal((await publicResearchAudit(x.env)).diagnostics.withheld_source_read,1);
+ assert.deepEqual(await readPublicResearch(x.env,record.id),before);
+ x.db.close();
+});
+
+test('verified current full-text proposals count independently of display and acceptance',async()=>{
+ const x=await setup();
+ await saveSource(x.env,x.target,{provider:'Synthetic fixture',source_url:'https://example.org/paper',evidence_kind:'full_text',text:x.source.text+' synthetic full paper'},now);
+ const {source_id}=x.db.prepare("SELECT source_id FROM enrichment_sources WHERE evidence_kind='full_text'").get();
+ x.input.source_ids=[source_id];
+ x.input.spans[0].source_id=source_id;
+ x.input.source_coverage='full_text';
+ x.input.summary.value='the text is preserved privately';
+ await x.persist();
+ const audit=await publicResearchAudit(x.env);
+ assert.equal(audit.diagnostics.current_full_text_proposals_verified,1);
+ assert.equal(audit.counts.available,0);
+ assert.equal(audit.counts.completed,0);
+ assert.equal(audit.diagnostics.withheld_source_overlap_check,1);
+ x.db.close();
+});

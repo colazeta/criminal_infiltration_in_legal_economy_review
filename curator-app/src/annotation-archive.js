@@ -3,6 +3,7 @@
 import contract from '../../ontology/modules/annotation-archive.json' with {type:'json'};
 import cycle from '../../config/archive-cycle.json' with {type:'json'};
 import {canonicalJson,sha256} from './review-v2.js';
+import {displayAnnotation} from './public-annotations.js';
 import {safeResearchUrl} from './public-paper-research.js';
 
 export const ANNOTATION_VERSION='CILE-ANNOTATION-ARCHIVE-1';
@@ -203,11 +204,15 @@ function redactCredentialText(value){
  replace(/-----BEGIN [^-]{1,40}PRIVATE KEY-----[\\s\\S]*?-----END [^-]{1,40}PRIVATE KEY-----/g,'PRIVATE_KEY');
  return {value,redactions};
 }
-async function verifiedSnapshot(env,snapshotId){
+async function capturedSnapshot(env,snapshotId){
  const snapshot=await S(env.REVIEW_DB,'SELECT * FROM enrichment_ingress_snapshots WHERE snapshot_id=?',snapshotId).first();if(!snapshot)fail();
  const object=await env.REVIEW_EVIDENCE.get(snapshot.storage_key);if(!object)fail();
  const raw=await object.text();if(await sha256(raw)!==snapshot.content_sha256)fail();
  let parsed;try{parsed=JSON.parse(raw)}catch{fail()}
+ return {snapshot,entity:parsed};
+}
+async function verifiedSnapshot(env,snapshotId){
+ const {snapshot,entity:parsed}=await capturedSnapshot(env,snapshotId);
  const body=redactCredentialText(String(parsed.body||''));
  return {snapshot:{...snapshot},entity:{...parsed,body:body.value},redactions_applied:body.redactions};
 }
@@ -266,13 +271,46 @@ export async function readPrivateAnnotation(env,targetId,annotationId){
 
 export async function readPublicAnnotations(env,candidateId){
  if(!idPattern.test(candidateId))fail();
- const db=env.REVIEW_DB,all=await rows(db,`SELECT a.annotation_id,h.state,s.source_url,s.source_updated_at,s.storage_key,s.content_sha256 FROM enrichment_manual_annotations a JOIN enrichment_annotation_heads h USING(annotation_id) JOIN enrichment_ingress_snapshots s ON s.snapshot_id=a.snapshot_id JOIN enrichment_targets t ON t.target_id=a.target_id WHERE t.record_id=? AND t.cycle_id=? AND t.active=1 AND a.binding_state='candidate_bound' AND a.authorised_display=1 ORDER BY s.source_created_at,a.annotation_id`,candidateId,cycle.review_id);
+ const db=env.REVIEW_DB;
+ const target=await S(db,`SELECT target_id,record_json,input_sha256 FROM enrichment_targets
+   WHERE record_id=? AND cycle_id=? AND record_namespace='candidate' AND active=1`,candidateId,cycle.review_id).first();
+ if(!target||await sha256(target.record_json)!==target.input_sha256)fail();
+ const record=JSON.parse(target.record_json);
+ if(record.id!==candidateId||!Array.isArray(record.sourceLinks))fail();
+ const links=new Set(record.sourceLinks);
+ const heads=()=>rows(db,`SELECT a.annotation_id,a.snapshot_id,a.issue_snapshot_id,h.external_id,h.state,h.record_version,
+   r.source_sha256,r.transformation_version,t.input_sha256
+   FROM enrichment_manual_annotations a JOIN enrichment_annotation_heads h USING(annotation_id)
+   JOIN enrichment_ingress_snapshots s ON s.snapshot_id=a.snapshot_id
+   JOIN enrichment_targets t ON t.target_id=a.target_id
+   LEFT JOIN enrichment_annotation_receipts r ON r.annotation_id=a.annotation_id
+   WHERE a.target_id=? AND t.active=1 AND a.binding_state='candidate_bound' AND a.authorised_display=1
+   AND a.candidate_marker=? AND a.review_state='unreviewed_manual_support'
+   ORDER BY s.source_created_at,a.annotation_id LIMIT 101`,target.target_id,candidateId);
+ const all=await heads();
  if(all.length>100)fail();
  const annotations=[];let conflicts=0;
- for(const row of all){if(row.state==='conflict'){conflicts++;continue}if(row.state!=='current')continue;
-  const original=await env.REVIEW_EVIDENCE.get(row.storage_key);if(!original||await sha256(await original.text())!==row.content_sha256)fail();
-  const graph=await readAnnotationGraph(db,row.annotation_id);for(const section of graph.sections)for(const field of section.fields)if(unsafe(field.value))fail();
-  annotations.push({annotation_id:row.annotation_id,assessment_state:'unreviewed_manual_support',source_url:row.source_url,updated_at:row.source_updated_at,sections:graph.sections,classes:graph.classes.map(({category,role})=>({category,role})),unparsed_lines:graph.unparsed_lines});
+ for(const row of all){
+  if(row.state==='conflict'){conflicts++;continue}
+  if(row.state!=='current')continue;
+  const source=await capturedSnapshot(env,row.snapshot_id),parent=await capturedSnapshot(env,row.issue_snapshot_id);
+  const comment=source.entity,issue=parent.entity;
+  validateCapture({action:'observe',comment,issue});
+  if(row.input_sha256!==target.input_sha256||row.source_sha256!==source.snapshot.content_sha256
+    ||row.transformation_version!==ANNOTATION_VERSION||row.external_id!==String(comment.id)
+    ||source.snapshot.source_kind!=='github_comment'||parent.snapshot.source_kind!=='github_issue'
+    ||issue.is_pull_request||!comment.actor||comment.actor!==env.CURATOR_LOGIN
+    ||markers(comment.body,'comment').join(',')!==candidateId||markers(issue.body,'issue').join(',')!==candidateId)fail();
+  const graph=await readAnnotationGraph(db,row.annotation_id);
+  if(canonicalJson(graph)!==canonicalJson(stableGraph(parseAnnotation(comment.body))))fail();
+  const visible=displayAnnotation(graph,comment.updated_at,[comment.actor,issue.actor],links);
+  if(visible)annotations.push(visible);
  }
- const out={schema_version:1,projection_version:'CILE-PUBLIC-ANNOTATIONS-1',candidate_id:candidateId,annotations,conflicts};out.revision=await sha256(canonicalJson(out));return out;
+ const out={schema_version:1,projection_version:'CILE-PUBLIC-ANNOTATIONS-1',candidate_id:candidateId,annotations,conflicts};
+ const encoded=canonicalJson(out);
+ if(encoded.length>750000)fail();
+ out.revision=await sha256(encoded);
+ // A concurrent withdrawal, edit or conflict invalidates the entire in-flight response.
+ if(all.length&&canonicalJson(await heads())!==canonicalJson(all))fail();
+ return out;
 }

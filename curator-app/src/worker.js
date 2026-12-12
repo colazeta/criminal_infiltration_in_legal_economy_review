@@ -1,3 +1,4 @@
+import { PUBLIC_ANNOTATIONS_PATH, servePublicAnnotations } from "./public-annotations.js";
 import {servePublicAssets} from "./enrichment-assets.js";
 import { PUBLIC_RESEARCH_PATH, servePublicResearch } from "./public-paper-research.js";
 "use strict";
@@ -408,6 +409,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/version" && request.method === "GET") return Response.json({ commit: env.DEPLOY_COMMIT || null, ontology: "0.4.3" }, { headers: { "Cache-Control": "no-store" } });
     if (url.pathname === "/api/public-paper-assets") return servePublicAssets(request,enrichmentStore(env));
+    if (url.pathname === PUBLIC_ANNOTATIONS_PATH) return servePublicAnnotations(request,enrichmentStore(env));
     if (url.pathname === PUBLIC_RESEARCH_PATH) return servePublicResearch(request,enrichmentStore(env));
     if (url.pathname === "/api/paper-enrichment-machine") {
       const store=enrichmentStore(env);

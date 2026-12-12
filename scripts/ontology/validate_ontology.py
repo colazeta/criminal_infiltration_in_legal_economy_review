@@ -436,6 +436,12 @@ def check_annotation_archive(profile: dict[str, Any]) -> None:
     module = load_json(ROOT / 'ontology/modules/annotation-archive.json')
     if module['profile_version'] != profile['version']:
         fail('annotation_archive_profile_mismatch')
+    projection = module['public_projection']
+    terms = set(profile['slots']) | set(profile['classes']) | {'schema:version', 'schema:hasPart'}
+    if (projection['version'] != 'CILE-PUBLIC-ANNOTATIONS-1'
+            or set(projection['fields'].values()) - terms
+            or not (ROOT / projection['projector']).is_file()):
+        fail('annotation_projection_unmapped')
     connection = sqlite3.connect(':memory:')
     for path in sorted((ROOT / 'curator-app/migrations').glob('*.sql')):
         connection.executescript(path.read_text())

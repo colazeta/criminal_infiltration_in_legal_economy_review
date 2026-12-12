@@ -6,10 +6,11 @@
   const COVERAGE = {abstract_only:'solo abstract', partial_text:'testo parziale', full_text:'testo completo'};
   const SUMMARY_KINDS = new Set(['verified_abstract_source', 'publisher_summary', 'full_text_intro', 'review_synopsis']);
   const MODES = [
-    ['all', 'Tutti i paper'], ['completed', 'Con completamento registrato'], ['content', 'Con sintesi o analisi'],
+    ['all', 'Tutti i paper'], ['completed', 'Con analisi validata'], ['content', 'Con sintesi o analisi'],
     ['summary', 'Con sintesi disponibile'], ['ai', 'Con analisi automatica'],
     ['ai_full_text', 'AI: testo completo'], ['ai_partial_text', 'AI: testo parziale'],
-    ['ai_abstract_only', 'AI: solo abstract'], ['unavailable', 'Stato non verificabile / analisi non aggiornata'],
+    ['ai_abstract_only', 'AI: solo abstract'], ['withheld', 'Con analisi non pubblica'],
+    ['unavailable', 'Dati non disponibili o da aggiornare'],
   ];
   const empty = () => ({support:'pending', summary:false, research:'pending', automated:false, coverage:null, classes:[], updatedAt:null, researchRevision:null, completion:null, completionVerified:false});
 
@@ -36,10 +37,11 @@
     return {research:'available', automated:r.generation_kind === 'automated', coverage:r.source_coverage, classes, updatedAt:r.updated_at || null, researchRevision:data.revision || null};
   }
 
-  // All public views consume the accepted backend receipt, never a content heuristic.
+  // CILE-PUBLIC-COMPLETION-1 uses “completed” for accepted human validation (F7).
+  // The public API does not attest assessment completeness (F5).
   function completionState(value, researchRevision, available) {
     if(!value||!['accepted','not_attested','stale','withheld','not_registered'].includes(value.status)||typeof value.completed!=='boolean'||value.completed!==(value.status==='accepted')||!/^[a-f0-9]{64}$/.test(value.revision||''))throw Error('invalid_completion');
-    if(value.completed&&(!available||value.research_revision!==researchRevision||!Number.isFinite(Date.parse(value.completed_at))||value.protocol_version!=='CILE-ENRICH-1'||value.codebook_version!=='1.0.0'))throw Error('completion_revision_mismatch');
+    if(value.completed&&(!available||!/^[a-f0-9]{64}$/.test(researchRevision||'')||value.research_revision!==researchRevision||!Number.isFinite(Date.parse(value.completed_at))||value.protocol_version!=='CILE-ENRICH-1'||value.codebook_version!=='1.0.0'))throw Error('completion_revision_mismatch');
     if(!value.completed&&(value.completed_at!==null||value.protocol_version!==null||value.codebook_version!==null))throw Error('false_completion_attestation');
     return value;
   }
@@ -67,6 +69,7 @@
       all:true, completed:isCompleted(s), content:s.summary || available, summary:s.summary, ai,
       ai_full_text:ai && s.coverage === 'full_text', ai_partial_text:ai && s.coverage === 'partial_text',
       ai_abstract_only:ai && s.coverage === 'abstract_only',
+      withheld:s.research === 'withheld',
       unavailable:s.support === 'error' || ['error','stale','withheld'].includes(s.research),
     };
     return Boolean(Object.hasOwn(modes, mode) && modes[mode] && (category === 'all' || (available && s.classes.includes(category))));
@@ -75,15 +78,15 @@
   function describe(entry) {
     if (!entry) return '';
     const parts = [];
-    if (isCompleted(entry)) parts.push('Completamento registrato');
+    if (isCompleted(entry)) parts.push('Analisi validata');
     if (entry.summary) parts.push('Sintesi disponibile');
     if (entry.research === 'available') {
       parts.push((entry.automated ? 'Analisi AI: ' : 'Analisi, origine non attestata: ') + COVERAGE[entry.coverage]);
       if (entry.classes.length) parts.push('Classi proposte: ' + entry.classes.map(k => CLASSES[k]).join(', '));
     } else if (entry.research === 'stale') parts.push('Analisi da aggiornare');
-    else if (entry.research === 'withheld') parts.push('Analisi non pubblicabile dopo i controlli');
+    else if (entry.research === 'withheld') parts.push('Analisi registrata, non pubblica');
     else if (entry.research === 'error') parts.push('Stato dell’analisi non verificabile');
-    else if (entry.research === 'not_assessed') parts.push('Nessuna analisi strutturata disponibile');
+    else if (entry.research === 'not_assessed') parts.push('Nessuna analisi strutturata registrata');
     else if (entry.research === 'not_registered') parts.push('Non presente nell’indice analitico');
     if (entry.support === 'error') parts.push('Stato della sintesi non verificabile');
     return parts.join(' · ');
@@ -185,13 +188,24 @@
     const known=rows.filter(row=>row.completionVerified && !['pending','error'].includes(row.research));
     const analyses=known.filter(row=>row.research==='available');
     const counts={completed:known.filter(isCompleted).length,analyses:analyses.length,
+      withheld:known.filter(row=>row.research==='withheld').length,
       fullText:analyses.filter(row=>row.coverage==='full_text').length,
       classified:analyses.filter(row=>row.classes.length).length,
       references:known.filter(row=>Array.isArray(row.referenceCoverage)&&row.referenceCoverage.length).length};
     return {...result,phase:complete?'ready':'partial',counts,denominator:p.checked,
       percentage:complete?100*counts.completed/p.total:null,
-      text:complete?`Dati delle analisi caricati per tutti i ${p.total} paper.`:
-        `Caricamento incompleto: dati disponibili per ${p.checked} di ${p.total} paper. I conteggi riguardano soltanto questi ${p.checked} paper.`};
+      text:complete?`Stato delle analisi caricato per l’intero registro (${p.total} record).`:
+        `Dati parziali. Conteggi limitati ai record caricati (${p.checked} di ${p.total}).`};
+  }
+
+  // Shared labels also scope partial counts to records actually read.
+  function analysisText(view) {
+    if(!view.counts)return {coverage:'',validation:''};
+    const c=view.counts;
+    return {
+      coverage:`${c.analyses} analisi ${c.analyses===1?'consultabile':'consultabili'} (${c.fullText} sul testo completo) · ${c.withheld} analisi ${c.withheld===1?'non pubblica':'non pubbliche'}.`,
+      validation:`Validazione scientifica attestata per ${c.completed} record su ${view.denominator}.`
+    };
   }
 
   function mount({controls, records, onChange, selectSupport, selectResearch}) {
@@ -209,8 +223,8 @@
     mode.setAttribute('aria-describedby', status.id); category.setAttribute('aria-describedby', status.id);
     const completion = el('h3'); completion.id='register-completion-status'; completion.setAttribute('role','status');
     const breakdown = el('p'); breakdown.id='register-enrichment-breakdown';
-    const note=el('p','I dati si caricano automaticamente all’apertura. Non vengono avviate nuove analisi. ');
-    const help=el('a','Come leggere sintesi, analisi e completamento');help.href='./method.html#reading-status';note.append(help);
+    const note=el('p','Il numero delle valutazioni completate non è disponibile nei dati pubblici. ');
+    const help=el('a','Come leggere questi dati');help.href='./method.html#reading-status';note.append(help);
     const panel = el('details'); panel.className='processing-details'; panel.setAttribute('aria-label','Stato dell’elaborazione dei paper');
     const summary=el('summary','Analisi dettagliate · caricamento in corso');
     completion.hidden=breakdown.hidden=true;
@@ -224,15 +238,16 @@
       const supportChecked=rows.filter(row=>row.support==='checked').length;
       const summaryMetric=document.getElementById('register-summary-count');
       if(summaryMetric){summaryMetric.textContent=supportChecked===p.total?String(summaries):'—';summaryMetric.title='Sintesi disponibili nei dati caricati; non è il totale delle analisi dettagliate.';}
-      const summaryText=supportChecked===p.total?`${summaries} sintesi disponibili.`:
+      const summaryText=supportChecked===p.total?`${summaries} sintesi ${summaries===1?'disponibile':'disponibili'}.`:
         supportChecked?`${summaries} sintesi nei ${supportChecked} paper con dati caricati.`:
         rows.some(row=>row.support==='pending')?'Caricamento delle sintesi…':'Impossibile caricare le sintesi.';
       status.textContent=summaryText+' '+view.text;
       completion.hidden=breakdown.hidden=!view.counts;
-      completion.textContent=view.counts?`Completamento registrato: ${view.counts.completed} su ${view.denominator} paper con dati caricati.`:'';
-      breakdown.textContent=view.counts?`Analisi dettagliate: ${view.counts.analyses}; basate sul testo completo: ${view.counts.fullText}; con categorie proposte: ${view.counts.classified}; con copertura dei riferimenti documentata: ${view.counts.references}.`:'';
+      const labels=analysisText(view);
+      completion.textContent=labels.validation;
+      breakdown.textContent=view.counts?`${labels.coverage} ${view.counts.classified} record con categorie proposte · ${view.counts.references} con copertura dei riferimenti documentata.`:'';
       summary.textContent={idle:'Analisi dettagliate · stato non caricato',loading:'Analisi dettagliate · caricamento in corso',
-        error:'Analisi dettagliate · caricamento non riuscito',partial:'Analisi dettagliate · dati parziali',ready:'Analisi dettagliate · dati caricati',empty:'Analisi dettagliate · registro vuoto'}[view.phase];
+        error:'Analisi dettagliate · caricamento non riuscito',partial:'Analisi dettagliate · dati parziali',ready:`Analisi dettagliate · ${view.counts?.analyses} ${view.counts?.analyses===1?'consultabile':'consultabili'}`,empty:'Analisi dettagliate · registro vuoto'}[view.phase];
       // No initial-load gate or redundant update button. Retry only after a failure.
       refresh.hidden=!['error','partial'].includes(view.phase)&&!rows.some(row=>row.support==='error');
       if(!refresh.hidden)panel.open=true;
@@ -271,7 +286,7 @@
         if(view.phase==='idle')return 'Caricamento automatico delle analisi…';
         if(view.phase==='error')return 'Il filtro non può essere valutato: i dati delle analisi non sono stati caricati. Riprova.';
         if(view.phase==='partial'||mode.value==='content'&&[...index.rows.values()].some(row=>row.support!=='checked'))return 'Nessuna corrispondenza nei dati caricati. Il risultato è parziale: riprova il caricamento.';
-        return mode.value==='completed'?'Nessun paper con completamento registrato corrisponde ai filtri. Le analisi possono essere consultate con gli altri filtri.':'';
+        return mode.value==='completed'?'Nessuna analisi con validazione scientifica attestata corrisponde ai filtri. Prova a selezionare «Con sintesi o analisi».':'';
       },
     };
   }
@@ -283,7 +298,7 @@
     const start=(page-1)*size;
     return {page,pages,start,rows:records.slice(start,start+size),total:records.length};
   }
-  globalThis.CILEPaperProcessing = {researchState, matches, describe, readJSON, createIndex, mount, isCompleted, completionState, indexState, pageRecords, analysisSummary};
+  globalThis.CILEPaperProcessing = {researchState, matches, describe, readJSON, createIndex, mount, isCompleted, completionState, indexState, pageRecords, analysisSummary, analysisText};
 })();
 
 (() => {
@@ -303,7 +318,7 @@
   };
 
   const reviewLabels = {
-    pending: "Da valutare scientificamente",
+    pending: "Ammissibilità da valutare",
     needs_full_text: "Testo da esaminare",
     screened_eligible_core: "Valutato: core",
     screened_eligible_contextual: "Valutato: contestuale",
@@ -466,7 +481,7 @@
     workspace?.sheetOpened(record);
     title.focus({preventScroll:true});
     const isCurrent = () => dialog.open && sequence === sheetSequence;
-    import("./paper-sheet-research.js?v=status-20260917")
+    import("./paper-sheet-research.js?v=review-20261212")
       .then(() => globalThis.CILEPaperResearch.load(research, record, isCurrent))
       .catch(() => { if (isCurrent()) research.textContent = "Il pannello di ricerca non è disponibile; non è una conferma dell’assenza di analisi."; })
       .finally(() => { if(isCurrent())workspace?.sheetUpdated(); });
@@ -605,7 +620,7 @@
       if(verified)verified.textContent=String(records.filter(record=>record.metadataStatus==='metadata_verified').length);
       populateFilters();
       render();
-      Promise.all([import("./paper-sheet-support.js?v=frontend-20260917"), import("./paper-sheet-research.js?v=status-20260917")])
+      Promise.all([import("./paper-sheet-support.js?v=frontend-20260917"), import("./paper-sheet-research.js?v=review-20261212")])
         .then(() => {
           processing = globalThis.CILEPaperProcessing.mount({
             controls, records, onChange: render,
