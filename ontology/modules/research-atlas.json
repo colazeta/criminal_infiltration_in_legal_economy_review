@@ -1,0 +1,60 @@
+{
+  "profile_version": "0.4.3",
+  "target_class": "CandidateRecord",
+  "register": "site/data/paper-register.json",
+  "category_mapping": "ontology/modules/paper-taxonomy.json",
+  "scientific_decision": false,
+  "canonical_identity": false,
+  "scientific_study_geography": false,
+  "places": {
+    "class": "AssistantRecommendation",
+    "artifact": "site/atlas-places.json",
+    "builder": "scripts/metrics/atlas_places.py",
+    "method": "CILE-SYNOPSIS-PLACES-1",
+    "envelope": {
+      "schemaVersion": "schema:version",
+      "method": "v2_protocol_version",
+      "records": "schema:hasPart"
+    },
+    "record": {
+      "id": "candidate_id",
+      "inputSha256": "v2_input_sha256",
+      "sourceUrl": "prov:wasDerivedFrom",
+      "places": "schema:spatialCoverage"
+    },
+    "place": {
+      "country": "schema:identifier",
+      "evidence": "evidence_locator"
+    },
+    "semantics": "Indicative territories explicitly described in attributed public synopses. Evidence locators identify one-based sentence numbers in the synopsis. The digest covers the register row and reading aid together. These indications leave the independent studies[].geography facts and their statistics unchanged."
+  },
+  "affiliations": {
+    "class": "MetadataAssertion",
+    "artifact": "site/atlas-affiliations.json",
+    "builder": "scripts/metrics/atlas_affiliations.py",
+    "envelope": {
+      "schemaVersion": "schema:version",
+      "checkedAt": "dcterms:date",
+      "records": "schema:hasPart"
+    },
+    "record": {
+      "id": "candidate_id",
+      "inputSha256": "v2_input_sha256",
+      "status": "schema:creativeWorkStatus",
+      "sourceUrl": "prov:wasDerivedFrom",
+      "institutions": "schema:affiliation"
+    },
+    "institution": {
+      "id": "v2_affiliation_id",
+      "name": "schema:name",
+      "country": "schema:addressCountry",
+      "type": "schema:additionalType"
+    },
+    "statuses": ["matched", "no_doi", "unavailable", "conflict", "no_affiliation"],
+    "semantics": "An OpenAlex snapshot of institutional affiliations recorded for the publication. Country describes the institution. A matching candidate ID and current register-row digest are required. Count each institution and each affiliation country at most once per candidate. Missing, stale or conflicting records supply no affiliation. The snapshot can cover a subset of the register."
+  },
+  "basemap": {
+    "artifact": "site/atlas-world.json",
+    "semantics": "Cartographic rendering only. Shapes and label points do not supply research locations or institution addresses."
+  }
+}

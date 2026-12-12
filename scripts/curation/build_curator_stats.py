@@ -128,7 +128,9 @@ def main() -> None:
         from build_paper_support import write_payload
         support = write_payload(root, register)
         from build_paper_taxonomy import write_payload as write_orientation
-        write_orientation(root, register, support)
+        orientation = write_orientation(root, register, support)
+        from scripts.metrics.atlas_places import write_payload as write_places
+        write_places(root, register, support, orientation)
         print(f"[OK] Rebuilt public paper-sheet support: {len(support['records'])} candidates.")
     print(
         f"[OK] Wrote aggregate curator stats: {payload['open']} open, "

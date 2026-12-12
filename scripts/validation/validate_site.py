@@ -106,6 +106,7 @@ def validate_pages() -> None:
         "404.html": "en",
         "curate.html": "it",
         "stats.html": "it",
+        "atlas.html": "it",
         "method.html": "it",
         "model.html": "it",
         "review-v2.html": "it",

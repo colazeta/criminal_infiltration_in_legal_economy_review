@@ -1,0 +1,3027 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-12",
+  "records": [
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-001",
+      "inputSha256": "014222122b270bda646d18452936e7708edc82d0a8b7d4e5769655d47c87bd98",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-002",
+      "inputSha256": "291498dd3f3fdd7307798d237378e6139678147c68799ae78cc61741368d84f3",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3012974278",
+      "institutions": [
+        {
+          "id": "I112862951",
+          "name": "University of Messina",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I39063666",
+          "name": "University of Catania",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I4210156264",
+          "name": "Centre for Studies in Economics and Finance",
+          "country": "IT",
+          "type": "facility"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-003",
+      "inputSha256": "bbcab7d98028d67f0f04ddb2cc4af4e2e1938c78c39845df85775a737e45c63f",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4393309011",
+      "institutions": [
+        {
+          "id": "I103737770",
+          "name": "Bank of Italy",
+          "country": "IT",
+          "type": "other"
+        },
+        {
+          "id": "I154032705",
+          "name": "Einaudi Institute for Economics and Finance",
+          "country": "IT",
+          "type": "facility"
+        },
+        {
+          "id": "I32971472",
+          "name": "Yale University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "id": "I39555362",
+          "name": "University of Warwick",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-004",
+      "inputSha256": "6b5e8dffc776a1939a6afddb05e58cb391a613fa20b8d2a781266535bf401a3a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-005",
+      "inputSha256": "eafb3aeafce44b9abc267cee13e4420f50e5289d867500b902b841e233e32391",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-006",
+      "inputSha256": "40d9548e778453b94181a2c7170a5ab38d56a665513652124d27c498d801264b",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4285091004",
+      "institutions": [
+        {
+          "id": "I138689650",
+          "name": "University of Padua",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I67415387",
+          "name": "Lancaster University",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-007",
+      "inputSha256": "5ef2407926b86a8b6dcd063e5a0acdf6b47fa1a1db09201fa3e1559c08d68ca0",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7155182635",
+      "institutions": [
+        {
+          "id": "I138689650",
+          "name": "University of Padua",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-008",
+      "inputSha256": "5f48d820cf02765fdb31f2e7d2c98b012024f2ac25b4b56d473c427f135372fb",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-009",
+      "inputSha256": "486015a88c6b40deaf01bb15e1e8f20a9db0c5f5c4e243807a2e4712ff9fb5ed",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3214351082",
+      "institutions": [
+        {
+          "id": "I108290504",
+          "name": "University of Pisa",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I157210198",
+          "name": "Scuola Normale Superiore",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I198945027",
+          "name": "Central European University",
+          "country": "AT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-010",
+      "inputSha256": "8ec2c7de467e2ad865f8a9f1dd1c2b429ebaca37b83156fcfd82b0acdffdf828",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4414555429",
+      "institutions": [
+        {
+          "id": "I119003972",
+          "name": "Roma Tre University",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I39063666",
+          "name": "University of Catania",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-011",
+      "inputSha256": "38036465247e93786ec845a3a846146338de85281fb7970027eae7e9b7eb88c2",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2990194774",
+      "institutions": [
+        {
+          "id": "I39063666",
+          "name": "University of Catania",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-012",
+      "inputSha256": "6f427eca673b7f7d5e8435c12245e3795feb57ff71388e499c16efe439dbb25a",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W3032981083",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-013",
+      "inputSha256": "099d67a4263d2f44c86613685b0ecf06826b5cbc0e5376e187001f8d9e5f1508",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4404365061",
+      "institutions": [
+        {
+          "id": "I103320735",
+          "name": "Università Cattolica del Sacro Cuore",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-014",
+      "inputSha256": "8ce27a556342439d4afe7de1518f54978a59a24ec920314e875d27420273e918",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-015",
+      "inputSha256": "81c60715abad2951ff2bde8a9a6e839eee033126375a9176d4270b586f46e1c0",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-016",
+      "inputSha256": "2ac2dd1e8af8054156cf348a739b90071681987eabbc8b73b2728804b67676e0",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3156372597",
+      "institutions": [
+        {
+          "id": "I108290504",
+          "name": "University of Pisa",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I28257850",
+          "name": "London South Bank University",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "id": "I55133342",
+          "name": "University of Macerata",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I861853513",
+          "name": "Sapienza University of Rome",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-017",
+      "inputSha256": "580e2c50b3e42d3fedda053a72834ca90f14b927c42875da9e6c63a7bde74dfc",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-018",
+      "inputSha256": "b2ae5746c726f790c2fdd4f7ed9620e5c88ec344ff46de7dc22d853da4b64e1d",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-019",
+      "inputSha256": "656ca95ab5428c13be117a3eb4064b6633871d3a33d0f598eb05d2253f06632a",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7172113578",
+      "institutions": [
+        {
+          "id": "I197809005",
+          "name": "University of Campania \"Luigi Vanvitelli\"",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I71267560",
+          "name": "University of Naples Federico II",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-08-EXTRA-a6caf5d7567b-020",
+      "inputSha256": "4484f86437c922e27ad1d8b94d6208bc2043c5dcf4e69eb42ec06907478b7443",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-001",
+      "inputSha256": "18ba17a6da4f43b1bc009b1096ccb2863eeaefb135f5cce9937949507d64178e",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-002",
+      "inputSha256": "34bf0995d8bf38eced4e7705a15f02c14cad7bfb3389ffd5cfc72937d5b9f3b0",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2889432166",
+      "institutions": [
+        {
+          "id": "I129162050",
+          "name": "TBS Education",
+          "country": "FR",
+          "type": "education"
+        },
+        {
+          "id": "I4405258729",
+          "name": "EU Business School, Barcelona",
+          "country": "ES",
+          "type": "education"
+        },
+        {
+          "id": "I4405258862",
+          "name": "Université de Toulouse",
+          "country": "FR",
+          "type": "education"
+        },
+        {
+          "id": "I5593406",
+          "name": "Universitat Ramon Llull",
+          "country": "ES",
+          "type": "education"
+        },
+        {
+          "id": "I71999127",
+          "name": "Universitat de Barcelona",
+          "country": "ES",
+          "type": "education"
+        },
+        {
+          "id": "I894721429",
+          "name": "EAE Business School",
+          "country": "ES",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-003",
+      "inputSha256": "52724dd05c466aa355baeac4739470e4501e9d3e1060ff7535b5ecb25fad9dae",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4402678911",
+      "institutions": [
+        {
+          "id": "I103320735",
+          "name": "Università Cattolica del Sacro Cuore",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-004",
+      "inputSha256": "1efa35d5a7e6dfe5102beb005802808c6755d6b76248ca943ebdebd0b4b43b2f",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3176505526",
+      "institutions": [
+        {
+          "id": "I19700959",
+          "name": "Florida International University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "id": "I71209653",
+          "name": "Bocconi University",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-005",
+      "inputSha256": "e1f9c41bb97f0e603ee5662f576874ac9a7725e9fc41ab10bb425fdd5b02f5da",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-006",
+      "inputSha256": "302af5caba55a175b0810d7fe3a8e641e72fa378941a16db8817b496427a1e47",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-007",
+      "inputSha256": "8291c2e5b568b2cdf6692d71ef10b96779968254464d4803a2f25e19f9418c68",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4385146253",
+      "institutions": [
+        {
+          "id": "I78577930",
+          "name": "Columbia University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "id": "I8961855",
+          "name": "Universidad Nacional Autónoma de México",
+          "country": "MX",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-008",
+      "inputSha256": "6dd5a374fc1b777f91b490c6536b66ba3c1778e823dcb1d3f9a9c134724694da",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-009",
+      "inputSha256": "df278eda3b65f60b36468745bd0be84ca31d0b85db39eac64a177548f6ca4691",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4241918827",
+      "institutions": [
+        {
+          "id": "I11039511",
+          "name": "University of Bergamo",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I2802166871",
+          "name": "Universidad Católica del Norte",
+          "country": "CL",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-010",
+      "inputSha256": "eb2c7449e19955d739042fb25ed05b105068aa30438c8bf93cc40d16a85d4941",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4403489575",
+      "institutions": [
+        {
+          "id": "I39063666",
+          "name": "University of Catania",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-011",
+      "inputSha256": "96bb687d6596d95d1c114a164e55f4ae5613febd674be8d6d42659730345d18c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-012",
+      "inputSha256": "bc77e701fe149a53e8d6efe390853b8a9b79016fe5261ee269216cc23080db81",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2569915120",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-013",
+      "inputSha256": "49d43acd6b8164dacb229016f2c2802a3add4258a8ff6e2128cf917022a4883f",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-014",
+      "inputSha256": "b11c5af3b2fe272cd7a58ea1619e83bbace8974996cbe348a35c3326e23322b6",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-24b7a783a9a3-001",
+      "inputSha256": "490a7979c6137e171e3ca528a5032e568f0f5327be3dd01b232751207f306c98",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-24b7a783a9a3-002",
+      "inputSha256": "99cb5f64b30928ad67d8e7b121a27b65ed752cbb0c83fbe248340862f3ad7804",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-24b7a783a9a3-003",
+      "inputSha256": "4975bb9801f49e735a6fa2dafcbef4cf251c3a5c208cd286134cff4cf20c2f1e",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-24b7a783a9a3-004",
+      "inputSha256": "702725937122d37cc5213494e6977132a4ab4c02f66dd0c2af468146e355f5e4",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2083610232",
+      "institutions": [
+        {
+          "id": "I51601045",
+          "name": "University of Bath",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-001",
+      "inputSha256": "ac41cd9d9fdfca7025db6d755168bc092fdf433915e20c509a31dec1dda526c2",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-002",
+      "inputSha256": "3dca99dddc124c19fa5e703399791e1fdfe3214333612c450a91b5ae28419bdd",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W4253379842",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-003",
+      "inputSha256": "3528e4eb8ed907ed01301eb4b5f4eb6dc828abf4af43268b45573a08e47d9d7f",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2917668640",
+      "institutions": [
+        {
+          "id": "I112862951",
+          "name": "University of Messina",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I161548249",
+          "name": "Bangor University",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "id": "I2802641067",
+          "name": "Leverhulme Trust",
+          "country": "GB",
+          "type": "nonprofit"
+        },
+        {
+          "id": "I51601045",
+          "name": "University of Bath",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-004",
+      "inputSha256": "aa97e3e672674f6938139f6f092cbc29304ee1868ef65775bac6097501c316b2",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-005",
+      "inputSha256": "df6f214dddfd64794a6b2b6a8a613626c20decc0594ae2456846e95a67e1050f",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4205227552",
+      "institutions": [
+        {
+          "id": "I197809005",
+          "name": "University of Campania \"Luigi Vanvitelli\"",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I71267560",
+          "name": "University of Naples Federico II",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-006",
+      "inputSha256": "e6f3f5fb2acad8186ebda3c513cc87add48719d34887a028ae7ce8728be70df2",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-007",
+      "inputSha256": "e0806c41af46b9bb1b4f4518b3bccf10c600bcba2aa67587f4ee2a0293f6a0df",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-008",
+      "inputSha256": "69f7b68930c7316ef4908a83068a5454d8acf9f408d800ce39559b125ee20d60",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-009",
+      "inputSha256": "71774b52e6600abf665cdaa698b6c1e0bd61a2cb50b473c7a355d2b8ad91d082",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-010",
+      "inputSha256": "7785d7d99c06f03402e7823ca8c6522e50afa61dc2651cbc05179c13912ce77d",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-011",
+      "inputSha256": "4f491ff3018ae39caf72bec875e6d82127a3de077bb600b54989f6aeb7d7f6d7",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-012",
+      "inputSha256": "0be2ef0e97877bbf76f721a978740e7aa167baac2a18971951e89e28d0c78baf",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2047161830",
+      "institutions": [
+        {
+          "id": "I1314586196",
+          "name": "United States Department of Justice",
+          "country": "US",
+          "type": "government"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-5e31cc756b0e-013",
+      "inputSha256": "a93b18592f98e0e3501e89f1769b157cb4b38f383a9450e6fe7c063f56e186a0",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-001",
+      "inputSha256": "44ae841f6101e777cd0c120b9e299bfce0f7e3a6d0dd918c71f4ce58a609cc0f",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3122068656",
+      "institutions": [
+        {
+          "id": "I103320735",
+          "name": "Università Cattolica del Sacro Cuore",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I887064364",
+          "name": "University of Amsterdam",
+          "country": "NL",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-002",
+      "inputSha256": "5c8440d46803d9f4964d129d0bbc63f8e20c9f66dd861fa2f001842e7ed64a8b",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W7247716844",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-003",
+      "inputSha256": "b0343ae03f3e821a4734666ab797881fb1ae0f8177d5de9219194a0b79b8fa03",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-004",
+      "inputSha256": "63f9a3d120e9c1bea7d83d7a4dc1fc5d71853bfabed1b7d617bdb248c38a2746",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-005",
+      "inputSha256": "2823fbe1023e701671c0dbce75233c5fb3c3b1644e67275bc6e1f652d52f38e7",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-006",
+      "inputSha256": "88dc4b72bc4a9cb9f8ca06a9bfc06a0e7cbe4d776079638f6dea0eb6595eb919",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2027419115",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-007",
+      "inputSha256": "205780469627f0f081b134436067ebd6af5cf9a7bf7d0349db6e2bfee493778f",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-008",
+      "inputSha256": "fdef7a4f440a78a8dd55988ea70163ddacf49c907e2ad07d299bedd8c0a1f6a9",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2069033213",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-009",
+      "inputSha256": "98168f3e9d9b4b7528b5026cfbfdbcf49155f4423a5ba2edf7411f25614670e3",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-010",
+      "inputSha256": "dbae5f29b5f7a16b0c954fd67bde3943c73666e93c042d9dcd6aa0ee2982896c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-011",
+      "inputSha256": "e3a8bfc91e145a1cdf0719c3a534806adbaf8fc2c4191d8e705432a1bb685166",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-012",
+      "inputSha256": "860794479ddc5382a4e77c6c0b29c56401a2f556c1e0b55aabe1a87f127ebb6c",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W1988437514",
+      "institutions": [
+        {
+          "id": "I4387155155",
+          "name": "Esade",
+          "country": "ES",
+          "type": "education"
+        },
+        {
+          "id": "I71999127",
+          "name": "Universitat de Barcelona",
+          "country": "ES",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-013",
+      "inputSha256": "5f1ec4946464dc676bc730769b147002a3c0d048cbbb0e6bdfb23b3c4d9a26cc",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2790242616",
+      "institutions": [
+        {
+          "id": "I124261006",
+          "name": "École Supérieure des Sciences Économiques et Commerciales",
+          "country": "FR",
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-014",
+      "inputSha256": "eee63d0990a668f391c28e1406b9e7ba4dcc8b9a1433ddd748155d1716d72168",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4286447968",
+      "institutions": [
+        {
+          "id": "I112862951",
+          "name": "University of Messina",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I39063666",
+          "name": "University of Catania",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-015",
+      "inputSha256": "75bb04c2a02080e6c07adec39961a17e698a1cdd3b52cb0e80ade0ef203b1a84",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7166874801",
+      "institutions": [
+        {
+          "id": "I131729948",
+          "name": "University of Salerno",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-016",
+      "inputSha256": "d6c967eabf25639f849bfa3925c1e931961f854da069ec9fab90c4386092a340",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7130518481",
+      "institutions": [
+        {
+          "id": "I183638586",
+          "name": "Parthenope University of Naples",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I71267560",
+          "name": "University of Naples Federico II",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-017",
+      "inputSha256": "7cdf1a6bb02b2c6cfaed198fd91e91a41f52b99999dfd503b43943b4e2088195",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4383100863",
+      "institutions": [
+        {
+          "id": "I131729948",
+          "name": "University of Salerno",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-018",
+      "inputSha256": "6bce77af44e3326f126184d9d2759c66985b789f98bed8a0aa5a5acbfe466b63",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4390263547",
+      "institutions": [
+        {
+          "id": "I146655781",
+          "name": "University of Liverpool",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "id": "I149461666",
+          "name": "Ca' Foscari University of Venice",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I909854389",
+          "name": "London School of Economics and Political Science",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-019",
+      "inputSha256": "b1139d3c21d2cfb1f998ec6af42b85f2ea194ab1291144f1d8c76d6fdc06f640",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W1566681681",
+      "institutions": [
+        {
+          "id": "I4387155155",
+          "name": "Esade",
+          "country": "ES",
+          "type": "education"
+        },
+        {
+          "id": "I71999127",
+          "name": "Universitat de Barcelona",
+          "country": "ES",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-020",
+      "inputSha256": "3315031b389abb36e2966708c49ddefa257d8b00cd634ff8c8298dbc5433b00f",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2775437385",
+      "institutions": [
+        {
+          "id": "I129162050",
+          "name": "TBS Education",
+          "country": "FR",
+          "type": "education"
+        },
+        {
+          "id": "I4387155155",
+          "name": "Esade",
+          "country": "ES",
+          "type": "education"
+        },
+        {
+          "id": "I4405258862",
+          "name": "Université de Toulouse",
+          "country": "FR",
+          "type": "education"
+        },
+        {
+          "id": "I5593406",
+          "name": "Universitat Ramon Llull",
+          "country": "ES",
+          "type": "education"
+        },
+        {
+          "id": "I71999127",
+          "name": "Universitat de Barcelona",
+          "country": "ES",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-021",
+      "inputSha256": "8da3b5a308b384dd51eb9e34fb3c2628b7c5ff2271d00a729e1d9e4c78f9842d",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7171047412",
+      "institutions": [
+        {
+          "id": "I900890020",
+          "name": "University of Palermo",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-022",
+      "inputSha256": "a19efa1f4a3da2d85c14a5926a7bb6ba24540ae037cfec60d30bdf69da875bc9",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-023",
+      "inputSha256": "cad59022d333562ef054c2be8ca169aeb6df4ba7c047fc79d93b330d09997228",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-024",
+      "inputSha256": "1136dc86c228488398c8ed907ea4bc3b26173dc1305edfc9882a0aaf1b4489f2",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-025",
+      "inputSha256": "5787c314d777baa1f991755c1829a65250334782f02f03627927ccacc5670a13",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-026",
+      "inputSha256": "02ed3be1c239b2073bcc69688579cf44457dc9f5ef91b48a78ca335e5b2c56fc",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-027",
+      "inputSha256": "6ecb3f895cda1354ca6516bffbb9b484c901d79e8982300ddadd7519e55bcf2c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-028",
+      "inputSha256": "12b3d6e620cacafb7cb81069e97eed5b33c126670277468565f8946e34f1b693",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-029",
+      "inputSha256": "bc7a0aad58dff18c229cd72027980e2f7d8fc279c7d0b01cb9c67a9130fa2b25",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-6b5b5e038ac4-030",
+      "inputSha256": "14b90b541e8b3c43adac3fa284c695e88258321d3ca566a936bf3dcc87985082",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-001",
+      "inputSha256": "bc11fde87fc545bb68bb245080e305d0c34f215b66368ab03cff057a186af067",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4414790194",
+      "institutions": [
+        {
+          "id": "I40120149",
+          "name": "University of Oxford",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-002",
+      "inputSha256": "6833ee3b8787fca22ec9becc333097d630a2f30ef136277426c362409b9cb1df",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-003",
+      "inputSha256": "752d0a26b93cea0d39299e74a22137006386945a63e582ceec54ba8ed017d8b9",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2096781416",
+      "institutions": [
+        {
+          "id": "I174216632",
+          "name": "City University of New York",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "id": "I83041322",
+          "name": "Brooklyn College",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-004",
+      "inputSha256": "cf9282bf497c4d05cbba89ab86ab78566e32235880bb36a8b147d566288a5251",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W4252801406",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-005",
+      "inputSha256": "d53393b55061a74d7e3d811ce327204c99927d202ac41a466b45880577ed0056",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-006",
+      "inputSha256": "60de422025ad794bff7fa4b9d76375d1db4401ba2f4382bb4d4130b3f1312b25",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4400086501",
+      "institutions": [
+        {
+          "id": "I1321305853",
+          "name": "National Bureau of Economic Research",
+          "country": "US",
+          "type": "nonprofit"
+        },
+        {
+          "id": "I141945490",
+          "name": "University of British Columbia",
+          "country": "CA",
+          "type": "education"
+        },
+        {
+          "id": "I193531525",
+          "name": "George Washington University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-007",
+      "inputSha256": "ccedc1b4dbacb2d664a3095f78f44bcc1568704f5e8531361baadb2360e0147b",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-008",
+      "inputSha256": "dcf9ba0850d4468ea29f6528d270aced5a3d8a6fa5402faa6127b16a10d54a21",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2012363104",
+      "institutions": [
+        {
+          "id": "I55143463",
+          "name": "University of Turin",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-009",
+      "inputSha256": "df0f2a996e74f6b152a715f8bcfe2be23e3a931e0ba47edff3ee439d655628d1",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-010",
+      "inputSha256": "32f44dfb1f695dbe23e5a7a25ef27645b28d626a073315b873acd78b3650ecc3",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4283704150",
+      "institutions": [
+        {
+          "id": "I121748325",
+          "name": "Universidad Complutense de Madrid",
+          "country": "ES",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-011",
+      "inputSha256": "b0e56f7712b548b5d1818d7e4ab368d5a90bbe0994eca9384751249b9f3ee744",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W7163701791",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-012",
+      "inputSha256": "5206cc0c7f677911cb6bf2d084aee5f878b962ab47b14ba225116e395e2ec6c6",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7152536683",
+      "institutions": [
+        {
+          "id": "I71209653",
+          "name": "Bocconi University",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I76835614",
+          "name": "University of Missouri",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-85e203d4eb5a-013",
+      "inputSha256": "8a4aea8bcd4168f0c9c5ecfddbc0988468aab747bafc36526d0b3af6c8950611",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-8e1caef4c376-001",
+      "inputSha256": "770b57af33544d35fa5513dd3984b813fc10f7f8fa0c8f885085c328969a837a",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W1831696640",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-8e1caef4c376-002",
+      "inputSha256": "f198680c876518f6edf56be3dd2fce7a7a8cb15bf28ec81d59c5da6f06043722",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-8e1caef4c376-003",
+      "inputSha256": "c04237d6a58a924be0a608108cd8283698df482704cb57cfc2d4ee6f842fd20a",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-8e1caef4c376-004",
+      "inputSha256": "214c6e217de1f09279b364e0502dfccba0a4dcb98f3b31329a72595af6c63ec4",
+      "status": "unavailable",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-8e1caef4c376-005",
+      "inputSha256": "797df7078f5286c5f035f491143bff38ddcd78b0883d4e5f7d2e382b08758393",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-8e1caef4c376-006",
+      "inputSha256": "6c0eb3067bb22aaa54bccbfb0c9aebe9f00a6546578d1a2352083a0523945438",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3215124443",
+      "institutions": [
+        {
+          "id": "I27765905",
+          "name": "North-West University",
+          "country": "ZA",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-09-EXTRA-8e1caef4c376-007",
+      "inputSha256": "f720a1fb356d605841dd50921bae3c55a27b354493cde727683e936099bb30f6",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4408447524",
+      "institutions": [
+        {
+          "id": "I128649747",
+          "name": "Libera Università Maria SS. Assunta",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I39063666",
+          "name": "University of Catania",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I900890020",
+          "name": "University of Palermo",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-001",
+      "inputSha256": "b78c47c7030d7f062dd5dbee833c93cc19fad40ad5609d0f5c3bbbd4f64d435a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-002",
+      "inputSha256": "396ee652b038e2754eaa897bca5c5eb2bb1d1962e8b5f3d8c2bc5a856c1f0276",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-003",
+      "inputSha256": "d5f5064c79ef45614a8751cc0aa88f43121953e4726f6df414d4fadf63b406cc",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-004",
+      "inputSha256": "c0c7b48cf426d355170dbaf5866502b9bd45b78cc0c18d22e9244558f4772b9e",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3184130090",
+      "institutions": [
+        {
+          "id": "I191240316",
+          "name": "University of Hull",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-005",
+      "inputSha256": "56a53bc42551885cb1b30ca4c53694fd17931e7bcc62a31e57271591d952a2aa",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W4293251219",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-006",
+      "inputSha256": "1c1ddda3a944e168873e1e250aaf68ca38660fb138a285e0ecb555b3792f2899",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-007",
+      "inputSha256": "bc94c0d3bca6909e61e83e10dd2b3637d1f0705595daeae903f27684c02b8d9e",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-008",
+      "inputSha256": "05753ed81460e00a53eff35eba347a2910c4316e9062f0ad9e28fb8d5a98b0bf",
+      "status": "unavailable",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-65282d1dbeff-001",
+      "inputSha256": "050f307022c3e7d1a4bcb50fa5c5d7f06b0cdb8929f3b3965fccdd6ce6474e73",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-65282d1dbeff-002",
+      "inputSha256": "9817e0dfe36e108b5d847964b020f08bd3f135cd2735023c47e703cd8cbf6bb0",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-65282d1dbeff-003",
+      "inputSha256": "e197e33ac6d1780391c63419b4c1448115c512b2f8c97dcc1fe4f4e70b722183",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-65282d1dbeff-004",
+      "inputSha256": "78638c02436ab7d78be758c5213b010bf987dc2b9506be200820c45f00ca6a3e",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-001",
+      "inputSha256": "ceab99e4a05aae1a4511b017f0194ac967bec5fb3ea65a97978820bb920b0c93",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-002",
+      "inputSha256": "bc830a0f164cf1afcf891c735b7a5fc9c05f8179e16ce2321c5accc43b0137b9",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2342444778",
+      "institutions": [
+        {
+          "id": "I27837315",
+          "name": "University of Michigan",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "id": "I97018004",
+          "name": "Stanford University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-003",
+      "inputSha256": "b980cdcf3799c63ba82cb22a3dfc6b767443e7a8c4cb562e30ebd01dcd555c33",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W4410183544",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-004",
+      "inputSha256": "10124571e9c5b342b65c0ae054bbdc6395bdadd4c172b722f969c6412fd75d6a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-005",
+      "inputSha256": "9c36cb2bcf421060ea4b9febed0b4df0f093d61213a7c874d34f73284bd125e7",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-006",
+      "inputSha256": "1714facb9b8abe2358d285e6527b0e55095ff179428e3d8d943684b9ae8de495",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-007",
+      "inputSha256": "1b0f8981482d992b683a36dccb83545edf7dbaf291cff581aaf6084a842a7e51",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-008",
+      "inputSha256": "dd345940cda3344c4a60ad620d08ebcc0777c28b876f37b296f54e33f1eca11f",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2491997713",
+      "institutions": [
+        {
+          "id": "I32971472",
+          "name": "Yale University",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-009",
+      "inputSha256": "08e23b9a4fedacde2870239d2e701da3092ce35882a1e793200048ed37f38b5a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-010",
+      "inputSha256": "9cdbbd0b1c10038c8106693aa5da566a7f2549466ce433251c19bef68a6648bc",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4410934078",
+      "institutions": [
+        {
+          "id": "I205092303",
+          "name": "Institut d'Etudes Politiques de Paris",
+          "country": "FR",
+          "type": "facility"
+        },
+        {
+          "id": "I40120149",
+          "name": "University of Oxford",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "id": "I4210091150",
+          "name": "Centre d'études Européennes de Sciences Po",
+          "country": "FR",
+          "type": "facility"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-011",
+      "inputSha256": "80ab014edf7689c806587d88202b8ca8781a4fc719cb64fb22e65f099d96ef69",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-012",
+      "inputSha256": "7aac06febf5eedb11fb6f6ef1fa4d027c6ca84089eeb886259ca13417eea4dd0",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2046477387",
+      "institutions": [
+        {
+          "id": "I79510175",
+          "name": "Cardiff University",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-013",
+      "inputSha256": "5db765463937c12b595544b27fed20cc0a3871bc6dfc3b7334baf5ed66f0d8b2",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-014",
+      "inputSha256": "412c41e179a1dd44dadfaeb54791e25ef6199fe3c73df45d83da0353a1c45edf",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4220666449",
+      "institutions": [
+        {
+          "id": "I63525965",
+          "name": "Western Sydney University",
+          "country": "AU",
+          "type": "education"
+        },
+        {
+          "id": "I889458895",
+          "name": "University of Hong Kong",
+          "country": "HK",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-8af43493861b-015",
+      "inputSha256": "976204d88fdbd754d9dc335c264de3124f5a6bacf61fb4012b6a758a7e66afeb",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-d22d325cf9b3-001",
+      "inputSha256": "c740fec7795cce1c63ee7c5da33102a64586f67ff33d5843989e2d97416b1611",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-d22d325cf9b3-002",
+      "inputSha256": "f67d3b46fd1f017049937f6c4f32045085aab8c892aa928d348517ccba2c8297",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-d22d325cf9b3-003",
+      "inputSha256": "1d683495c1e5d49e5153a53a1da9905c95c96e865a36fadc5bd6c3c151dd9ea5",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-d22d325cf9b3-004",
+      "inputSha256": "8f65527eadaaff16221e7ba0346b56278908219b0fa750b00c9157f0763d88d8",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-d22d325cf9b3-005",
+      "inputSha256": "d929ffd5590709f993a01cbf48be5bb3296f785e1ecb541e015145929f0f6612",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-001",
+      "inputSha256": "9cd540d1982a302f164ef89fe6f8980d94c4addd26128c869580c3c6524b3092",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2016747419",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-002",
+      "inputSha256": "5af8676634a4678be77e5ae3c5fa8f3402bef08e6747d3cf67eaebdfcceb6d66",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-003",
+      "inputSha256": "a52b7fd2e4e413b22ca87fc30f8c1e308448fd84c167c864a115faa6cc804142",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2987532297",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-004",
+      "inputSha256": "fb647e9b5382309b9693ae234198175f03bd0d178354e459ca7e89790a152247",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-005",
+      "inputSha256": "62f0f215344cfe4dc5ce764edafa54bfa05aa9a04f198915f055faa01e590187",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-006",
+      "inputSha256": "1ffdaa3515fd06e7d96623459ea3c52e3d8b6079c6732d10156d6e48c6db2a2d",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-007",
+      "inputSha256": "b8fea439c7857650d2484ab693285b73ad197ac349599e9790a89bd3f2c7f63a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-008",
+      "inputSha256": "c4c87e1b88b123fc318b7d88053f191591e0794a61d619e2986ccd93e5aa7d69",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W1976523754",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-009",
+      "inputSha256": "7ec7ec86215789201abc2ddb45919de3a324ac420d09509cf922e47fa5610e00",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-010",
+      "inputSha256": "e8a6c7a398f24e20280fb00ebb87b2532d5c2195f55bd01e6a271be59f37be47",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-011",
+      "inputSha256": "e93aa80b139a750e0bbbb9009f5c4b8c8997a209203be43d6a990e52c744348f",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-012",
+      "inputSha256": "22bd7c6434a69e39e372351de44f3096b6d7254c91a8a207a70406395df892da",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-013",
+      "inputSha256": "28ad57756d7c284bef2fb83b9ffb85a595077ebe80816f72f829ac2e70fbe7ad",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4409692601",
+      "institutions": [
+        {
+          "id": "I56441308",
+          "name": "Libera Università Internazionale degli Studi Sociali Guido Carli",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I71267560",
+          "name": "University of Naples Federico II",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-014",
+      "inputSha256": "c2268540fb3fa0f153d39f3915171eb1bb6540f24aafae5cc5b227a76a6dea5a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-015",
+      "inputSha256": "64cac3762d801f126cd214e2120e326260b8aea0a14e1efbbe3410a200493925",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4313410262",
+      "institutions": [
+        {
+          "id": "I108290504",
+          "name": "University of Pisa",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I110002522",
+          "name": "University of Essex",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-016",
+      "inputSha256": "c289434284a62f2fdeae8e95cf7911d4eceb079febcd782c068139946aeaa19a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-017",
+      "inputSha256": "a0678700fb11092b41a30232e0d742d7019f4b56891f41bffc16b18532b1ee33",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-018",
+      "inputSha256": "cb0fdb87708bdd9136f29a219a3a3ab44c96111ef6159c89caeca5367fb56284",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2047637552",
+      "institutions": [
+        {
+          "id": "I865915315",
+          "name": "Vrije Universiteit Amsterdam",
+          "country": "NL",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-019",
+      "inputSha256": "d96f5859a7d4f554415d46d0070f16e204876066f680c9b04ce5fffd8d4789b2",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W76984247",
+      "institutions": [
+        {
+          "id": "I4210134943",
+          "name": "Max Planck Institute for the Study of Crime, Security and Law",
+          "country": "DE",
+          "type": "facility"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-020",
+      "inputSha256": "ec5c167336aed3ae34f26921e598df1508b9b5444fdb9f8a737b237de07a7cc0",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-021",
+      "inputSha256": "f18d148a19f7e1f34c88e4275a7c71bbc33007ab76a2f3d423a35d1187c24828",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-022",
+      "inputSha256": "59d6011f4e4b37294beeabc2b6ec822b4331c2503fa6a2c315c2f2246b85685f",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W1982523594",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-023",
+      "inputSha256": "05ff3c0f93778a929c02961c13ed1d5a558ade93af7043093fdcd26f965b2516",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4400097846",
+      "institutions": [
+        {
+          "id": "I110002522",
+          "name": "University of Essex",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-024",
+      "inputSha256": "66484ba949ef008709b3e081f910034b6014db7688ff3849ee2deb11107903e8",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2139821021",
+      "institutions": [
+        {
+          "id": "I40120149",
+          "name": "University of Oxford",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-025",
+      "inputSha256": "1c441f210fda41769e0618eb5009aae04eec9302f57d4b94a1cf5f9ef7156c3e",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-026",
+      "inputSha256": "5c4a813878794e5924dac803fcfdb2aba02868c15729445ee3a03ae828ce0ffd",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-027",
+      "inputSha256": "ff510a2a438bffc197ec1390997b600ccd15b5b009a2130c895a3e0f813eeb74",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4412662638",
+      "institutions": [
+        {
+          "id": "I40120149",
+          "name": "University of Oxford",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-028",
+      "inputSha256": "f2b38b07c37de3c175f91eab47a12e6b94254dd81c0afd641d93e6b8575b8f82",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-029",
+      "inputSha256": "d5c6174840bc90f5f27b895c27f1a870188ca03fe8ff329e4f7cad651f13ce20",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-030",
+      "inputSha256": "60e9a82f6ddffb7a11b0f1b937a02313d9ec93d439707a570446f83e542e53b7",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-031",
+      "inputSha256": "8eeab1c69505330ca81b7f118d42ac6de7b7b4e91fc322f97b786761c125fcec",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-dbc5cb0d9888-032",
+      "inputSha256": "9e4a93d4d8691986cc88f0a2fcc5cd6e8c236b45b8d028a70a07b9fda4bb1c4c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-001",
+      "inputSha256": "9c38c858db5534664fe4461053cf0f45d2ab81ded30682e6efb56ca4b1e21b9b",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-002",
+      "inputSha256": "d4d57d0b21acf6828d223263be602b0da0a6851bbd8785bb5175af0f21366026",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-003",
+      "inputSha256": "25566ddf0734a1ba01c51cab9e99042bf4bfe7daf13c9bd1e2cece98a0322d05",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4391819952",
+      "institutions": [
+        {
+          "id": "I108290504",
+          "name": "University of Pisa",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-004",
+      "inputSha256": "c13ce9a713b809ecc194d5714d494e695769945a0b93ea0fcbd9dffdb949a62a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-005",
+      "inputSha256": "60ce804eccff9402abdc561a40a019311e60285b0ab768ed76dd5f8692d67f4c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-006",
+      "inputSha256": "0d884e2ceab2bfa60549e55926792168d0cb4e9e745f4688770ffa09efc8e901",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W3007717729",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-007",
+      "inputSha256": "b675deedf4c4447769b1c8925fcbb074ec2c932a6e2d35364693b35f9b3cdf0d",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2116211042",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-008",
+      "inputSha256": "b5643234845021ced278f05fc49e730d8e5c97ad9d32433d9644831f428e723e",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2050535086",
+      "institutions": [
+        {
+          "id": "I45542416",
+          "name": "Atilim University",
+          "country": "TR",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-10-EXTRA-f276bc827f57-009",
+      "inputSha256": "a9877cd042fa3a5f9b78c8cd4a729f04549494d7f4e2368f304c46a0f14708f7",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-001",
+      "inputSha256": "1b8564bb6b4540e5627fe53572f64eb53e114d473b2059fd4dab58725f694ff0",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-002",
+      "inputSha256": "261a2a3bb92e07633571fec2ae629fcadfb60bb27a1c825f84eeeecc255fdcec",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4408384747",
+      "institutions": [
+        {
+          "id": "I112862951",
+          "name": "University of Messina",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-003",
+      "inputSha256": "e47cdcc05b5e3b9a15bdec577c170f7b1607c39ba964c099675d368673ac5f34",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7164679228",
+      "institutions": [
+        {
+          "id": "I112862951",
+          "name": "University of Messina",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-004",
+      "inputSha256": "b9c862a35e84221fa798e67748a24b9a5bf18beeb1a439cc9231538fa80a8e90",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-005",
+      "inputSha256": "b4f0ed64fc1d037e9ca730d61f736d25c53f8e4bb01114f474709e2f2c4e921c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-006",
+      "inputSha256": "15ec7be5ef0046832d7d57ce52c16deeaca1fd6b0c1ccd51b762d53fc3d913fc",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4379012363",
+      "institutions": [
+        {
+          "id": "I112862951",
+          "name": "University of Messina",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-008",
+      "inputSha256": "5ac48e3759e5f6fbea39b53981e01d62b32586689b483f895ff77f91cef3dcd3",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-009",
+      "inputSha256": "cf6b9371aa6e6d7fbce716de5cf8009cfc20406359f12ef0d0a40dc8887990ff",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2003333333",
+      "institutions": [
+        {
+          "id": "I4210145896",
+          "name": "Ministry of Security and Justice",
+          "country": "NL",
+          "type": "government"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-012",
+      "inputSha256": "216b72cb9189b5cb1cbf3f2c3aba5756643365d09cc831595eb3b3f7c0406408",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-013",
+      "inputSha256": "a09f1d8b8f9d1abaf6dfbb3ae7bd87a22b9eada4385c84f262792cfa5a1add8a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-61e4d03af5c4-014",
+      "inputSha256": "6946907c4beb6ee0c4ad9d0d18aaddd6b1c49cbdd8a3e47d454b262fe018ab5f",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-11-EXTRA-e4fad066a46c-001",
+      "inputSha256": "6a8de8bd3e3cbbc2ca9647eee6698258a78968a289a12b9cc89b348244b13543",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-001",
+      "inputSha256": "752012f94d9c382201c37261b6cc8a2c2c11717c3e7c24b01560d9fd2d922e23",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2160001152",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-002",
+      "inputSha256": "1ffd4377f8d0dce8b738e0c9bc336484d681d1dff54ab5589fc0225478a8f7bd",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2480709615",
+      "institutions": [
+        {
+          "id": "I9360294",
+          "name": "University of Bologna",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-003",
+      "inputSha256": "76ca91847476acd363622e7d43e17e6ac3e1d15013f583d5889dfccd435f554c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-2231aace38f9-001",
+      "inputSha256": "42408695b81ae95dc135e5ed5c1003a71fbf2372e9ca4e3d59fe4d501c94c68a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-2231aace38f9-002",
+      "inputSha256": "320d6a50aa45fd4ad886c08aac86516f911b3ca7499e6581ddf35f635e7e308e",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-335f7df7ae34-001",
+      "inputSha256": "1f0f19fca880cb6102157f7c5051b84d0df6be70b6191b79dd0ab8936e059f81",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-38a999646d3f-001",
+      "inputSha256": "bce6c54315b3e1de584f6ea2c4dc7fb483355aa83f810c0b4afa465862a1f90b",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-38a999646d3f-002",
+      "inputSha256": "59d393d3454913c6f1525fe4da0fe70e3303f2aba9963cfa97586498761db407",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-38a999646d3f-003",
+      "inputSha256": "5f12412e908de312e7010d41b2f297cb67fd568d0db340dd329b26d682c9d8be",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-3ad3ee04659d-001",
+      "inputSha256": "3075aa5be3299cd1d6cdcf956439c69f37334dd9afb0381e065f992165297808",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4285677103",
+      "institutions": [
+        {
+          "id": "I79510175",
+          "name": "Cardiff University",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-3ad3ee04659d-002",
+      "inputSha256": "9b54653d6a2316f2fd62fe1df19f5f23642377a9fd65b945865a19099b85dde8",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7116077275",
+      "institutions": [
+        {
+          "id": "I71209653",
+          "name": "Bocconi University",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-426cdea055d3-001",
+      "inputSha256": "23f75b7937110ce84f7babf1de96b450c26f854223f605c3f5c494d387b4eec0",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-426cdea055d3-002",
+      "inputSha256": "45e8c3d6ba2fe7ee528d08585bad25b09f25f23e143646a85ad6e09d6bd2fd92",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-426cdea055d3-003",
+      "inputSha256": "4bb0a3095c4dc343b6468c0ee57fae1e3eb4acca84dda4ffb1af33c3aa2545c5",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-570dae192194-001",
+      "inputSha256": "0130366c60ef9e5f8cb6a9f5c597d2fe319b2498b5f38bb3b936241b4c2bfe0f",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-570dae192194-002",
+      "inputSha256": "b37c83092823ba48d195a5f96ee62672cf2dbd872330dffc49df411c7bdaa49f",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-570dae192194-003",
+      "inputSha256": "2ca0c00631ba04d5073562ca477f9365ae3a46835b34c0b9bfec7a08c6f9e120",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-6e00fc2aca6a-001",
+      "inputSha256": "7b83923a618f0a43aee61d6986ec44bd5f250bf95a784a3420060efbba6fd709",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-6e00fc2aca6a-002",
+      "inputSha256": "19cf128b2ecfbb57244fa1de2be607efa5bea59d536003a2e598c2bb9fba99db",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-6e00fc2aca6a-003",
+      "inputSha256": "08cdc25e0e98f1ca4beee0e7205b29b3cec6bb871d73bb362d722eb1211d383f",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-724679219793-001",
+      "inputSha256": "ee3337ec0e155033508ad1a4f39b605650ff7159001c3d9ee078b49342ca8dc3",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-7652f77d6fde-003",
+      "inputSha256": "c84700d15ed48246a4cc09cb68fe89f89e0369459e4cb7ebcd739a0d8d6543ef",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W7247583121",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-7652f77d6fde-004",
+      "inputSha256": "23f28cfcc93aefd6b12fea1602ed3923703af7608c8b40b13b6e6f1075bb36ea",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W7247668901",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-b54c1a6aa281-001",
+      "inputSha256": "aed3ae50d95ce17b046823a0412ce921570e3a6db68ae985ba6376c8dc47e133",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-bca84c56f316-001",
+      "inputSha256": "0a974c0502318f09f3c51436cd3112705393341c394eb495bdfcab9ce452d34c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-bca84c56f316-002",
+      "inputSha256": "e32970affd709ddb76a4e7a436d8d9d9ff0ce7520c2e6a2416846ac80c6e5f5c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-bca84c56f316-003",
+      "inputSha256": "3a4ea95504d0204305583786b29526df069e963a5efb2a2c9b93488c6b6dace4",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2266004427",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-cfe8ae9b3710-001",
+      "inputSha256": "4750c4fc7a7142706958ce93239ca7866603f102d840d7158115d198c25c5822",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W1842239099",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-d6b0ffff25fd-001",
+      "inputSha256": "a8a3a510faa2d016f0e6792e72703a12026bd767e9486385385106e9158a26a5",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-d6b0ffff25fd-002",
+      "inputSha256": "3604224cdc6dfb205230de1ac747eb17d9165b77673142f0ea7bd5007cafd5a9",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-e43980672341-001",
+      "inputSha256": "a79091d3eea89f663a6b73516e6964ea206c6506438aa8e8f28905573d9ac1b0",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W4256281109",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-e43980672341-002",
+      "inputSha256": "617c2c24d7f1336626bdbfe9a15b2621c5b76b069be9db9bcff4e3119baf0637",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-12-EXTRA-eff272748cb9-001",
+      "inputSha256": "bb38052d133de2e72deebc52e752e33f0f978c72dc6d58f70d30decbde9f161b",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-001",
+      "inputSha256": "b1a2028ecdcfb8112962211ae2c53e7550b7ff5473ea7ac92cd2fa9aa2746fa4",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W7208809835",
+      "institutions": [
+        {
+          "id": "I1118541",
+          "name": "University of East Anglia",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "id": "I161548249",
+          "name": "Bangor University",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "id": "I45204951",
+          "name": "University of Calabria",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-0da19cdc8206-001",
+      "inputSha256": "592cbc3560c98a676411dc408bc68198b2152d4e40f45be91c45361c82afb1f2",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4412063956",
+      "institutions": [
+        {
+          "id": "I116067653",
+          "name": "University of Rome Tor Vergata",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I161593684",
+          "name": "Stockholm University",
+          "country": "SE",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-0da19cdc8206-002",
+      "inputSha256": "d7b39350a3831b6e1a2571804d31aaa6053d12a36640ab6149c5547c84d0c5c6",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-0da19cdc8206-003",
+      "inputSha256": "3204ea6cb6b411817e0bf7cfd3b14e95be370b35a81ba4bb115712e627a1d18d",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-39073337ed15-001",
+      "inputSha256": "a5413ab2a9ba9cf1819d6dc273d27c657e7ebd0f8a3e50167a6d4a61e9c2741b",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2791391536",
+      "institutions": [
+        {
+          "id": "I48825208",
+          "name": "Université Paris 8",
+          "country": "FR",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-39073337ed15-002",
+      "inputSha256": "7097fcee776b3f09522b654d36ed67008034f113d2856d255142920f9292f025",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-39073337ed15-003",
+      "inputSha256": "0b5e57f2fae2ab77ab1434d59934fcf0390f659f7a5734c119ef997ad0a623f0",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2113791932",
+      "institutions": [
+        {
+          "id": "I136199984",
+          "name": "Harvard University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "id": "I4210150894",
+          "name": "Jacobs (United States)",
+          "country": "US",
+          "type": "company"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-429790710ccd-001",
+      "inputSha256": "dac29c3fdc77ff00770f5369fdbf4a02f1df0a61ad07fb4f85d51e8f5233598b",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-4b57a3081215-001",
+      "inputSha256": "a1abc02b1ba23f4df7dd7ed1b3d6516c8a150067b7c422ecbeb2a88027c233f4",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-4b57a3081215-002",
+      "inputSha256": "0fbefaea3a0b6b09e5c8a174b4a3da5d483ee4ee50d9bcc287a68f8c2a7f4bce",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-4b57a3081215-003",
+      "inputSha256": "a5cd6c52d2fb43e7554d4f0d5293b0828ced1342d785892d6b1073b8af635986",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-4b57a3081215-004",
+      "inputSha256": "05955f67b805cdab8d75280483dea9a8416a02a8ae27c7ce0dab67939e6420df",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-4b57a3081215-005",
+      "inputSha256": "1f0377c1e6eb6b26ac5510d59f039e43442003d44141a41abbdaa277e1112719",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4416276529",
+      "institutions": [
+        {
+          "id": "I45084792",
+          "name": "University of Florence",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I9360294",
+          "name": "University of Bologna",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-4b57a3081215-006",
+      "inputSha256": "e7e11600f4f8c28e7232826cd69e121ebe5b87d124e2eea1ee23ec980e032748",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4397001009",
+      "institutions": [
+        {
+          "id": "I102064193",
+          "name": "University of Siena",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I197809005",
+          "name": "University of Campania \"Luigi Vanvitelli\"",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I71267560",
+          "name": "University of Naples Federico II",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-4b57a3081215-007",
+      "inputSha256": "28938eda3a6e7c25c7c9b7543fa7d7baf749bdcb56b339c104eba251d49b9891",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-60872f2c2bf0-001",
+      "inputSha256": "6f3f9f9178121a0a90addf5f42f228b8a6255c9ecd975458eb544b98a48bb928",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-60872f2c2bf0-002",
+      "inputSha256": "eb73ddf8863ead41eba6f0f0baa61a573bf0a1ec68ed2b67729e98c5fc5a7b6e",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-7450b0e2f8a2-001",
+      "inputSha256": "a065c961981131640c9b3406e067f261cde25d7fa20f3bb8c902de1ca9cbc439",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-7450b0e2f8a2-002",
+      "inputSha256": "0c5192df3fe962091b23fb83cdef76fac891011a5f139bff8bf6327d2b9cfaf1",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-7450b0e2f8a2-003",
+      "inputSha256": "fdb1b0881e918d6b04a995c6fdf4389d11774fd2031fca944226233683313154",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-7450b0e2f8a2-004",
+      "inputSha256": "5f3b09d85fbed6aecd4fac7ffa060442d3e605060f02074076a5c9c4dfe4b9ba",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-76bb4c0cee3e-001",
+      "inputSha256": "df3efae9dd74c4bbdf5c34569cdd15a97faf541ca6a2785f4f2dd27aefaa5c7c",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4416951962",
+      "institutions": [
+        {
+          "id": "I39063666",
+          "name": "University of Catania",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-76bb4c0cee3e-002",
+      "inputSha256": "7d55c919cdc708d9d005653c0346be64df02fe72ffca858fc97419833c71039e",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4395003033",
+      "institutions": [
+        {
+          "id": "I128649747",
+          "name": "Libera Università Maria SS. Assunta",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I39063666",
+          "name": "University of Catania",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I900890020",
+          "name": "University of Palermo",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-76bb4c0cee3e-003",
+      "inputSha256": "4b848d116e24bdeebf28f551c2d5f7ed79f6ac2ce15a120da9b9471cf793fd8c",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2810216740",
+      "institutions": [
+        {
+          "id": "I193662353",
+          "name": "Utrecht University",
+          "country": "NL",
+          "type": "education"
+        },
+        {
+          "id": "I865915315",
+          "name": "Vrije Universiteit Amsterdam",
+          "country": "NL",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-a5ca7bf0f145-001",
+      "inputSha256": "4ba38fe0548f79633dab90e3a0e5da80cee185894f87c5f2b8d4ff487bbbff66",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-a6766e6649ed-002",
+      "inputSha256": "28d2432b4982ee65589bcbdf0eaac82ec99ad5d09a009e037b215d9873138285",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W2563604840",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-a6766e6649ed-003",
+      "inputSha256": "10727531cfd0359348bac4ebfa8076db0b3af7ef78918c9f60634d6942318093",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-a6766e6649ed-004",
+      "inputSha256": "8beb4badc2e3fda2cfe74a2b6783edfeb6c65207d6feb55475a8c396594e295e",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-a6766e6649ed-005",
+      "inputSha256": "655ac39883887be18e56fd43e2189ccc114503d2221d0e0e7741e132d8906c42",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W4206621250",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-a6766e6649ed-006",
+      "inputSha256": "69aabae3d125479a57f0999b0c43ff32e37588da40cccc4ea8f700e3faaf139d",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-a6766e6649ed-007",
+      "inputSha256": "26bc801fda598c7a40e31502a22e3005d5f78180e10c5fe0187d138a1c221412",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-c71ea3b3c996-001",
+      "inputSha256": "25d8eef33f9199518b857529953ca2c8c22283dff2b570aa1ec50bffd17b861d",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-c8d693f88061-001",
+      "inputSha256": "45a5a56027c9fc6ad50abbc0ed3aa2c31a5453122ff0628253ed77073469311a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-c8d693f88061-002",
+      "inputSha256": "574a6b3b7e6068ba4aee36e42cec3f5a1ce5a4b47665bdbc6f3d90b4c214975d",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3106543751",
+      "institutions": [
+        {
+          "id": "I79510175",
+          "name": "Cardiff University",
+          "country": "GB",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-c8d693f88061-003",
+      "inputSha256": "f3f9c45aea38b789f0dc0485aca7915a521368fd6565b5a5bf38b8e126891f21",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-ca8a9fb601b4-001",
+      "inputSha256": "eb49cff9a8b30fbfdcc32c10e719a613f2ba294bc3c799e91c7b0c61530580f3",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W370545762",
+      "institutions": [
+        {
+          "id": "I55926968",
+          "name": "Lycoming College",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-df65ea613c7f-001",
+      "inputSha256": "6417ca5f73644e647a3453c9547e89acef4725e30383d503eae45672c395a5cf",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2892128730",
+      "institutions": [
+        {
+          "id": "I913958620",
+          "name": "Erasmus University Rotterdam",
+          "country": "NL",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-ff172108cfd0-001",
+      "inputSha256": "e591bad643c1bf1e1698604532289724259ac373f74245610bbfe92165413903",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4411281903",
+      "institutions": [
+        {
+          "id": "I138689650",
+          "name": "University of Padua",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I153515283",
+          "name": "European Central Bank",
+          "country": "DE",
+          "type": "government"
+        },
+        {
+          "id": "I58610484",
+          "name": "Seattle University",
+          "country": "US",
+          "type": "education"
+        },
+        {
+          "id": "I71675930",
+          "name": "Frankfurt School of Finance & Management",
+          "country": "DE",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-ff172108cfd0-002",
+      "inputSha256": "0c4b521125037161228c0a32d26b71273fdcc026273014c97bc9039094c2b67a",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-ff172108cfd0-003",
+      "inputSha256": "38109a79dfee6811521a1998369405e45e76ae1b8e43cde1008fa97d4f872c11",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-ff172108cfd0-004",
+      "inputSha256": "06e7b050bf2cfa072fe65bcc9d17efd6216d7364062bc5048edd7b0e3b98452e",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-ff172108cfd0-005",
+      "inputSha256": "b2d7332cf095c3c98a3376d999f7f3f7c1352b06ee33466700ba70e0e2a25b4c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-ff172108cfd0-006",
+      "inputSha256": "ad03398da5ca71713fc6a563b19501ca1abb92437e28eff036985134570a6fd4",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-13-EXTRA-ff172108cfd0-008",
+      "inputSha256": "9143820c6480da3fb4779f2416ab0dd23d6616be5b3a3925655438ebbe5538df",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-001",
+      "inputSha256": "7c8fa95677ecaea43b205475bc9ca2b86e0162d5f5a713a39ba6bc797eb68608",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-002",
+      "inputSha256": "bfe075bc168747bb18b39b02aa5501a9e2f7b3ee610f4492921b34168d371332",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-00b47bbc948b-001",
+      "inputSha256": "0c0905c45ff6ed3af4a29a08091dfcd15991613aa425332ac5495694cb45e84c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-185ed19e8af6-003",
+      "inputSha256": "17d0ee40893d8c5970783b4e389cbf8e8b4c6636e206ae3b8a33fdccf9825e32",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-185ed19e8af6-004",
+      "inputSha256": "a8a0fa54850626071c54e9b0554d55a14131047ff801aa00b0a4f4a378322ecb",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-185ed19e8af6-009",
+      "inputSha256": "d85dfe37731d52ec859b366d4dccfd1a8e86751974c9fff3d7f2ef2ebfb2e0c5",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-4a228cf6ff53-001",
+      "inputSha256": "e3547c50bb8606b475d8aa8afab42775c0270b2f1ad87f87851527758cb1f6e5",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-5163b50d1203-001",
+      "inputSha256": "5e5a7b7803d9d582588b31f87a71912b23fd0d7ad71bde512b1b166f7ccc74ba",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3161383124",
+      "institutions": [
+        {
+          "id": "I110002522",
+          "name": "University of Essex",
+          "country": "GB",
+          "type": "education"
+        },
+        {
+          "id": "I172446870",
+          "name": "University of Cagliari",
+          "country": "IT",
+          "type": "education"
+        },
+        {
+          "id": "I4210118689",
+          "name": "Joint Research Centre",
+          "country": "IT",
+          "type": "government"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-632dc0bcd186-001",
+      "inputSha256": "f32fb3f7708392883447ec52530939fb62f3d971365623732fd5a474f9a46d39",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-632dc0bcd186-002",
+      "inputSha256": "54375c69ae2d6bbfef9b2ecfb1f47f9f95a790f194462a20b3e57b44a772cc68",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4360784665",
+      "institutions": [
+        {
+          "id": "I115752224",
+          "name": "University of Insubria",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-632dc0bcd186-003",
+      "inputSha256": "69c9177f3de5adef9d3ff8283bf4184be3834f0e97b198af4567682599c176ce",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-7f70be396631-001",
+      "inputSha256": "51dedba2ab76f6ace864eab1539eb13746f308bc4e90725f2c32b59fc229b11c",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-8b3f2d6a91c4-001",
+      "inputSha256": "76c51506fc5f1b4c73929e9601834e0424227bf63920151ebad26c478a3db7da",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-8b3f2d6a91c4-002",
+      "inputSha256": "94632c81f68b4e1c662882420bcfb3e20aa908d5ebbe6c46f184cc08d814d9db",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-8b3f2d6a91c4-003",
+      "inputSha256": "9255ba28272940047cc6279af8adef1c7655c8e6f6a7a3b2993dfd8c8a79e69e",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-8b3f2d6a91c4-004",
+      "inputSha256": "5f7c4c35ae5179fb54f72e555badc4c4e9f21ce977e31d424f8e8e8d4856bcfd",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-951a8ec0de3a-001",
+      "inputSha256": "a6a02623c2b4d2c3a36675afb56263d4d1370f2a76ae15e00d2de0a8f76c4c09",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W3166703716",
+      "institutions": [
+        {
+          "id": "I92715842",
+          "name": "University of West Bohemia in Pilsen",
+          "country": "CZ",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-951a8ec0de3a-002",
+      "inputSha256": "be86a1ccfb5680c77d0150612b99bbc3daee70b5f6fa7e679d8b2de10792499a",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-962e7c8b450c-001",
+      "inputSha256": "282367d5f46feda26830fb72f7d5636cbe76581986e16b0055bbdb0e247e4bc7",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-962e7c8b450c-002",
+      "inputSha256": "9ef6dd1c7567909aa4f5c40c71699cf136ea4d6235f93c05e43cee54f519df29",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-a6b4145d08dd-001",
+      "inputSha256": "108c71e81d2a35f31d67d384be1e026bca790f39658c2fb304ed76b7f0c4d5b8",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4413384986",
+      "institutions": [
+        {
+          "id": "I120125038",
+          "name": "Bond University",
+          "country": "AU",
+          "type": "education"
+        },
+        {
+          "id": "I153230381",
+          "name": "Charles Sturt University",
+          "country": "AU",
+          "type": "education"
+        },
+        {
+          "id": "I196829312",
+          "name": "La Trobe University",
+          "country": "AU",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-a6b4145d08dd-002",
+      "inputSha256": "bd9db8e08f73d1e3a51ce2e8673158af4ef95f84d071de3ee6b4585d47e001ed",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W4293251223",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-a6b4145d08dd-003",
+      "inputSha256": "62c4f0814bb9edd95c81981bf538c0957275efeab8c258904105f38494bea408",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W4414217417",
+      "institutions": [
+        {
+          "id": "I100930933",
+          "name": "University College Dublin",
+          "country": "IE",
+          "type": "education"
+        },
+        {
+          "id": "I155781252",
+          "name": "University of South Carolina",
+          "country": "US",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-a6b4145d08dd-004",
+      "inputSha256": "83186b5d5678b582112b7e5b6f532bdad06c978f000685908728b8bbfd79e871",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-a6b4145d08dd-005",
+      "inputSha256": "50d67fc30a7466c4081e59ce431628f00b9c1e87282099155491694f5e732241",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-a6b4145d08dd-006",
+      "inputSha256": "b58faf145503efb1064c56748a55335c259e21b129f6845260f4bb74b21112f6",
+      "status": "no_affiliation",
+      "sourceUrl": "https://api.openalex.org/works/W4408852299",
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-bc96956790e3-001",
+      "inputSha256": "30d255b7d8fa811e874b8e1b33b1e5e4322982a02bdab4241ffd01147e36b777",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-eafcc7998720-001",
+      "inputSha256": "2ffba3c3b42a721569828442b825551a89878e141c4c8ab56d8d121640fbb3b2",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-14-EXTRA-f9c9c7ddebe4-001",
+      "inputSha256": "c833ce76d7c15b643698a0c616e57b28ec96457276c942c18b226683f8a91418",
+      "status": "matched",
+      "sourceUrl": "https://api.openalex.org/works/W2152869387",
+      "institutions": [
+        {
+          "id": "I103320735",
+          "name": "Università Cattolica del Sacro Cuore",
+          "country": "IT",
+          "type": "education"
+        }
+      ]
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-18-001",
+      "inputSha256": "07efd32c71b6ec0b9bf3149f306a7bbfb36fdf412373390da66cd1d66a2a2f41",
+      "status": "conflict",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-18-EXTRA-a969e7a931d6-001",
+      "inputSha256": "021c0a16da03251bffa9fca616244e3452ed8a6edce9f43a4291716e2de55393",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    },
+    {
+      "id": "CAND-ACADEMIC-2026-09-27-EXTRA-4cf7a1d20b6e-001",
+      "inputSha256": "688070380d1ab693dbb65d8690583b75cda8fb845d64275e449af34e5610db4b",
+      "status": "no_doi",
+      "sourceUrl": null,
+      "institutions": []
+    }
+  ]
+}

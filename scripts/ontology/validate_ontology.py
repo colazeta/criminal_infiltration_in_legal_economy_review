@@ -628,6 +628,56 @@ def check_paper_taxonomy_contract(profile: dict[str, Any]) -> None:
             fail("paper_taxonomy_abstention_has_category")
 
 
+def check_research_atlas_contract(profile: dict[str, Any]) -> None:
+    """Keep summary-based places and affiliations separate from study evidence."""
+    from scripts.metrics import atlas_affiliations, atlas_places
+
+    module = load_json(ROOT / "ontology/modules/research-atlas.json")
+    places, affiliations = module["places"], module["affiliations"]
+    if (module["profile_version"] != profile["version"] or module["target_class"] != "CandidateRecord"
+            or module["register"] != "site/data/paper-register.json"
+            or module["category_mapping"] != "ontology/modules/paper-taxonomy.json"
+            or any(module.get(k) is not False for k in (
+                "scientific_decision", "canonical_identity", "scientific_study_geography"))
+            or places["class"] != "AssistantRecommendation" or places["method"] != atlas_places.METHOD
+            or places["builder"] != "scripts/metrics/atlas_places.py"
+            or affiliations["builder"] != "scripts/metrics/atlas_affiliations.py"
+            or affiliations["class"] != "MetadataAssertion"
+            or set(affiliations["statuses"]) != atlas_affiliations.OUTCOMES
+            or {places["class"], affiliations["class"], module["target_class"]} - set(profile["classes"])
+            or places["artifact"] != "site/atlas-places.json"
+            or affiliations["artifact"] != "site/atlas-affiliations.json"
+            or module["basemap"]["artifact"] != "site/atlas-world.json"):
+        fail("research_atlas_scope_drift")
+
+    # Pages builds the synopsis layer later. Reconstruct it offline from governed
+    # inputs. The affiliation snapshot is independent and can predate new records.
+    projected = atlas_places.build_payload(ROOT)
+    snapshot = atlas_affiliations.validate_snapshot(load_json(ROOT / affiliations["artifact"]))
+    for spec, payload, field, nested, extra in (
+        (places, projected, "places", "place", set()),
+        (affiliations, snapshot, "institutions", "institution", {"status"}),
+    ):
+        mappings = [spec["envelope"], spec["record"], spec[nested]]
+        if (payload["schemaVersion"] != 1 or set(spec["envelope"]) != set(payload)
+                or not all(semantic_target_valid(value, profile) for m in mappings for value in m.values())
+                or set(spec["record"]) != {"id", "inputSha256", "sourceUrl", field} | extra
+                or spec["record"].get("id") != "candidate_id"
+                or spec["record"].get("inputSha256") != "v2_input_sha256"
+                or spec["record"].get("sourceUrl") != "prov:wasDerivedFrom"):
+            fail("research_atlas_mapping_drift:" + field)
+        for row in payload["records"]:
+            if (set(row) != set(spec["record"]) or field not in row
+                    or any(set(item) != set(spec[nested]) for item in row[field])):
+                fail("research_atlas_unmapped_record:" + field)
+    if (places["record"].get("places") != "schema:spatialCoverage"
+            or places["place"] != {"country": "schema:identifier", "evidence": "evidence_locator"}
+            or affiliations["record"].get("institutions") != "schema:affiliation"
+            or affiliations["institution"] != {"id": "v2_affiliation_id", "name": "schema:name",
+                                               "country": "schema:addressCountry", "type": "schema:additionalType"}):
+        fail("research_atlas_geographical_role_drift")
+
+
 def check_delivery_contract(profile: dict[str, Any]) -> None:
     """Check every additive delivery table, public/import field and assessed-fact role."""
     def valid_slot(value: str) -> bool:
@@ -692,6 +742,7 @@ def validate_all(*, quiet: bool = False) -> dict[str, int | str]:
     check_annotation_archive(profile)
     check_public_research_contract(profile)
     check_paper_taxonomy_contract(profile)
+    check_research_atlas_contract(profile)
     check_delivery_contract(profile)
     check_surveillance_source_policy(profile)
     check_intake_access_contract(profile)
