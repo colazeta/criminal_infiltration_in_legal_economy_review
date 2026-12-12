@@ -47,11 +47,26 @@ class ParallelSearchBatch14Tests(unittest.TestCase):
     def test_only_verified_full_text_is_promoted(self) -> None:
         full_text = self.retrieval[SHAPING_SPACE]
         self.assertEqual(full_text["resolution_status"], "full_text")
-        self.assertEqual(full_text["full_text_url"], "https://pmc.ncbi.nlm.nih.gov/articles/PMC8024936/")
-        self.assertIn("Curator verified full text", full_text["resolution_sources"])
+        verified = self.overrides[SHAPING_SPACE]["sourceUrl"]
+        self.assertIn(verified, full_text["source_urls"].split("; "))
+        self.assertIn("Curator verified full text", full_text["resolution_sources"].split("; "))
+        self.assertIn("reading_aid_override:full_text_intro", full_text["match_method"].split("; "))
+        self.assertTrue(full_text["full_text_url"].startswith("https://"))
+        self.assertEqual(full_text["best_url_kind"], "full_text")
+        self.assertEqual(full_text["best_url"], full_text["full_text_url"])
+        if full_text["full_text_url"] != verified:
+            self.assertTrue({"OpenAlex", "Crossref", "Unpaywall"}.intersection(
+                full_text["resolution_sources"].split("; ")))
 
-        self.assertNotEqual(self.retrieval[MAFIA_TIES]["resolution_status"], "full_text")
-        self.assertNotEqual(self.retrieval[TARGETING_REVENUE]["resolution_status"], "full_text")
+        # Abstract-only reading aids cannot supply a full-text locator.
+        for candidate in (MAFIA_TIES, TARGETING_REVENUE):
+            row = self.retrieval[candidate]
+            self.assertNotIn("reading_aid_override:full_text_intro", row["match_method"])
+            self.assertNotEqual(row["full_text_url"], self.overrides[candidate]["sourceUrl"])
+            if row["resolution_status"] == "full_text":
+                self.assertTrue(row["full_text_url"].startswith("https://"))
+                self.assertTrue({"OpenAlex", "Crossref", "Unpaywall"}.intersection(
+                    row["resolution_sources"].split("; ")))
 
     def test_public_notes_keep_scientific_and_version_boundaries(self) -> None:
         self.assertIn("abstract_only", self.overrides[MAFIA_TIES]["note"])

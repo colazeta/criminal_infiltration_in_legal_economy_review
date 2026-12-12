@@ -272,6 +272,26 @@ function coverageRow(candidate, final, providers, errors, checkedAt, retrieval) 
   };
 }
 
+// An unavailable provider cannot disprove its previous observation. A missing
+// abstract after a successful call, or an outage elsewhere, gets no such fallback.
+export function retainFailedProviderCoverage(prior, fresh) {
+  if (fresh.coverage_status !== "needs_web_search" || prior?.coverage_status !== "available"
+      || prior.candidate_id !== fresh.candidate_id || prior.title !== fresh.title || prior.doi !== fresh.doi
+      || !["doi", "title_year"].includes(prior.match_type) || !safeHttpsUrl(prior.article_url)
+      || !Number.isFinite(daysBetween(prior.checked_at, fresh.checked_at))) return fresh;
+  const providerFailed = fresh.provider_errors.split("; ").some((error) => {
+    const [provider, code] = error.split(":");
+    return provider === prior.abstract_source && /^(upstream_(429|5[0-9]{2})|fetch failed|TimeoutError)$/.test(code);
+  });
+  if (!providerFailed) return fresh;
+  return {
+    ...prior,
+    providers_tried: fresh.providers_tried,
+    provider_errors: fresh.provider_errors,
+    notes: `Prior abstract availability retained without re-verification. Provider errors refer to the ${fresh.checked_at} refresh.`,
+  };
+}
+
 async function inspectCandidate(candidate, retrieval, prior, checkedAt) {
   if (reusableAvailable(candidate, prior, checkedAt)) {
     return {
@@ -328,7 +348,7 @@ async function inspectCandidate(candidate, retrieval, prior, checkedAt) {
     }
   }
 
-  return coverageRow(candidate, final, providers, errors, checkedAt, retrieval);
+  return retainFailedProviderCoverage(prior, coverageRow(candidate, final, providers, errors, checkedAt, retrieval));
 }
 
 async function runPool(candidates, retrievals, previous, checkedAt) {
@@ -393,7 +413,9 @@ async function main() {
   console.log(JSON.stringify(summary));
 }
 
-main().catch((error) => {
-  console.error(error?.stack || error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error?.stack || error);
+    process.exitCode = 1;
+  });
+}

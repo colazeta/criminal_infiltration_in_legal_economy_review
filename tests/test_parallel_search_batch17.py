@@ -61,9 +61,20 @@ class ParallelSearchBatch17Tests(unittest.TestCase):
         for candidate_id, url in expected.items():
             row = self.abstract[candidate_id]
             self.assertEqual(row["coverage_status"], "available")
-            self.assertEqual(row["match_type"], "verified_abstract_source")
-            self.assertEqual(row["article_url"], url)
-            self.assertEqual(row["providers_tried"], "curator verified abstract source")
+            self.assertEqual(row["doi"], self.queue[candidate_id]["doi"])
+            self.assertEqual(row["title"], self.queue[candidate_id]["title"])
+            if row["match_type"] == "verified_abstract_source":
+                self.assertEqual(row["article_url"], url)
+                self.assertIn("curator verified abstract source", row["providers_tried"].split("; "))
+            else:
+                # The bridge only promotes unresolved rows. A DOI match can
+                # independently supply coverage while the curated URL stays fixed.
+                self.assertEqual(row["match_type"], "doi")
+                self.assertEqual(row["match_score"], "1")
+                self.assertIn(row["abstract_source"], row["providers_tried"].split("; "))
+                self.assertTrue(row["article_url"].startswith("https://"))
+                if row["article_url"].startswith("https://doi.org/"):
+                    self.assertEqual(row["article_url"].lower(), f"https://doi.org/{row['doi']}".lower())
 
     def test_abstract_only_records_are_not_promoted_to_full_text(self) -> None:
         for candidate_id, source_url in (

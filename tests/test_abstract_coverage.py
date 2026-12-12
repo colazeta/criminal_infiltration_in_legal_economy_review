@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -48,6 +49,37 @@ class AbstractCoverageTests(unittest.TestCase):
         self.assertIn('const CONCURRENCY = 1', script)
         self.assertIn('reusableAvailable', script)
         self.assertIn('650', script)
+
+    def test_abstract_provider_failure_preserves_only_the_same_dated_evidence(self) -> None:
+        subprocess.run(["node", "--input-type=module", "-e", """
+            import assert from 'node:assert/strict';
+            import { retainFailedProviderCoverage as retain } from './scripts/abstracts/backfill_coverage.mjs';
+            const prior = {
+              candidate_id: 'CAND-1', title: 'Paper', doi: '10.1234/one',
+              coverage_status: 'available', article_url: 'https://doi.org/10.1234/one',
+              abstract_source: 'OpenAlex', match_type: 'doi', checked_at: '2026-09-10',
+            };
+            const failed = {
+              ...prior, coverage_status: 'needs_web_search', match_type: 'needs_web_search',
+              abstract_source: '', checked_at: '2026-12-06', providers_tried: 'OpenAlex; Crossref',
+              provider_errors: 'OpenAlex:upstream_429',
+            };
+            const retained = retain(prior, failed);
+            assert.equal(retained.coverage_status, 'available');
+            assert.equal(retained.checked_at, prior.checked_at);
+            assert.equal(retained.abstract_source, prior.abstract_source);
+            assert.equal(retained.provider_errors, failed.provider_errors);
+            assert.ok(retained.notes.includes(failed.checked_at));
+            assert.deepEqual(retain(retained, failed), retained);
+            for (const changes of [
+              { candidate_id: 'CAND-2' }, { title: 'Another' }, { doi: '10.1234/two' },
+              { provider_errors: 'Crossref:upstream_429' }, { provider_errors: '' },
+              { provider_errors: 'OpenAlex:upstream_404' }, { coverage_status: 'available' },
+            ]) {
+              const next = { ...failed, ...changes };
+              assert.equal(retain(prior, next), next);
+            }
+        """], cwd=ROOT, check=True)
 
     def test_coverage_is_synced_into_candidate_issues(self) -> None:
         sync = (ROOT / "scripts/abstracts/sync_issue_coverage.py").read_text(encoding="utf-8")
