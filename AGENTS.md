@@ -189,3 +189,13 @@ Apply `docs/operations/two-lane-delivery.md`. As of the 22 September owner conso
 The operational objective is durable paper-stage progress. Before substantial candidate research, establish the authorised persistence path for the intended next stage. Do not build large read-only cohorts when the writer/claim/dispatch path is unavailable, and do not repeat an unchanged zero-persistence strategy until its recorded prerequisite changes. Shared throughput/persistence/calibration engineering remains with the repository-designated maintenance owner/lane; engineering activity is reported separately and does not count as paper enrichment until it causes real persisted paper-stage transitions.
 
 Durable non-decisional query checkpoint fragments may be appended to the single existing operational issue #696 before terminal intake. This is a narrow write-boundary extension, not candidate registration or a completed run. The same mandate authorises original-byte retention in the existing private enrichment store and public reading only for independently verified reusable rights. Private evidence, scientific acceptance and historical decisions remain protected. CILE-COMPLETION-POLICY-2 permits independently accepted grounded framework non-applicability and explicitly distinguishes mandatory/optional facts. No acceptance is inferred from this engineering mandate.
+
+## Contribution categories · owner instruction of 12 December 2026
+
+Apply `docs/operations/taxonomy-decisions.md` and the mapping in
+`ontology/modules/taxonomy-decision.json`. After genuine accepted calibration,
+use the service's current, full-text, independently concordant classification
+as definitive for contribution categories only. Keep the two assessments intact
+and honour curator corrections and suspensions. Provisional reading aids cannot
+supply either reading. Existing rules still govern calibration approval,
+completion, scientific validation, identity, eligibility and publication.

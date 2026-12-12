@@ -50,7 +50,7 @@ export async function verifiedManifest(env,prNumber,path,get=github){
   return {manifest,approval:{repository:env.GITHUB_REPOSITORY,pr_number:prNumber,reviewed_commit:pr.head.sha,human_login:env.CURATOR_LOGIN,human_review_id:String(review.id),approved_at:review.submitted_at}};
 }
 
-async function proposalState(env,target,proposalId=null){
+export async function proposalState(env,target,proposalId=null){
   const proposal=proposalId
     ?await S(env.REVIEW_DB,'SELECT * FROM enrichment_proposals WHERE proposal_id=? AND target_id=? AND input_sha256=?',proposalId,target.target_id,target.input_sha256).first()
     :await S(env.REVIEW_DB,'SELECT * FROM enrichment_proposals WHERE target_id=? AND input_sha256=? ORDER BY created_at DESC,proposal_id DESC LIMIT 1',target.target_id,target.input_sha256).first();
@@ -66,7 +66,7 @@ async function proposalState(env,target,proposalId=null){
   if(!text(input.generated_by?.model,200)||!isSha(input.generated_by?.prompt_sha256))throw Error('accepted_calibration_required');
   return {proposal,input,facts};
 }
-async function sourceSnapshot(env,target,input){
+export async function sourceSnapshot(env,target,input){
   const list=[];
   for(const id of input.source_ids){
     const source=await S(env.REVIEW_DB,'SELECT source_id,provider,source_url,evidence_kind,content_sha256,storage_key,version_label,language,retention_basis,licence_status,observed_at FROM enrichment_sources WHERE source_id=? AND target_id=? AND input_sha256=?',id,target.target_id,target.input_sha256).first();
@@ -97,7 +97,7 @@ async function referenceState(env,target,upTo=null){
   for(const row of bibliography)if(await sha256(row.payload_json)!==row.payload_sha256)throw Error('bibliography_integrity_failure');
   return {observations,coverage,bibliography,hash:await sha256(canonicalJson({observations,coverage,bibliography}))};
 }
-async function calibrationFor(env,input,calibrationId=null){
+export async function calibrationFor(env,input,calibrationId=null){
   const sql=calibrationId
     ?'SELECT * FROM enrichment_calibration_receipts WHERE calibration_id=?'
     :'SELECT * FROM enrichment_calibration_receipts WHERE protocol_version=? AND codebook_version=? AND model=? AND prompt_sha256=? ORDER BY approved_at DESC,calibration_id DESC LIMIT 1';

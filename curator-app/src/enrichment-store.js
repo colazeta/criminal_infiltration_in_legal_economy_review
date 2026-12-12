@@ -1,3 +1,4 @@
+import {requireTaxonomyReference,indexTaxonomyCheckpoint,publicTaxonomy,curatorTaxonomy} from "./taxonomy-decisions.js";
 /* SQLite/KV adapter for an isolated private Durable Object, not a D1 permission bypass.
    Both backends implement the same versioned enrichment contract; canonical tables are absent. */
 import deliveryMigration from './enrichment-delivery-migration.json' with {type:'json'};
@@ -339,7 +340,12 @@ export class EnrichmentStoreCore {
       if(data.operation==='completion-approval')return json(await importCompletionApproval(env,{target_id:data.target_id,pr_number:data.pr_number},undefined,now),201);
       if(env.PAPER_ENRICHMENT_ENABLED!=='true')return json({error_code:'enrichment_inactive'},409);
       if(data.operation==='development-checkpoint-get')return json(await readDevelopmentCheckpoint(this.evidence,data.checkpoint));
-      if(data.operation==='development-checkpoint-put')return json(await writeDevelopmentCheckpoint(this.evidence,data.checkpoint),201);
+      if(data.operation==='development-checkpoint-put'){
+        await requireTaxonomyReference(this.ctx.storage,this.evidence,data.checkpoint);
+        const stored=await writeDevelopmentCheckpoint(this.evidence,data.checkpoint);
+        await indexTaxonomyCheckpoint(this.ctx.storage,this.evidence,data.checkpoint);
+        return json(stored,201);
+      }
       if(data.operation==='document-retention-claim')return json(await claimF1Retention(env,data.target_id,now),201);
       if(data.operation==='document-retention-release')return json(await releaseF1RetentionClaim(env,data.target_id,data.checkpoint,now));
       if(data.operation==='document-retention-abort')return json(await abortF1RetentionClaim(env,data.target_id,data.checkpoint,now));
@@ -393,6 +399,11 @@ export class EnrichmentStoreCore {
     if(url.pathname==='/api/paper-enrichment/document'&&['GET','HEAD'].includes(request.method)){try{return await documentResponse(env,url.searchParams.get('id'),url.searchParams.get('document'),request)}catch(e){return json({error:e.code||'document_unavailable'},e.status||503)}}
     if(url.pathname==='/public-research'&&request.method==='GET')return json(await readPublicResearch(env,url.searchParams.get('id')));
     if(url.pathname==='/public-annotations'&&request.method==='GET')return json(await readPublicAnnotations(env,url.searchParams.get('id')));
+    if(url.pathname==='/api/paper-enrichment/taxonomy')return curatorTaxonomy(request,env,this.ctx.storage);
+    if(url.pathname==='/public-taxonomy'&&request.method==='GET'){
+      try{return json(await publicTaxonomy(env,this.ctx.storage,url.searchParams.get('id')))}
+      catch{return json({error:'taxonomy_unavailable'},503)}
+    }
     if(url.pathname==='/public-completion'&&request.method==='GET')return json(await readPublicCompletion(env,url.searchParams.get('id')));
     if(url.pathname==='/tick')return json(await this.schedule.tick());
     if(url.pathname==='/api/paper-enrichment/status'&&request.method==='GET')return json(await this.aggregate());
