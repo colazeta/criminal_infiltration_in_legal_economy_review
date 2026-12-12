@@ -12,14 +12,17 @@ import os
 from pathlib import Path
 import sys
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts.curation.build_paper_register import FIELDS
 from scripts.curation.build_paper_support import validate_payload as support_index
+from scripts.curation import build_paper_taxonomy as taxonomy
 MAX_BYTES = 16 * 1024 * 1024
 RENDERER_ASSETS = ('paper-register.js', 'paper-sheet-support.js', 'paper-sheet-research.js',
+                   'paper-sheet-manual.js', 'paper-taxonomy.js',
                    'workspace.js', 'index.html', 'styles.css', 'classic-site.css', 'application.css',
                    'database.html', 'database.css', 'database.js', 'stats.html',
                    'bibliometrics.css', 'statistics-notice.css', 'method.html', 'method.css',
@@ -81,7 +84,33 @@ def public_bytes(url: str) -> bytes:
         raise ValueError('Public register exceeds the bounded read size')
     return body
 
-def verify_sheet_support(register_url: str, expected_register: Path) -> dict:
+def verify_taxonomy(base_url: str, site: Path, register: dict, support: dict) -> dict:
+    """Attest the released suggestions and the public inputs used by the reader."""
+    expected = json.loads((site / 'paper-taxonomy.json').read_text(encoding='utf-8'))
+    body = public_bytes(base_url + '/paper-taxonomy.json')
+    served = json.loads(body)
+    if (not isinstance(served, dict) or set(served) != {'schemaVersion', 'method', 'codebook', 'records'}
+            or served['schemaVersion'] != 1 or served['method'] != taxonomy.METHOD
+            or served['codebook'] != taxonomy.CODEBOOK or not isinstance(served['records'], list)
+            or taxonomy.digest(served) != taxonomy.digest(expected)):
+        raise ValueError('Public paper taxonomy mismatch')
+    # A mixed release could otherwise match the local file but fail in the reader.
+    records = record_index(register)
+    aids = support_index(support)
+    rows = served['records']
+    if records.keys() != aids.keys() or len(rows) != len(records):
+        raise ValueError('Public paper taxonomy coverage mismatch')
+    for row, cid in zip(rows, sorted(records)):
+        if (not isinstance(row, dict) or set(row) != taxonomy.FIELDS or row['id'] != cid
+                or row['inputSha256'] != taxonomy.digest({'record': records[cid], 'readingAid': aids[cid]['readingAid']})):
+            raise ValueError('Public paper taxonomy input mismatch')
+    return {'method': served['method'], 'codebook': served['codebook'],
+            'served_records': len(rows), 'served_bytes_sha256': hashlib.sha256(body).hexdigest(),
+            'status_counts': dict(Counter(r['status'] for r in rows)),
+            'review_counts': dict(Counter(r['review'] for r in rows)),
+            'primary_counts': dict(Counter(r['primary'] for r in rows if r['primary']))}
+
+def verify_sheet_support(register_url: str, expected_register: Path, served_register: dict | None = None) -> dict:
     # The existing archive workflow calls this verifier after its normal build.
     # Missing support or stale entry documents/styles fail publication verification.
     # Pages attests static private-console shells only, never Worker/authenticated state.
@@ -92,8 +121,12 @@ def verify_sheet_support(register_url: str, expected_register: Path) -> dict:
     base_url = register_url[:-len(suffix)]
     expected = json.loads((site / 'paper-support.json').read_text(encoding='utf-8'))
     body = public_bytes(base_url + '/paper-support.json')
-    receipt = compare_support(expected, json.loads(body))
+    served = json.loads(body)
+    receipt = compare_support(expected, served)
     receipt['served_bytes_sha256'] = hashlib.sha256(body).hexdigest()
+    if served_register is None:
+        served_register = json.loads(expected_register.read_text(encoding='utf-8'))
+    receipt['taxonomy'] = verify_taxonomy(base_url, site, served_register, served)
     receipt['renderer_assets'] = {}
     for name in RENDERER_ASSETS:
         local = (site / name).read_bytes()
@@ -119,8 +152,9 @@ def main() -> None:
     for attempt in range(1, args.attempts + 1):
         try:
             body = public_bytes(args.url)
-            receipt = compare_registers(expected, json.loads(body))
-            receipt['paper_sheet_support'] = verify_sheet_support(args.url, args.expected)
+            served = json.loads(body)
+            receipt = compare_registers(expected, served)
+            receipt['paper_sheet_support'] = verify_sheet_support(args.url, args.expected, served)
             receipt.update(url=args.url, verified_at=datetime.now(timezone.utc).isoformat(),
                            served_bytes_sha256=hashlib.sha256(body).hexdigest(), attempt=attempt,
                            workflow_run_id=os.environ.get('GITHUB_RUN_ID'),
