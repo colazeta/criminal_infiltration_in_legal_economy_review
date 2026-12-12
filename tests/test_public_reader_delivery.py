@@ -32,16 +32,18 @@ class PublicReaderDeliveryTests(unittest.TestCase):
         (self.site / 'paper-taxonomy.json').write_text(json.dumps(self.taxonomy))
         (self.site / 'atlas-places.json').write_text(json.dumps(self.places))
         for name in RENDERER_ASSETS:
+            (self.site / name).parent.mkdir(exist_ok=True, parents=True)
             (self.site / name).write_bytes((ROOT / 'site' / name).read_bytes())
 
     def served(self, url):
-        return (self.site / url.rsplit('/', 1)[-1]).read_bytes()
+        return (self.site / url.removeprefix('https://example.test/project/')).read_bytes()
 
     def test_receipt_attests_navigation_and_layout_bytes(self):
         with patch('scripts.curation.verify_published_register.public_bytes', self.served):
             receipt = verify_sheet_support(URL, self.register_path)
         self.assertTrue({'paper-taxonomy.js', 'paper-sheet-manual.js', 'atlas.html', 'atlas.js',
-                         'atlas-model.js', 'atlas.css', 'atlas-world.json', 'atlas-affiliations.json'}
+                         'atlas-model.js', 'atlas.css', 'atlas-world.json', 'atlas-affiliations.json',
+                         'paper-reader.js', 'pdf-pages.mjs', 'vendor/pdfjs/pdf.worker.min.mjs'}
                         <= receipt['renderer_assets'].keys())
         for name in RENDERER_ASSETS:
             self.assertEqual(receipt['renderer_assets'][name],

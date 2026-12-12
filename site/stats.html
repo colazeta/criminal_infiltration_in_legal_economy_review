@@ -8,27 +8,28 @@
       content="Statistiche bibliometriche del corpus e metriche operative verificabili della living review sulla criminal infiltration nell'economia legale."
     />
     <title>Statistiche della ricerca · Criminal Infiltration Archive</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>◫</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%230e2b30'/%3E%3Cg fill='none' stroke='%23c9fa87' stroke-width='2'%3E%3Ccircle cx='21' cy='21' r='14'/%3E%3Cellipse cx='21' cy='21' rx='7' ry='14' transform='rotate(35 21 21)'/%3E%3C/g%3E%3C/svg%3E">
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./classic-site.css" />
     <link rel="stylesheet" href="./bibliometrics.css?v=sections-20260929" />
     <link rel="stylesheet" href="./statistics-notice.css?v=20260918" />
+    <link rel="stylesheet" href="./public.css?v=reading-20261212" />
     <link rel="stylesheet" href="./application.css?v=sections-20260929" />
     <script src="./stats.js?v=notices-20260918" defer></script>
     <script src="./workspace.js?v=notes-20261212" defer></script>
     <script src="./paper-register.js?v=notes-20261212" defer></script>
-    <script src="./enrichment-statistics.js?v=review-20261212" defer></script>
-    <script src="./bibliometrics.js?v=status-20260917" defer></script>
+    <script src="./bibliometrics.js?v=reading-20261212" defer></script>
   </head>
-  <body class="classic-site classic-stats">
+  <body id="public" class="classic-site classic-stats">
     <a class="skip-link" href="#literature-statistics">Vai alle statistiche</a>
 
     <header class="site-header"><div class="header-inner">
         <a class="brand" href="./index.html" aria-label="Criminal Infiltration — archivio">
-          <span class="brand-mark" aria-hidden="true">CI</span>
-          <span><strong>Criminal Infiltration</strong><small>Literature review</small></span>
+          <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(32 20 20)"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="7"/><path d="M3 20h34"/></g><circle cx="31" cy="12" r="4" fill="#138674" stroke="#fff" stroke-width="1.8"/></svg>
+          <span><strong>Criminal Infiltration</strong><small>Living literature review</small></span>
         </a>
         <nav class="app-nav" aria-label="Navigazione principale" lang="it"><a href="./index.html">Archivio</a><a href="./database.html">Database</a><a href="./stats.html" aria-current="page">Statistiche</a><a href="./method.html">Metodo</a><a href="./model.html">Modello</a><a href="./curate.html">Curatore</a></nav>
+        <a class="atlas-link" href="./atlas.html" lang="it">Atlante</a>
       </div></header>
 
     <main id="main-content">
@@ -105,11 +106,13 @@
             </article>
           </div>
 
-          <article class="bibliometric-panel" aria-labelledby="journal-evolution-title">
-            <h3 id="journal-evolution-title">Evoluzione annuale dei top 10 journal / sedi</h3>
-            <p>La matrice usa un top 10 fisso sull’intera vista selezionata. L’intensità della cella rappresenta il conteggio annuale; il numero resta sempre visibile.</p>
-            <div id="journal-evolution"></div>
-          </article>
+          <details class="operations-disclosure">
+            <summary id="journal-evolution-title">Evoluzione annuale dei top 10 journal / sedi</summary>
+            <article class="bibliometric-panel" aria-labelledby="journal-evolution-title">
+              <p>La matrice usa un top 10 fisso sull’intera vista selezionata. L’intensità della cella rappresenta il conteggio annuale; il numero resta sempre visibile.</p>
+              <div id="journal-evolution"></div>
+            </article>
+          </details>
 
           <div class="bibliometric-grid">
             <article class="bibliometric-panel" aria-labelledby="top-authors-title">
@@ -125,19 +128,21 @@
             </article>
           </div>
 
-          <article class="bibliometric-panel" aria-labelledby="author-evolution-title">
-            <h3 id="author-evolution-title">Evoluzione annuale dei top 10 autori</h3>
-            <p>Conteggi grezzi per anno per i dieci autori più presenti nell’intera vista selezionata.</p>
-            <div id="author-evolution"></div>
-          </article>
+          <details class="operations-disclosure">
+            <summary id="author-evolution-title">Evoluzione annuale dei top 10 autori</summary>
+            <article class="bibliometric-panel" aria-labelledby="author-evolution-title">
+              <p>Conteggi grezzi per anno per i dieci autori più presenti nell’intera vista selezionata.</p>
+              <div id="author-evolution"></div>
+            </article>
+          </details>
         </div>
       </section>
 
       <section class="definitions-section" id="enrichment-statistics">
         <div class="section-heading"><h2>Analisi e validazione scientifica</h2></div>
-        <p role="status" id="enrichment-statistics-status">Caricamento dello stato delle analisi…</p>
+        <p role="status" id="enrichment-statistics-status">Stato delle analisi da caricare.</p>
         <p>Il numero delle valutazioni completate non è disponibile nei dati pubblici. La validazione richiede una revisione umana. L’inclusione nel corpus è una decisione separata. <a href="./method.html#reading-status">Come leggere questi dati</a></p>
-        <button type="button" id="enrichment-statistics-refresh" hidden>Riprova caricamento</button>
+        <button type="button" id="enrichment-statistics-refresh" aria-describedby="enrichment-statistics-status" data-src="./enrichment-statistics.js?v=review-20261212" hidden>Carica stato delle analisi</button>
       </section>
 
       <details class="operations-disclosure" id="research-statistics">

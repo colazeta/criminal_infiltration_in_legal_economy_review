@@ -8,27 +8,26 @@
       content="A governed collection of anti-money-laundering and economic or financial-crime literature outside the criminal-infiltration review corpus."
     />
     <title>Broader AML Literature Collection</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>◫</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%230e2b30'/%3E%3Cg fill='none' stroke='%23c9fa87' stroke-width='2'%3E%3Ccircle cx='21' cy='21' r='14'/%3E%3Cellipse cx='21' cy='21' rx='7' ry='14' transform='rotate(35 21 21)'/%3E%3C/g%3E%3C/svg%3E">
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./classic-site.css" />
+    <link rel="stylesheet" href="./public.css?v=reading-20261212" />
     <link rel="stylesheet" href="./application.css?v=sections-20260929" />
     <script src="./aml.js?v=oa-030" defer></script>
   </head>
-  <body class="classic-site classic-aml">
+  <body id="public" class="classic-site classic-aml">
     <a class="skip-link" href="#aml-collection">Skip to the collection</a>
 
     <header class="site-header"><div class="header-inner">
         <a class="brand" href="./index.html" aria-label="Criminal Infiltration — archivio">
-          <span class="brand-mark" aria-hidden="true">CI</span>
-          <span><strong>Criminal Infiltration</strong><small>Literature review</small></span>
+          <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(32 20 20)"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="7"/><path d="M3 20h34"/></g><circle cx="31" cy="12" r="4" fill="#138674" stroke="#fff" stroke-width="1.8"/></svg>
+          <span><strong>Criminal Infiltration</strong><small>Living literature review</small></span>
         </a>
         <nav class="app-nav" aria-label="Navigazione principale" lang="it"><a href="./index.html">Archivio</a><a href="./database.html">Database</a><a href="./stats.html">Statistiche</a><a href="./method.html">Metodo</a><a href="./model.html">Modello</a><a href="./curate.html">Curatore</a></nav>
+        <a class="atlas-link" href="./atlas.html" lang="it">Atlante</a>
       </div></header>
 
     <main id="main-content">
-      <div class="page-tools" lang="it"><a href="#aml-methodology">Ambito della raccolta</a><a href="./data/secondary-collections.csv" download>Scarica CSV</a></div>
-      <p class="archive-reset-note" role="status">Archivio azzerato il 8 settembre 2026 · nuovo perimetro solo open access. Nessun seed approvato. Prima ricerca giornaliera prevista: 9 settembre, ore 07:00 Europe/Rome.</p>
-
       <section class="intro" aria-labelledby="page-title">
         <div>
           <p class="eyebrow">Related evidence · separate corpus</p>
@@ -39,17 +38,22 @@
             rule for criminal infiltration in the legal economy.
           </p>
         </div>
-        <aside class="scope-note secondary-scope-note" aria-label="Eligibility boundary">
-          <span class="scope-dot" aria-hidden="true"></span>
-          <div>
-            <strong>Outside the systematic-review corpus</strong>
-            <p>
-              Every record remains <code>not_eligible</code> for the core review.
-              Its presence here never changes inclusion counts or saturation.
-            </p>
-          </div>
-        </aside>
+        <details class="scope-note secondary-scope-note">
+          <summary>Outside the systematic review corpus</summary>
+          <p>Every record remains <code>not_eligible</code> for the core review.
+            Its presence here never changes inclusion counts or saturation.</p>
+        </details>
       </section>
+
+      <div class="page-tools">
+        <a href="#aml-methodology">Collection scope</a>
+        <a href="./data/secondary-collections.csv" download>Download CSV</a>
+        <details>
+          <summary>Collection history</summary>
+          <p>On 8 September 2026 the archive was reset to cover open access publications only.
+            The initial set was empty. The first daily search was scheduled for 9 September at 07:00, Europe/Rome.</p>
+        </details>
+      </div>
 
       <section class="metrics" aria-label="Collection status">
         <article>

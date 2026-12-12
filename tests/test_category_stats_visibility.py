@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_categorisation_panel_is_moved_outside_hidden_bibliometric_content():
     source = (ROOT / "site" / "bibliometrics.js").read_text(encoding="utf-8")
-    assert "import('./categorisation-statistics.js').then(() => {" in source
+    assert "import('./categorisation-statistics.js?v=reading-20261212').then(() => {" in source
     assert "ui.content.after(categorisation)" in source
 
 

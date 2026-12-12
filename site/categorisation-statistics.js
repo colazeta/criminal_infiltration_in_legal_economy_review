@@ -3,7 +3,6 @@
 (() => {
   'use strict';
 
-  const API = 'https://criminal-infiltration-curator.colazeta-research.workers.dev/api/public-paper-research';
   const CLASS_ENTRIES = [
     ['aetiology', 'Eziologia'],
     ['diagnosis', 'Diagnosi'],
@@ -27,7 +26,7 @@
     not_in_index: 'Record non presente nell’indice analitico pubblico',
   };
 
-  const anchor = document.querySelector('#author-evolution-title')?.closest('article');
+  const anchor = document.querySelector('#author-evolution-title')?.closest('details');
   if (!anchor) return;
 
   const el = (tag, text) => {
@@ -64,7 +63,10 @@
   status.className = 'bibliometric-note';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
-  const refresh = el('button', 'Aggiorna categorizzazioni');
+  status.id = 'categorisation-status';
+  const refresh = el('button', 'Carica categorie');
+  refresh.setAttribute('aria-describedby', status.id);
+  refresh.setAttribute('aria-controls', 'categorisation-content');
   refresh.type = 'button';
 
   const metrics = el('section');
@@ -87,6 +89,7 @@
   );
 
   const content = el('div');
+  content.id = 'categorisation-content';
   const empty = el('div');
   empty.className = 'empty-state';
   empty.hidden = true;
@@ -95,7 +98,7 @@
   const errorBox = el('div');
   errorBox.className = 'empty-state error-state';
   errorBox.hidden = true;
-  errorBox.append(el('h4', 'Le categorizzazioni non possono essere caricate'), el('p', 'Nessun valore viene stimato: riprova con “Aggiorna categorizzazioni”.'));
+  errorBox.append(el('h4', 'Le categorizzazioni non possono essere caricate'), el('p', 'Riprova con “Ricarica categorie”.'));
 
   const categoryPanel = el('article');
   categoryPanel.className = 'bibliometric-panel';
@@ -140,72 +143,34 @@
   let loaded = false;
   let running = false;
   let loadError = false;
+  let attempted = false;
 
   function validateIndexRow(row) {
     const id = row?.candidate?.id;
     if (typeof id !== 'string' || !/^CAND-[A-Za-z0-9-]{1,100}$/.test(id)) throw Error('invalid_index_identity');
-    if (!AVAILABILITY.has(row.availability)) throw Error('invalid_index_availability');
+    if (!AVAILABILITY.has(row.research)) throw Error('invalid_index_availability');
     if (!Array.isArray(row.classes) || row.classes.some((key) => !CLASS_KEYS.has(key))) throw Error('invalid_index_classes');
     if (new Set(row.classes).size !== row.classes.length) throw Error('duplicate_index_class');
-    if (row.availability === 'available') {
-      if (!FRAMEWORK_STATUS.has(row.framework_status)) throw Error('invalid_framework_status');
-      if (row.framework_status === 'proposed' && row.classes.length === 0) throw Error('missing_primary_class');
-      if (row.framework_status !== 'proposed' && row.classes.length !== 0) throw Error('unexpected_classes');
-    } else if (row.framework_status !== null || row.classes.length !== 0) {
+    if (row.research === 'available') {
+      if (!FRAMEWORK_STATUS.has(row.frameworkStatus)) throw Error('invalid_framework_status');
+      if (row.frameworkStatus === 'proposed' && row.classes.length === 0) throw Error('missing_primary_class');
+      if (row.frameworkStatus !== 'proposed' && row.classes.length !== 0) throw Error('unexpected_classes');
+    } else if (row.frameworkStatus !== null || row.classes.length !== 0) {
       throw Error('invalid_missingness');
     }
     return {
       id,
       candidate: row.candidate,
-      availability: row.availability,
-      frameworkStatus: row.framework_status,
+      availability: row.research,
+      frameworkStatus: row.frameworkStatus,
       primary: row.classes[0] || null,
       secondary: row.classes.slice(1),
     };
   }
 
-  async function readJSON(url) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const response = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: controller.signal });
-      if (!response.ok) throw Object.assign(Error('categorisation_index_unavailable'), { status: response.status });
-      return await response.json();
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   async function fetchIndex() {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const rows = new Map();
-      let cursor = 0;
-      let revision = null;
-      try {
-        do {
-          const url = API + '?view=index&cursor=' + cursor + (revision ? '&revision=' + revision : '');
-          const page = await readJSON(url);
-          if (page?.schema_version !== 1 || page.projection_version !== 'CILE-PUBLIC-INDEX-1') throw Error('invalid_index_projection');
-          if (!/^[a-f0-9]{64}$/.test(page.index_revision || '') || !Number.isSafeInteger(page.total) || page.total < 0 || page.total > 10000) throw Error('invalid_index_header');
-          if (!Array.isArray(page.records) || page.records.length > 50) throw Error('invalid_index_page');
-          if (revision && revision !== page.index_revision) throw Object.assign(Error('index_changed'), { status: 409 });
-          if (page.next_cursor !== null && (!Number.isSafeInteger(page.next_cursor) || page.next_cursor !== cursor + page.records.length || page.next_cursor <= cursor || page.next_cursor > page.total)) throw Error('invalid_index_cursor');
-          if (page.next_cursor === null && cursor + page.records.length !== page.total) throw Error('incomplete_index_page');
-          revision = page.index_revision;
-          for (const raw of page.records) {
-            const row = validateIndexRow(raw);
-            if (rows.has(row.id)) throw Error('duplicate_index_identity');
-            rows.set(row.id, row);
-          }
-          cursor = page.next_cursor;
-        } while (cursor !== null);
-        return rows;
-      } catch (error) {
-        if (error.status === 409 && attempt === 0) continue;
-        throw error;
-      }
-    }
-    throw Error('index_changed');
+    const {rows} = await globalThis.CILEStatistics.publicIndex(attempted);
+    return new Map(Array.from(rows, ([id, row]) => [id, validateIndexRow(row)]));
   }
 
   function aggregate(records, rows) {
@@ -392,6 +357,8 @@
   function render() {
     const population=globalThis.CILEBibliometricState||'loading';
     refresh.disabled=running||population!=='ready'||!selected.length;
+    refresh.textContent=loadError?'Ricarica categorie':loaded?'Aggiorna categorie':'Carica categorie';
+    metrics.hidden=true;
     errorBox.hidden=!loadError;
     empty.hidden=population!=='ready'||selected.length!==0||loadError;
     content.hidden=true;
@@ -408,6 +375,7 @@
     const unobserved=data.states.filter(row=>['not_in_index','stale','withheld'].includes(row.state)).reduce((n,row)=>n+row.count,0);
     const checked=data.total-unobserved;
     if(!checked){status.textContent='Classificazioni non disponibili per i paper di questa vista.';return;}
+    metrics.hidden=false;
     content.hidden=false;
     metricNodes.classified.textContent=String(data.classified);
     metricNodes.coverage.textContent=unobserved?'—':pct(data.classified,data.total);
@@ -419,7 +387,7 @@
   }
 
   async function load() {
-    if (running) return;
+    if (running || !selected.length || globalThis.CILEBibliometricState!=='ready') return;
     running = true;
     loadError = false;
     render();
@@ -430,6 +398,7 @@
       loaded = false;
       loadError = true;
     } finally {
+      attempted = true;
       running = false;
       render();
     }
@@ -444,7 +413,6 @@
       selected.push(record);
     }
     render();
-    if(globalThis.CILEBibliometricState==='ready'&&selected.length&&!loaded&&!running&&!loadError)void load();
   }
 
   refresh.addEventListener('click', () => { void load(); });

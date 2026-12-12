@@ -63,7 +63,9 @@ assert.equal(records.length,292);
 
     def test_existing_style_stack_does_not_grow(self):
         styles = [urlsplit(attrs['href']).path for tag, attrs in Page('index.html').elements if tag=='link' and attrs.get('rel')=='stylesheet']
-        self.assertEqual(styles, ['./styles.css','./classic-site.css','./application.css'])
+        self.assertEqual(styles, ['./reading.css','./application.css'])
+        self.assertLess((ROOT/'site/reading.css').stat().st_size,
+                        sum((ROOT/'site'/name).stat().st_size for name in ['styles.css','classic-site.css']))
 
     def test_statistics_keep_operational_data_available(self):
         page = Page('stats.html')
@@ -74,7 +76,7 @@ assert.equal(records.length,292);
         self.assertTrue(any(tag=='a' and attrs.get('href')=='./method.html' for tag,attrs in page.elements))
 
     def test_javascript_syntax(self):
-        for name in ['paper-register.js','paper-sheet-support.js','paper-sheet-research.js']:
+        for name in ['paper-reader.js','pdf-pages.mjs','paper-register.js','paper-sheet-support.js','paper-sheet-research.js']:
             result=subprocess.run(['node','--check',str(ROOT/'site'/name)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
 

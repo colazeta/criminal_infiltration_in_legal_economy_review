@@ -69,3 +69,42 @@ builds, source allowlists, private-field exclusion, same-count stale content,
 DOM text rendering, cache refresh, failed requests, mixed releases, late
 responses and DOI conflict labelling. After merge, a passing source/PR check is
 insufficient: inspect the current deployment receipt and the displayed sheet.
+
+## Embedded reading and lightweight navigation · 2026-12-12
+
+The archive uses `?content=pdf` to select eligible links in the public register.
+The index and the freshly opened sheet must agree with the recorded bibliography.
+Only `metadata_verified` rows with a governed, openly accessible PDF fetch and
+the same access and full-text URL qualify. A link must belong to the registered
+sources or have a high-confidence DOI match. Conflicting DOIs fail closed.
+The filter covers external direct links. It does not enumerate stored assets,
+infer licences from access, or count private documents.
+
+- IZA discussion papers are fetched anonymously on click from the source with
+  CORS, without redirection. The 2020 discussion paper is a separate version
+  from the related journal publication. No PDF is deployed to Pages.
+- The University of Essex repository serves the file inline but does not permit
+  a cross-origin document read. A direct, referrer-free frame uses the browser
+  viewer where supported. The source link remains available. When the browser
+  reports no PDF viewer, the file has only a source link. Frame availability
+  can change and a frame load event cannot verify its contents.
+- The separate public assets panel checks candidate identity. It offers the
+  reader for approved public versions with a byte count and SHA-256 digest.
+  The service remains the authority for access. No private endpoint is read.
+- A user-selected local copy stays in memory. The file is neither uploaded nor
+  recorded as a publication or source. Local and CORS documents use one
+  bounded canvas, selectable page text and a same-origin PDF.js worker.
+  Closing or replacing a sheet cancels the reader and releases the worker.
+  A direct link to a sheet does not trigger a connection to a PDF provider.
+
+For new source families, verify OA-1 scope, record binding, inline delivery,
+embedding policy and actual browser behaviour first. Keep other sources as
+links. The existing publication receipt compares the reader and worker bytes
+over HTTPS. The source of a third-party PDF may change independently.
+
+The main table contains the current page. During release the complete static
+bibliography goes inside a separate no-script table. Status details live under
+“Dati e copertura”. Notes and detailed analysis load on expansion of each
+section. Category and geography panels in statistics share the public index
+when requested. Geographic reads are limited to 12 available analyses at a
+time. These controls have no effect on screening, taxonomy or publication.

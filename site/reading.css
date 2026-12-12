@@ -1,0 +1,175 @@
+/* The public catalogue and reading room share the atlas masthead. */
+.reading {
+  --ink:#142e31; --muted:#54696b; --hair:#dbe2df; --teal:#007664;
+  --paper:#f6f7f4; --tint:#e6f3ed;
+  color:var(--ink); background:var(--paper); margin:0;
+  font:15px/1.5 "Helvetica Neue",Arial,sans-serif; font-variant-numeric:tabular-nums;
+}
+.reading *, .reading *::before, .reading *::after {box-sizing:border-box}
+.reading [hidden] {display:none!important}
+.reading a, .reading summary {color:var(--teal);text-underline-offset:.2em;cursor:pointer}
+.reading :is(a,button,input,select,summary,[tabindex]):focus-visible {outline:3px solid #cb7424;outline-offset:2px}
+.reading :is(button,input,select,textarea) {font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid var(--hair);border-radius:8px;min-height:40px;padding:8px 13px;min-width:0;max-width:100%}
+.reading :is(button,select) {cursor:pointer;font-weight:550}
+.reading button:not(:disabled):hover {background:var(--tint)}
+.reading button:disabled {opacity:.55}
+.reading .skip-link {position:fixed;top:-150%;background:white;z-index:10;padding:10px}
+.reading .skip-link:focus {top:2px}
+.reading .visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:-1px}
+.mast {background:#fff;border-bottom:1px solid var(--hair)}
+.mast a {text-decoration:none;color:inherit}
+.mast-inner,.identity,.mast nav {display:flex;align-items:center;gap:10px}
+.mast-inner {min-height:68px;gap:30px;width:min(92%,1424px);margin:auto}
+.identity {font-size:17px;font-weight:650;line-height:1.1;letter-spacing:-.035em;margin-right:auto}
+.identity small {display:block;margin-top:5px;font:normal 11px/1.1 Arial,sans-serif;color:var(--muted);letter-spacing:.065em}
+.mast nav {gap:clamp(16px,2.4vw,36px);color:var(--muted);font-size:14px}
+.mast a:hover {color:var(--teal);text-decoration:underline}
+.mast [aria-current] {font-weight:650;color:var(--teal)}
+.mast .current {border-left:1px solid var(--hair);padding:4px 0 4px 25px;color:var(--teal);font-size:14px;font-weight:650}
+.mast .current:before {content:'';display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:8px;vertical-align:2px}
+
+.reading main,.reading footer {width:min(92%,1120px);margin:auto}
+.reading h1 {font:normal clamp(35px,4.2vw,58px)/1.07 Georgia,serif;letter-spacing:-.044em;margin:clamp(26px,3vw,46px) 0 12px;text-wrap:balance}
+.scope {display:flex;flex-wrap:wrap;column-gap:18px;row-gap:5px;color:var(--muted);font-size:14px}
+.scope details[open] {flex-basis:100%}
+.scope details p {margin:.5em 0;max-width:85ch}
+.scope summary {width:fit-content}
+#register-controls {margin-top:24px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.register-search-row {display:grid;grid-column:1/-1;grid-template-columns:1fr auto auto;gap:9px}
+.register-search-row :is(input,select,button) {width:100%;height:50px}
+.register-search-row .search-field {min-width:0;position:relative}
+.search-field input {width:100%}
+#register-search {font-size:17px;padding-left:44px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='22' height='22' stroke='%23007664' stroke-width='1.8' fill='none'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") no-repeat 14px center}
+.register-quick-views,.register-filter-summary,.register-pagination,.sheet-actions,.reading-actions,.reading-actions>span,.page-tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.register-quick-views button,.register-filter-summary button {font-size:13px;border-radius:30px;min-height:38px;padding:7px 14px;background:transparent}
+.register-quick-views button[aria-pressed=true],.reading .read-pdf {background:var(--teal);border-color:var(--teal);color:white}
+.reading :is(button[aria-pressed=true],button.read-pdf):not(:disabled):hover {background:#07564b}
+.filter-drawer {font-size:14px}
+.filter-drawer[open],.register-filter-summary {grid-column:1/-1}
+.filter-drawer>summary {font-weight:550;padding:9px 0}
+.register-filter-grid,#archive-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,226px),1fr));gap:14px;margin:12px 0}
+.register-filter-grid label,#archive-controls label {display:grid;gap:4px;min-width:0}
+.register-filter-summary {font-size:13px;color:var(--muted)}
+.register-filter-summary button {background:var(--tint);overflow-wrap:anywhere;white-space:normal}
+#register-taxonomy {border-block:1px solid var(--hair);padding:14px 0}
+#register-taxonomy p {font-size:13px;color:var(--muted);margin:7px 0 0}
+#register-count {font-size:13px;color:var(--muted);margin:18px 0 9px}
+.register-table {border-collapse:collapse;width:100%;text-align:left}
+.register-table tr {border-top:1px solid #d3ddda}
+.register-table td {padding:21px 0;vertical-align:top}
+.register-table td:first-child:not(.register-empty) {font-size:14px;color:var(--muted);width:64px;padding-top:24px}
+.register-table td:last-child:not(.register-empty) {width:136px;text-align:right}
+.register-citation {overflow-wrap:anywhere}
+.reading .paper-title {font:600 clamp(17px,1.35vw,19px)/1.32 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.023em;padding:0;min-height:0;border:0;text-align:left;background:none}
+.reading .paper-title:not(:disabled):hover {color:var(--teal);background:none;text-decoration:underline;text-underline-offset:3px}
+.register-citation p {font-size:14px;margin:5px 0 0;color:var(--muted)}
+.register-citation small {display:block;color:var(--teal);font-size:13px;margin-top:5px}
+.reading .read-paper {background:transparent;color:var(--teal);border:0}
+.register-pagination {border-top:1px solid var(--hair);padding:18px 0;justify-content:flex-end;font-size:14px}
+#register-page-status {margin-right:auto}
+.reviewed-disclosure,.reading footer {border-top:1px solid var(--hair);padding:20px 0}
+.reading footer {font-size:14px;color:var(--muted);padding-bottom:50px}
+.reading footer details {margin-bottom:12px}
+.page-tools {gap:14px;margin:12px 0}
+.reading .paper-card {padding:14px 0;border-top:1px solid var(--hair)}
+.reading .paper-card h3 {margin:.5em 0}
+
+/* The sheet keeps one scroll surface, with a compact section chooser. */
+.paper-sheet-open {overflow:hidden}
+.reading dialog {padding:0;border:0;color:var(--ink);background:white;overscroll-behavior:contain}
+.reading dialog::backdrop {background:#0d292e85}
+.paper-sheet {width:min(940px,94vw);max-width:100%;max-height:92dvh;border-radius:16px;scroll-padding-top:82px}
+.paper-sheet-bar,.sheet-result-navigation {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.paper-sheet-bar {position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--hair);padding:10px 24px;justify-content:space-between}
+.paper-sheet-bar>span {font-weight:600}
+.sheet-result-navigation span {color:var(--muted);margin-right:6px}
+.sheet-layout {padding:22px clamp(22px,6vw,72px) 40px}
+.sheet-contents :is(strong,ol) {display:none}
+.sheet-contents select {border:0;background:var(--tint);min-height:36px;color:var(--teal);font-size:13px}
+.paper-sheet-body {overflow-wrap:anywhere}
+.paper-sheet-body h2 {font:normal clamp(27px,3vw,39px)/1.12 Georgia,serif;letter-spacing:-.03em;margin:19px 0 12px}
+#paper-sheet-title:focus {outline:0}
+.sheet-citation,.sheet-boundary,.sheet-action-note {color:var(--muted);margin:7px 0}
+.sheet-boundary,.sheet-action-note {font-size:13px}
+.reading-actions {margin:20px 0;gap:14px}
+.reading-actions>span {gap:14px}
+.reading-actions>span:empty {display:none}
+.reading-actions a {font-weight:550;font-size:14px}
+.paper-support h3 {border-top:1px solid var(--hair);padding-top:18px;margin:0 0 8px}
+.paper-support h4 {margin:0;color:var(--muted);font-size:13px;font-weight:500}
+.paper-support>p {font:18px/1.53 Georgia,serif;max-width:78ch;margin:12px 0 20px}
+.paper-sheet-body summary {padding:12px 0;font-weight:550}
+.paper-sheet-body details {border-top:1px solid var(--hair)}
+.paper-sheet-body details[open] {padding-bottom:12px}
+.paper-sheet-body details details {margin-left:10px;font-size:14px}
+.paper-sheet-body :is(h3,h4) {margin:8px 0}
+.paper-sheet-body dl,.reading .paper-card dl {display:grid;grid-template-columns:30% 1fr;gap:6px 12px;font-size:14px}
+.reading dt {color:var(--muted)}
+.reading dd {margin:0}
+.paper-sheet-body table {display:block;max-width:100%;overflow:auto}
+.paper-sheet-body :is(th,td) {padding:5px;text-align:left}
+.sheet-actions textarea {width:100%}
+
+.reading dialog.pdf-room {width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;overflow:hidden}
+.pdf-room[open] {display:flex;flex-direction:column}
+.pdf-room header {display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;border-bottom:1px solid var(--hair);padding:8px 14px}
+.pdf-room header strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdf-room header :is(button,a) {flex:none}
+.pdf-room .pdf-pages {min-height:0;flex:1;background:#e6ebe8}
+.pdf-pages iframe {width:100%;height:100%;display:block;border:0}
+.pdf-room small {display:block;color:var(--muted);text-align:center;padding:6px;max-height:12vh;overflow:auto;overflow-wrap:anywhere}
+.pdf-message {text-align:center;padding:40px 12px}
+
+@media(max-width:900px){
+  .mast-inner {flex-wrap:wrap;gap:12px;padding:12px 0 0}
+  .mast nav {order:3;flex-basis:100%;padding:0 0 12px;gap:10px 18px;flex-wrap:wrap}
+  .mast .current {padding-left:12px}
+  .paper-sheet-bar>span {display:none}
+  .register-citation {min-width:0}
+}
+@media(max-width:730px){
+  .reading main,.reading footer {width:91%}
+  .reading h1 {font-size:clamp(31px,7vw,40px);margin-top:24px}
+  .scope {font-size:13px}
+  #register-controls {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:16px}
+  .register-quick-views[role=group] {grid-column:1/-1}
+  .filter-drawer {grid-column:1/-1}
+  .register-search-row {grid-template-columns:1fr auto;gap:8px}
+  .register-search-row .search-field {grid-column:1/-1}
+  .register-search-row :is(select,button) {height:40px;padding:5px 10px}
+  #register-search {font-size:16px;padding-left:34px;background-position:6px center}
+  .register-quick-views {gap:6px}
+  .register-quick-views button {font-size:13px;padding:6px 10px}
+  .register-quick-views[role=group] {display:grid;grid-template-columns:1fr 1fr}
+  .mast nav {display:grid;grid-template-columns:repeat(3,1fr);gap:10px 4px;font-size:13px}
+  .mast nav a:nth-child(3n) {text-align:right}
+  .mast nav a:nth-child(3n+2) {text-align:center}
+  .register-filter-grid select {font-size:16px}
+  .filter-drawer>summary {padding:4px 0}
+  #register-count {margin:6px 0}
+  .register-table,.register-table tbody {display:block}
+  .register-table tr {display:grid;grid-template-columns:auto 1fr;align-items:center;padding:14px 0 18px;gap:8px}
+  .register-table td {padding:0}
+  .register-table td:first-child:not(.register-empty) {padding-top:0;width:auto}
+  .register-table td:last-child:not(.register-empty) {width:auto;grid-area:1/2}
+  .register-table :is(.register-citation,.register-empty) {grid-column:1/-1}
+  .register-table :is(.read-paper,.read-pdf) {padding:5px 9px;min-height:34px}
+  .register-pagination {justify-content:start}
+  #register-page-status {width:100%}
+  .paper-sheet {width:100%;max-height:100dvh;height:100dvh;border-radius:0;margin:0}
+  .paper-sheet-bar {padding:8px;gap:3px}
+  .paper-sheet-bar button {font-size:13px;padding:6px 8px}
+  .sheet-result-navigation {display:contents}
+  .sheet-result-navigation span {flex-basis:100%;text-align:center;font-size:12px}
+  .paper-sheet {scroll-padding-top:100px}
+  .sheet-layout {padding:16px 5% 32px}
+  .pdf-room header {gap:7px;padding:6px;font-size:13px}
+  .pdf-room header button {padding:6px 8px}
+}
+@media print {
+  .reading .sheet-contents,.reading .paper-sheet-bar,.reading .sheet-share,.reading .sheet-fold[data-deferred],.reading .reading-actions,.reading .pdf-room {display:none}
+  .reading .paper-sheet[open] {position:static;width:auto;max-height:none;overflow:visible;height:auto}
+  .reading .sheet-layout {padding:0}
+}
+
+@media (scripting:none) { .reading #register-controls {display:none} }

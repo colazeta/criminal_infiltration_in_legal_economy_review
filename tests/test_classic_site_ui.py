@@ -27,7 +27,8 @@ def page_styles(source):
 
 class ClassicSiteUiTests(unittest.TestCase):
     def test_public_pages_load_classic_styles_after_base_styles(self) -> None:
-        for filename in ("index.html", "database.html", "aml.html", "stats.html", "method.html", "404.html"):
+        self.assertEqual(page_styles((SITE / "index.html").read_text()), ["reading.css", "application.css"])
+        for filename in ("database.html", "aml.html", "stats.html", "method.html", "404.html"):
             source = (SITE / filename).read_text(encoding="utf-8")
             with self.subTest(filename=filename):
                 self.assertIn('class="classic-site', source)

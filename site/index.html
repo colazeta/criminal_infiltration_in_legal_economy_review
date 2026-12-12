@@ -8,55 +8,45 @@
       content="Studi sull’infiltrazione criminale nell’economia legale. Cerca per autore, titolo o DOI e consulta le fonti e le note di lettura."
     />
     <title>Criminal Infiltration Literature Archive</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>◫</text></svg>" />
-    <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./classic-site.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%230e2b30'/%3E%3Cg fill='none' stroke='%23c9fa87' stroke-width='2'%3E%3Ccircle cx='21' cy='21' r='14'/%3E%3Cellipse cx='21' cy='21' rx='7' ry='14' transform='rotate(35 21 21)'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./reading.css?v=1" />
     <link rel="stylesheet" href="./application.css?v=sections-20260929" />
     <script src="./app.js?v=corpus-20261212" defer></script>
   </head>
-  <body class="classic-site classic-home" lang="it">
+  <body class="reading" lang="it">
     <a class="skip-link" href="#register">Vai al registro dei paper</a>
 
-    <header class="site-header"><div class="header-inner">
-        <a class="brand" href="./index.html" aria-label="Criminal Infiltration — archivio">
-          <span class="brand-mark" aria-hidden="true">CI</span>
-          <span><strong>Criminal Infiltration</strong><small>Literature review</small></span>
-        </a>
-        <nav class="app-nav" aria-label="Navigazione principale" lang="it"><a href="./index.html" aria-current="page">Archivio</a><a href="./database.html">Database</a><a href="./stats.html">Statistiche</a><a href="./method.html">Metodo</a><a href="./model.html">Modello</a><a href="./curate.html">Curatore</a></nav>
-      </div></header>
+    <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="identity" href="./index.html">
+        <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(32 20 20)"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="8" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="7"/><path d="M3 20h34"/></g><circle cx="31" cy="12" r="4" fill="#138674" stroke="#fff" stroke-width="1.8"/></svg>
+        <span>Criminal Infiltration<small>Living literature review</small></span>
+      </a>
+      <nav aria-label="Navigazione principale"><a href="./index.html" aria-current="page">Archivio</a><a href="./database.html">Database</a><a href="./stats.html">Statistiche</a><a href="./method.html">Metodo</a><a href="./model.html">Modello</a><a href="./curate.html">Curatore</a></nav>
+      <a class="current" href="./atlas.html">Atlante</a>
+    </div>
+  </header>
 
     <main id="main-content">
-      <section class="intro archive-intro" aria-labelledby="page-title">
-        <div>
-          <p class="eyebrow">Archivio della letteratura</p>
-          <h1 id="page-title" lang="en">Criminal infiltration in the legal economy</h1>
-          <p class="intro-copy">Cerca un lavoro per titolo, autore o DOI. Apri la scheda per leggere le fonti, le note e le eventuali analisi. <a href="./atlas.html"><strong>Esplora l’atlante della ricerca →</strong></a></p>
+      <section id="register" aria-labelledby="page-title">
+        <h1 id="page-title" lang="en">Criminal infiltration in the legal economy</h1>
+        <div class="scope">
+          <span>Il registro comprende anche lavori in attesa di valutazione.</span>
+          <details id="register-overview">
+            <summary>Dati e copertura</summary>
+            <p><strong id="register-total-count">—</strong> record nel registro · <strong id="register-metadata-count">—</strong> con metadati verificati · <strong id="register-summary-count">—</strong> sintesi disponibili · <strong id="included-count">—</strong> pubblicazioni nel corpus valutato. <a href="./method.html">Metodo</a></p>
+          </details>
         </div>
-        <aside class="scope-note" aria-label="Perimetro del registro">
-          <strong>Come leggere il registro</strong>
-          <p>Qui trovi anche lavori in attesa di valutazione. Il corpus raccoglie quelli approvati con accesso aperto verificato. <a href="./method.html">Leggi il metodo</a>.</p>
-        </aside>
-      </section>
-
-      <section class="metrics archive-metrics" aria-label="Consistenza del registro e del corpus">
-        <article><span id="register-total-count">—</span><p>record nel registro</p></article>
-        <article><span id="register-metadata-count">—</span><p>record con metadati verificati</p></article>
-        <article><span id="register-summary-count">—</span><p>sintesi disponibili nel registro</p></article>
-        <article><span id="included-count">—</span><p>pubblicazioni nel corpus valutato</p></article>
-      </section>
-
-      <section class="archive" id="register" aria-labelledby="register-title">
-        <div class="section-heading"><h2 id="register-title">Registro dei paper</h2></div>
         <form class="controls register-controls" id="register-controls" role="search" aria-label="Cerca nel registro">
           <div class="register-search-row">
-            <label class="search-field"><span>Cerca titolo, autore, rivista, DOI o ID</span><input id="register-search" type="search" maxlength="600" aria-describedby="register-search-help" autocomplete="off" placeholder="Ad esempio: mafia imprese, Varese, 10.1111…"></label>
-            <label><span>Ordina</span><select id="register-sort-order"><option value="newest">Più recenti</option><option value="oldest">Meno recenti</option><option value="title">Titolo A–Z</option></select></label>
+            <label class="search-field"><span class="visually-hidden">Cerca titolo, autore, rivista, DOI o ID</span><input id="register-search" type="search" maxlength="600" aria-describedby="register-search-help" autocomplete="off" placeholder="Cerca per titolo, autore, rivista, DOI o ID"></label>
+            <label><span class="visually-hidden">Ordina</span><select id="register-sort-order"><option value="newest">Più recenti</option><option value="oldest">Meno recenti</option><option value="title">Titolo A–Z</option></select></label>
             <button type="reset">Azzera filtri</button>
           </div>
-          <p id="register-search-help" class="register-search-help">Cerca tutte le parole, anche in campi diversi. Accenti e maiuscole non cambiano i risultati.</p>
-          <div id="register-taxonomy"><p class="register-search-help">Le proposte automatiche richiedono il caricamento delle sintesi e della tassonomia.</p></div>
+          <p id="register-search-help" class="visually-hidden">Cerca tutte le parole, anche in campi diversi. Accenti e maiuscole non cambiano i risultati.</p>
           <details class="filter-drawer" id="register-filter-panel">
-            <summary>Filtri avanzati <span id="register-active-filters"></span></summary>
+            <summary>Filtri e tassonomia <span id="register-active-filters"></span></summary>
+            <div id="register-taxonomy"><p class="register-search-help">Le proposte automatiche richiedono il caricamento delle sintesi e della tassonomia.</p></div>
             <div class="register-filter-grid">
               <label><span>Anno</span><select id="register-year-filter"><option value="all">Tutti gli anni</option></select></label>
               <label><span>Autore</span><select id="register-author-filter"><option value="all">Tutti gli autori</option></select></label>
@@ -66,8 +56,9 @@
             </div>
           </details>
         </form>
+        <noscript><p>La ricerca interattiva e il lettore PDF richiedono JavaScript. Puoi comunque consultare i riferimenti e le fonti.</p><table class="register-table"><tbody id="static-register"></tbody></table></noscript>
         <p id="register-count" aria-live="polite">Caricamento del registro…</p>
-        <div class="table-scroll register-table-wrap"><table class="daily-table register-table"><caption class="visually-hidden">Record del registro. Apri un titolo per leggere la scheda; revisione, accesso e analisi hanno stati distinti.</caption><thead><tr><th scope="col">Pubblicazione</th><th scope="col">Revisione e analisi</th><th scope="col">Accesso all’acquisizione</th><th scope="col">Fonti</th></tr></thead><tbody id="registered-papers"></tbody></table></div>
+        <div class="table-scroll register-table-wrap"><table class="daily-table register-table"><caption class="visually-hidden">Record del registro. Apri un titolo per leggere la scheda; revisione, accesso e analisi hanno stati distinti.</caption><thead class="visually-hidden"><tr><th scope="col">Anno</th><th scope="col">Pubblicazione</th><th scope="col">Lettura</th></tr></thead><tbody id="registered-papers"></tbody></table></div>
       </section>
 
       <details class="reviewed-disclosure">
@@ -85,7 +76,7 @@
 
         <form class="controls" id="archive-controls" role="search" aria-label="Ricerca nel corpus valutato">
           <label class="search-field">
-            <span>Cerca titolo, autore, rivista o DOI</span>
+            <span class="visually-hidden">Cerca titolo, autore, rivista o DOI</span>
             <input
               id="search-input"
               type="search"
@@ -118,7 +109,7 @@
             </select>
           </label>
           <label>
-            <span>Ordina</span>
+            <span class="visually-hidden">Ordina</span>
             <select id="sort-order">
               <option value="newest">Più recenti</option>
               <option value="oldest">Meno recenti</option>
@@ -148,7 +139,7 @@
     </main>
 
     <footer>
-      <div class="page-tools" aria-label="Dati e documentazione">
+      <details><summary>Dati e documentazione</summary><div class="page-tools">
         <a href="./database.html">Esplora i dati</a>
         <a href="./data/paper-register.json">Registro · JSON</a>
         <a href="./data/archive.csv" download>Corpus valutato · CSV</a>
@@ -156,7 +147,7 @@
         <a href="./stats.html">Statistiche</a>
         <a href="./method.html">Metodo</a>
         <a href="https://github.com/colazeta/criminal_infiltration_in_legal_economy_review/blob/main/INDEX.md">Guida al progetto</a>
-      </div>
+      </div></details>
       <details class="release-details">
         <summary>Versione e informazioni sull’archivio</summary>
         <p>Versione: <span id="archive-version">—</span> · Copertura della ricerca registrata: <span id="coverage-date">—</span> · Coda editoriale canonica: <span id="editorial-count">—</span>. Quest’ultima non conta i record ancora da valutare nel registro operativo.</p>
@@ -165,6 +156,7 @@
     </footer>
     <script src="./paper-sheet-manual.js?v=notes-20261212" defer></script>
     <script src="./paper-taxonomy.js?v=orientation-1" defer></script>
+    <script src="./paper-reader.js?v=1" defer></script>
     <script src="./workspace.js?v=notes-20261212" defer></script>
     <script src="./paper-register.js?v=notes-20261212" defer></script>
   </body>
