@@ -18,7 +18,14 @@ class EnrichmentObserverWorkflowTests(unittest.TestCase):
 
     def test_observer_follows_minute40_without_becoming_the_work_queue(self):
         source = (ROOT / '.github/workflows/enrichment-observer.yml').read_text()
-        self.assertIn("cron: '45 * * * *'", source)
+        scans = '45 0,6,12,18 * * *'
+        self.assertEqual(source.count('cron: '), 2)
+        self.assertIn(f"cron: '{scans}'", source)
+        self.assertIn("cron: '45 1-5,7-11,13-17,19-23 * * *'", source)
+        self.assertIn("always() && (github.event_name != 'schedule' ||", source)
+        self.assertIn(f"steps.probe.outcome == 'success' && github.event.schedule == '{scans}'", source)
+        self.assertIn("always() && steps.checkout.outcome == 'success'", source)
+        self.assertIn("python3 -m scripts.curation.calibration_packets", source)
         self.assertIn('cancel-in-progress: false', source)
         self.assertIn("github.ref == 'refs/heads/main'", source)
         self.assertIn('head_repository.full_name == github.repository', source)
