@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 LABELS = ('Core', 'Core condizionato', 'Contestuale', 'Esclusione', 'Da completare')
 COVERAGE = ('testo', 'parziale', 'abstract', 'non disponibile')
-KEYS = ('id', 'titolo', 'locator', 'questions')
+KEYS = ('id', 'titolo', 'locator', 'questions', 'versione')
 
 
 def encode(value):
@@ -34,8 +34,11 @@ def index(rows):
     return result
 
 
-def blind(rows):
-    return [{k: r[k] for k in KEYS} for r in index(rows).values()]
+def blind(rows, *, legacy=False):
+    keys = KEYS[:-1] if legacy else KEYS
+    if not legacy and any(not r['versione'].strip() for r in rows):
+        raise ValueError('Missing source edition')
+    return [{k: r[k] for k in keys} for r in index(rows).values()]
 
 
 def validate(r):
@@ -58,9 +61,9 @@ def metric(pairs):
                 transitions=[dict(a=x, b=y, count=m) for (x,y), m in sorted(Counter(pairs).items())])
 
 
-def compare(a, b, packet):
+def compare(a, b, packet, *, legacy=False):
     first, second = index(a), index(b)
-    if first.keys() != second.keys() or packet != blind(a):
+    if first.keys() != second.keys() or packet != blind(a, legacy=legacy):
         raise ValueError('Different candidates or modified blind packet')
     details = []
     pairs = [[] for _ in range(4)]
@@ -79,7 +82,9 @@ def compare(a, b, packet):
             if '?' in (x, y):
                 uncertain.append(j+1)
         decisions.append((old['proposta'], new['proposta']))
-        checks = []
+        checks = ['packet_without_version'] if legacy else []
+        if old['versione'].strip() != new['versione'].strip():
+            checks.append('version')
         if old['locator'] != new['locator']:
             checks.append('URL')
         if new['copertura'] != 'testo':
@@ -118,13 +123,17 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--packet', type=Path)
     parser.add_argument('--second', type=Path)
+    parser.add_argument('--legacy-packet', action='store_true',
+                        help='Compare an existing four-field packet and flag all versions for review')
     args = parser.parse_args()
+    if args.legacy_packet and not (args.packet and args.second):
+        parser.error('Legacy mode only applies to existing comparisons')
     first = args.first.read_bytes()
     if args.packet is None and args.second is None:
         raw = encode(blind(json.loads(first)))
     elif args.packet and args.second:
         packet, second = args.packet.read_bytes(), args.second.read_bytes()
-        result = compare(json.loads(first), json.loads(second), json.loads(packet))
+        result = compare(json.loads(first), json.loads(second), json.loads(packet), legacy=args.legacy_packet)
         result['sha256'] = dict(first=digest(first), packet=digest(packet), second=digest(second))
         raw = encode(result)
     else:
