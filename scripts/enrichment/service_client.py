@@ -31,6 +31,12 @@ _SAFE_CODES = {'service_authentication_required', 'service_auth_state_unavailabl
                'service_auth_nonce_list_unavailable', 'service_auth_nonce_delete_unavailable',
                'private_storage_required', 'stale_deployment',
                'service_operation_failed', 'enrichment_inactive', 'payload_too_large',
+               'approval_environment_unavailable', 'github_approval_verification_failed',
+               'scientific_pr_not_merged', 'review_pagination_incomplete',
+               'exact_head_human_approval_required', 'approval_timestamp_invalid',
+               'approval_manifest_invalid', 'invalid_calibration_manifest',
+               'calibration_manifest_mismatch', 'calibration_acceptance_incomplete',
+               'calibration_receipt_conflict', 'calibration_receipt_readback_failed',
                'development_checkpoint_conflict', 'development_checkpoint_invalid',
                'development_checkpoint_corrupt', 'development_checkpoint_identity_mismatch',
                'development_checkpoint_too_large', 'sqlite_storage_required',
@@ -72,12 +78,32 @@ def classify_private_error(value):
     return 'store_unknown_error_' + fingerprint
 
 
+def _check_calibration_reference(operation, calibration_id, pr_number, *other_inputs):
+    """Only the Worker can verify the merged PR, human review and manifest."""
+    if operation != 'calibration-approval':
+        if calibration_id is not None or pr_number is not None:
+            raise RuntimeError('unexpected_calibration_reference')
+        return
+    if any(value is not None for value in other_inputs):
+        raise RuntimeError('invalid_calibration_envelope')
+    if not isinstance(calibration_id, str) or not re.fullmatch(r'[A-Za-z0-9-]{8,100}', calibration_id):
+        raise RuntimeError('invalid_calibration_id')
+    if type(pr_number) is not int or not 1 <= pr_number <= 2**53 - 1:
+        raise RuntimeError('invalid_approval_pr_number')
+
+
 def call(operation, *, expected_commit, target_id=None, proposal=None, run_key=None, source=None, document=None,
-         bibliography=None, document_id=None, checkpoint=None, ingress=None):
+         bibliography=None, document_id=None, checkpoint=None, ingress=None, calibration_id=None, pr_number=None):
+    _check_calibration_reference(operation, calibration_id, pr_number, target_id, proposal, run_key, source,
+                                 document, bibliography, document_id, checkpoint, ingress)
     secret = os.environ.get('CURATOR_SESSION_SECRET', '')
     if len(secret) < 32:
         raise RuntimeError('service_credential_unavailable')
     payload = {'operation': operation, 'expected_commit': expected_commit}
+    if operation == 'calibration-approval':
+        if not isinstance(expected_commit, str) or not re.fullmatch(r'[0-9a-f]{40}', expected_commit):
+            raise RuntimeError('invalid_deployment_version')
+        payload.update(calibration_id=calibration_id, pr_number=pr_number)
     if target_id is not None: payload['target_id'] = target_id
     if proposal is not None: payload['proposal'] = proposal
     for name, value in [('source', source), ('document', document), ('bibliography', bibliography),
@@ -95,9 +121,16 @@ def call(operation, *, expected_commit, target_id=None, proposal=None, run_key=N
     }, method='POST')
     try:
         with _PRIVATE_HTTP.open(req, timeout=90) as response:
+            if operation == 'calibration-approval' and response.status != 201:
+                raise RuntimeError('invalid_calibration_receipt_status')
             raw = response.read(9000001)
         if len(raw) > 9000000: raise RuntimeError('service_response_limit')
-        return json.loads(raw)
+        result = json.loads(raw)
+        if operation == 'calibration-approval' and (
+                not isinstance(result, dict) or set(result) != {'calibration_id', 'replayed'}
+                or result['calibration_id'] != calibration_id or type(result['replayed']) is not bool):
+            raise RuntimeError('invalid_calibration_receipt')
+        return result
     except HTTPError as error:
         suffix = ''
         try:
@@ -124,18 +157,30 @@ def current_commit():
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('operation', choices=['verify','activate','deactivate','run','status','packet','proposal','public-research-audit'])
+    p.add_argument('operation', choices=['verify','activate','deactivate','run','status','packet','proposal','public-research-audit','calibration-approval'])
     p.add_argument('--expected-commit', default=os.environ.get('GITHUB_SHA'))
+    p.add_argument('--calibration-id', help='Calibration identifier in the human-approved manifest.')
+    p.add_argument('--pr-number', type=int, help='Merged GitHub PR with human approval of its final commit.')
     p.add_argument('--target-id');p.add_argument('--input',type=Path);p.add_argument('--output',type=Path)
     args=p.parse_args()
+    try:
+        _check_calibration_reference(args.operation, args.calibration_id, args.pr_number, args.target_id, args.input)
+    except RuntimeError as error:
+        p.error(str(error))
     if args.operation=='packet' and args.output is None: p.error('Private packets require --output; stdout is prohibited.')
     if args.operation=='proposal' and args.input is None: p.error('Proposal import requires --input.')
     result=call(args.operation,expected_commit=args.expected_commit or current_commit(),target_id=args.target_id,
-                proposal=json.loads(args.input.read_text()) if args.input else None)
+                proposal=json.loads(args.input.read_text()) if args.input else None,
+                calibration_id=args.calibration_id,pr_number=args.pr_number)
     if args.output:
         fd=os.open(args.output,os.O_WRONLY|os.O_CREAT|os.O_TRUNC|os.O_NOFOLLOW,0o600)
         os.fchmod(fd,0o600)
         with os.fdopen(fd,'w') as out: json.dump(result,out,ensure_ascii=False)
+    if args.operation == 'calibration-approval':
+        # Keep the private identifier out of Actions logs.
+        print(json.dumps({'operation': args.operation, 'replayed': result['replayed'],
+                          'private_output_written': args.output is not None}))
+    elif args.output:
         print(json.dumps({'operation':args.operation,'private_output_written':True,'status':result.get('status')}))
     else:
         print(json.dumps(result,indent=2))

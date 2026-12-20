@@ -2,6 +2,7 @@
    the private store; evidence, identities, payloads and raw errors never do. */
 import {canonicalJson,sha256} from './review-v2.js';
 import {validateExtraction,validateRegistry} from './paper-enrichment.js';
+import {preloadPublicCoverage} from './enrichment-adjudication.js';
 import {readPublicResearch,readPublicCompletion} from './public-paper-research.js';
 import base from './enrichment-migration.json' with {type:'json'};
 import schedule from './enrichment-schedule-migration.json' with {type:'json'};
@@ -167,11 +168,12 @@ export async function auditArchitecture(env){
     try{if(await sha256(canonicalJson(JSON.parse(b.payload_json)))!==b.payload_sha256)flag('bibliography_hash_mismatch')}catch{flag('bibliography_record_invalid')}
   }
   try{await auditAnnotations(env)}catch{flag('annotation_archive_integrity')}
+  const coverageByInput=await preloadPublicCoverage(env);
   const publicStates={},completionStates={};let checked=0;
   for(const target of targets.values()){
-    if(!target.active||target.cycle_id!==cycle.review_id)continue;
+    if(!target.active||target.cycle_id!==cycle.review_id||target.record_namespace!=='candidate')continue;
     try{
-      const research=await readPublicResearch(env,target.record_id),completion=await readPublicCompletion(env,target.record_id,research);
+      const research=await readPublicResearch(env,target.record_id),completion=await readPublicCompletion(env,target.record_id,research,coverageByInput);
       await readPublicAnnotations(env,target.record_id);
       publicStates[research.availability]=(publicStates[research.availability]||0)+1;
       completionStates[completion.status]=(completionStates[completion.status]||0)+1;

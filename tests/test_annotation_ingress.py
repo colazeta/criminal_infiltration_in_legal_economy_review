@@ -59,6 +59,10 @@ class AnnotationIngressTests(unittest.TestCase):
     def test_closed_diagnostics_do_not_echo_an_exception_or_source_body(self):
         self.assertEqual(ingress.safe_error(RuntimeError('github_ingress_population_changed')),'github_ingress_population_changed')
         self.assertEqual(ingress.safe_error(RuntimeError('github_ingress_http_403')),'github_ingress_http_403')
+        for phase in ('transaction','get','put','commit','list','delete'):
+            value=f'enrichment_service_http_503:service_auth_nonce_{phase}_unavailable'
+            self.assertEqual(ingress.safe_error(RuntimeError(value)),value)
+            self.assertEqual(ingress.safe_error(RuntimeError(value+' private')),'annotation_ingress_gate_failed')
         self.assertEqual(ingress.safe_error(RuntimeError('PRIVATE BODY token=abc')),'annotation_ingress_gate_failed')
 
 

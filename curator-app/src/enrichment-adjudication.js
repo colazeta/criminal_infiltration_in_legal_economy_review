@@ -50,7 +50,7 @@ export async function verifiedManifest(env,prNumber,path,get=github){
   return {manifest,approval:{repository:env.GITHUB_REPOSITORY,pr_number:prNumber,reviewed_commit:pr.head.sha,human_login:env.CURATOR_LOGIN,human_review_id:String(review.id),approved_at:review.submitted_at}};
 }
 
-async function proposalState(env,target,proposalId=null){
+export async function proposalState(env,target,proposalId=null){
   const proposal=proposalId
     ?await S(env.REVIEW_DB,'SELECT * FROM enrichment_proposals WHERE proposal_id=? AND target_id=? AND input_sha256=?',proposalId,target.target_id,target.input_sha256).first()
     :await S(env.REVIEW_DB,'SELECT * FROM enrichment_proposals WHERE target_id=? AND input_sha256=? ORDER BY created_at DESC,proposal_id DESC LIMIT 1',target.target_id,target.input_sha256).first();
@@ -66,7 +66,7 @@ async function proposalState(env,target,proposalId=null){
   if(!text(input.generated_by?.model,200)||!isSha(input.generated_by?.prompt_sha256))throw Error('accepted_calibration_required');
   return {proposal,input,facts};
 }
-async function sourceSnapshot(env,target,input){
+export async function sourceSnapshot(env,target,input){
   const list=[];
   for(const id of input.source_ids){
     const source=await S(env.REVIEW_DB,'SELECT source_id,provider,source_url,evidence_kind,content_sha256,storage_key,version_label,language,retention_basis,licence_status,observed_at FROM enrichment_sources WHERE source_id=? AND target_id=? AND input_sha256=?',id,target.target_id,target.input_sha256).first();
@@ -97,7 +97,7 @@ async function referenceState(env,target,upTo=null){
   for(const row of bibliography)if(await sha256(row.payload_json)!==row.payload_sha256)throw Error('bibliography_integrity_failure');
   return {observations,coverage,bibliography,hash:await sha256(canonicalJson({observations,coverage,bibliography}))};
 }
-async function calibrationFor(env,input,calibrationId=null){
+export async function calibrationFor(env,input,calibrationId=null){
   const sql=calibrationId
     ?'SELECT * FROM enrichment_calibration_receipts WHERE calibration_id=?'
     :'SELECT * FROM enrichment_calibration_receipts WHERE protocol_version=? AND codebook_version=? AND model=? AND prompt_sha256=? ORDER BY approved_at DESC,calibration_id DESC LIMIT 1';
@@ -189,12 +189,44 @@ function latestCoverage(list){
   }
   return [...by.values()].sort((a,b)=>(a.provider+a.direction).localeCompare(b.provider+b.direction));
 }
-export async function publicCompletionState(env,candidateId){
-  const target=await S(env.REVIEW_DB,'SELECT * FROM enrichment_targets WHERE record_id=? AND active=1 AND cycle_id=?',candidateId,cycle.review_id).first();
+const coverageKey=target=>JSON.stringify([target.target_id,target.input_sha256]);
+const coverageColumns='provider,direction,status,returned_count,provider_count,observed_at';
+
+// The coverage table is append-only and lacks a target index. Read it once per
+// public page or signed audit. The candidate and input pair excludes older
+// versions. Keep ties in insertion order, matching the single-paper read.
+// Approval checks always re-read their own evidence in referenceState().
+export async function preloadPublicCoverage(env,recordIds=null){
+  const byInput=new Map();
+  if(recordIds!==null&&(!Array.isArray(recordIds)||recordIds.length>50))throw Error('invalid_coverage_page');
+  if(recordIds?.length===0)return byInput;
+  const filter=recordIds===null?'':` AND record_id IN (${recordIds.map(()=>'?').join(',')})`;
+  const result=await rows(env.REVIEW_DB,`SELECT target_id,input_sha256,${coverageColumns}
+    FROM enrichment_citation_coverage WHERE (target_id,input_sha256) IN (
+      SELECT target_id,input_sha256 FROM enrichment_targets
+      WHERE cycle_id=? AND record_namespace='candidate' AND active=1${filter}
+    ) ORDER BY observed_at,rowid LIMIT 100001`,cycle.review_id,...(recordIds||[]));
+  if(result.length>100000)throw Error('public_coverage_limit');
+  for(const row of result){
+    const key=coverageKey(row);
+    if(!byInput.has(key))byInput.set(key,[]);
+    const {target_id,input_sha256,...coverage}=row;
+    byInput.get(key).push(coverage);
+  }
+  return byInput;
+}
+
+export async function publicCompletionState(env,candidateId,coverageByInput=null){
+  const target=await S(env.REVIEW_DB,"SELECT * FROM enrichment_targets WHERE record_id=? AND active=1 AND cycle_id=? AND record_namespace='candidate'",candidateId,cycle.review_id).first();
   if(!target)return{candidate_id:candidateId,status:'not_registered',completed:false,completed_at:null,protocol_version:null,codebook_version:null,reference_coverage:[],outgoing_references:{identifiers:[],total_observed:0,truncated:false}};
-  const coverage=await rows(env.REVIEW_DB,'SELECT provider,direction,status,returned_count,provider_count,observed_at FROM enrichment_citation_coverage WHERE target_id=? AND input_sha256=? ORDER BY observed_at',target.target_id,target.input_sha256);
+  const coverage=coverageByInput===null
+    ?await rows(env.REVIEW_DB,`SELECT ${coverageColumns} FROM enrichment_citation_coverage WHERE target_id=? AND input_sha256=? ORDER BY observed_at,rowid`,target.target_id,target.input_sha256)
+    :coverageByInput.get(coverageKey(target))||[];
   const outgoing=await rows(env.REVIEW_DB,"SELECT DISTINCT cited_identifier identifier FROM enrichment_citation_observations WHERE target_id=? AND input_sha256=? AND direction='outgoing' ORDER BY cited_identifier LIMIT 501",target.target_id,target.input_sha256);
-  const total=Number((await S(env.REVIEW_DB,"SELECT COUNT(DISTINCT cited_identifier) n FROM enrichment_citation_observations WHERE target_id=? AND input_sha256=? AND direction='outgoing'",target.target_id,target.input_sha256).first())?.n||0);
+  // The first 501 distinct identifiers are already known. Count separately
+  // only if that bounded query may have omitted additional identifiers.
+  const total=outgoing.length<501?outgoing.length:Number((await S(env.REVIEW_DB,"SELECT COUNT(DISTINCT cited_identifier) n FROM enrichment_citation_observations WHERE target_id=? AND input_sha256=? AND direction='outgoing'",target.target_id,target.input_sha256).first())?.n);
+  if(!Number.isSafeInteger(total)||total<outgoing.length)throw Error('invalid_reference_count');
   const references={identifiers:outgoing.slice(0,500).map(x=>x.identifier),total_observed:total,truncated:total>500};
   const priorReceipt=await S(env.REVIEW_DB,'SELECT receipt_id FROM enrichment_adjudication_receipts WHERE target_id=? AND input_sha256<>? LIMIT 1',target.target_id,target.input_sha256).first();
   const proposal=await S(env.REVIEW_DB,'SELECT * FROM enrichment_proposals WHERE target_id=? AND input_sha256=? ORDER BY created_at DESC,proposal_id DESC LIMIT 1',target.target_id,target.input_sha256).first();
