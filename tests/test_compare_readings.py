@@ -14,7 +14,7 @@ class ComparisonTests(unittest.TestCase):
         self.packet = blind(self.a)
 
     def test_blind_allowlist(self):
-        self.assertEqual(set(self.packet[0]), {'id','titolo','locator','questions'})
+        self.assertEqual(set(self.packet[0]), {'id','titolo','locator','questions','versione'})
 
     def test_match_by_identity(self):
         self.b[0].update(esiti='SS?S', proposta='Contestuale')
@@ -49,3 +49,15 @@ class ComparisonTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 write_private(path, b'other')
             self.assertEqual(path.read_bytes(), b'first')
+
+    def test_version_binding_and_legacy_disclosure(self):
+        self.b[0]['versione'] = 'another edition'
+        self.assertIn('version', compare(self.a, self.b, self.packet)['records'][1]['checks'])
+        old = blind(self.a, legacy=True)
+        with self.assertRaises(ValueError):
+            compare(self.a, self.b, old)
+        m = compare(self.a, self.b, old, legacy=True)
+        self.assertTrue(all('packet_without_version' in r['checks'] for r in m['records']))
+        self.packet[0]['versione'] = 'changed'
+        with self.assertRaises(ValueError):
+            compare(self.a, self.b, self.packet)
