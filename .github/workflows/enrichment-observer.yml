@@ -42,11 +42,13 @@ jobs:
           CURATOR_SESSION_SECRET: ${{ secrets.CURATOR_SESSION_SECRET }}
         run: |
           python3 - <<'PY'
-          import json, time
-          from scripts.enrichment.service_client import current_commit
+          import json, os, time
+          from scripts.metrics.observer_version import current_commit
           from scripts.enrichment.deployment_check import check
           from scripts.metrics.enrichment_execution_health import execution_health
           state = check(current_commit(), activate=False)
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print('verified_commit=' + state['commit'], file=output)
           print(json.dumps(state, indent=2))
           if not state.get('enabled'):
               raise SystemExit('enrichment_runtime_inactive')
@@ -64,19 +66,28 @@ jobs:
           PY
 
       - name: Verify current public research content without scientific writes
-        # A failed scheduled probe must stay red without repeating nonce reads.
-        # Explicit and release checks retain the full independent verification.
+        # Routine checks reuse the authenticated probe's version. Never
+        # issue a second request after a failed routine probe. Release and
+        # manual checks keep their separate version lookup even on failure.
         if: >-
-          always() && (github.event_name != 'schedule' ||
-          (steps.probe.outcome == 'success' && github.event.schedule == '45 0,6,12,18 * * *'))
+          always() && (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run' ||
+          (steps.probe.outcome == 'success' &&
+          (github.event_name == 'push' || github.event.schedule == '45 0,6,12,18 * * *')))
         env:
           CURATOR_SESSION_SECRET: ${{ secrets.CURATOR_SESSION_SECRET }}
+          OBSERVED_COMMIT: ${{ steps.probe.outputs.verified_commit }}
         run: |
           python3 - <<'PYCODE'
-          import json
-          from scripts.enrichment.service_client import current_commit
+          import json, os, re
+          from scripts.metrics.observer_version import current_commit
           from scripts.enrichment.public_research_check import check
-          result = check(current_commit())
+          if os.environ['GITHUB_EVENT_NAME'] in ('push', 'schedule'):
+              commit = os.environ['OBSERVED_COMMIT']
+              if not re.fullmatch('[a-f0-9]{40}', commit):
+                  raise SystemExit('missing_verified_probe_version')
+          else:
+              commit = current_commit()
+          result = check(commit)
           print(json.dumps(result, ensure_ascii=False, indent=2))
           if not result['verified']:
               raise SystemExit('public_research_verification_failed')
