@@ -203,7 +203,9 @@ def safe_error(error):
                'annotation_census_replay_failed', 'annotation_ingress_audit_invalid'}
     if value in allowed or re.fullmatch(r'github_ingress_http_[45]\d{2}', value):
         return value
-    if re.fullmatch(r'enrichment_service_http_[45]\d{2}:(?:annotation_ingest_failed|annotation_audit_failed|annotation_census_failed|stale_deployment|service_authentication_required)', value):
+    if re.fullmatch(r'enrichment_service_http_[45]\d{2}:(?:annotation_ingest_failed|annotation_audit_failed|'
+                    r'annotation_census_failed|stale_deployment|service_authentication_required|'
+                    r'service_auth_state_unavailable|service_auth_nonce_(?:transaction|get|put|commit|list|delete)_unavailable)', value):
         return value
     return 'annotation_ingress_gate_failed'
 

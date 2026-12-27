@@ -77,6 +77,13 @@ class PublicResearchCheckTests(unittest.TestCase):
             check_annotations(['CAND-OTHER'], fetch)
         with self.assertRaises(RuntimeError):
             check_annotations(['CAND-TEST'], lambda url: dict(data, revision='a' * 64))
+        proof = check_annotations(['CAND-TEST'], fetch, seed_id='CAND-TEST')
+        self.assertEqual(proof['seed_public_revision'], digest(data))
+        self.assertEqual(proof['seed_reading_count'], 1)
+        self.assertEqual(proof['seed_conflicts'], 0)
+        self.assertNotIn('example text', json.dumps(proof))
+        with self.assertRaisesRegex(RuntimeError,'missing_seed_readback'):
+            check_annotations(['CAND-TEST'], fetch, seed_id='CAND-OTHER')
         item['reviewer'] = 'private'
         with self.assertRaises(RuntimeError):
             check_annotations(['CAND-TEST'], fetch)

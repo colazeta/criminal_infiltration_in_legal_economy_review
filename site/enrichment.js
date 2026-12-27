@@ -29,6 +29,162 @@
   function rawDetails(parent,label,value) {
     const d=el('details'),h=el('summary',label),pre=el('pre',JSON.stringify(value,null,2));d.append(h,pre);parent.append(d);return d;
   }
+  const classes = {
+    aetiology:'Eziologia', diagnosis:'Diagnosi', screening:'Screening',
+    therapy:'Terapia', prognosis:'Prognosi', prevention:'Prevenzione',
+  };
+  const taxonomyStates = {
+    auto_final:'Classificazione automatica definitiva dopo accordo calibrato.',
+    corrected:'Classificazione corretta dal curatore.',
+    pending_calibration:'In attesa di calibrazione. La classificazione automatica definitiva è disattivata.',
+    exception:'Nessuna classe definitiva. Le verifiche automatiche non permettono di assegnarla.',
+    stale:'La versione è cambiata. Occorre una nuova classificazione.',
+    unavailable:'Classificazione non disponibile.',
+    suspended:'Classificazione sospesa dal curatore.',
+  };
+  const knownClass = code => typeof code==='string' && Object.hasOwn(classes,code);
+  const validClasses = ({primary,secondary}) => Array.isArray(secondary) &&
+    (primary===null ? !secondary.length : knownClass(primary) && secondary.every(knownClass) &&
+      new Set([primary,...secondary]).size===secondary.length+1);
+  const finalClass = status => status==='auto_final'||status==='corrected';
+  const labels = ({primary,secondary}) => classes[primary]+
+    (secondary.length?' · Secondarie · '+secondary.map(code=>classes[code]).join(', '):'');
+  const matchesClasses = (a,b) => a.primary===b.primary && a.secondary.length===b.secondary.length &&
+    b.secondary.every(code=>a.secondary.includes(code));
+  function verifyTaxonomy(state,id) {
+    if(state?.candidate_id!==id || typeof state.status!=='string' || !Object.hasOwn(taxonomyStates,state.status) ||
+       typeof state.can_correct!=='boolean' || typeof state.revision!=='string' || !/^[a-f0-9]{64}$/.test(state.revision) ||
+       !validClasses(state) || (finalClass(state.status) && !state.primary) ||
+       (['suspended','exception'].includes(state.status) && state.primary!==null) || !Array.isArray(state.history) ||
+       !state.history.every(row=>row && validClasses(row) && ['correct','suspend'].includes(row.action) &&
+         (row.action==='correct')===Boolean(row.primary) && typeof row.reason==='string' &&
+         typeof row.at==='string' && Number.isFinite(Date.parse(row.at)))) throw Error('taxonomy_invalid');
+    return state;
+  }
+  // Only the authenticated curator origin can read or change private corrections.
+  async function taxonomyRequest(id,body) {
+    const token=sessionStorage.getItem('criminal-infiltration-curator-session');
+    const csrf=sessionStorage.getItem('criminal-infiltration-curator-csrf');
+    if(!token || (body && !csrf)) throw Error('taxonomy_session');
+    const headers={Authorization:'Bearer '+token};
+    if(body)Object.assign(headers,{'X-CSRF-Token':csrf,'Content-Type':'application/json'});
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try {
+      const response=await fetch('/api/paper-enrichment/taxonomy?id='+encodeURIComponent(id),{
+        method:body?'POST':'GET',headers,signal:controller.signal,body:body?JSON.stringify(body):undefined,
+        mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+      });
+      if(!response.ok)throw Error(response.status===409?'taxonomy_changed':'taxonomy_request_failed');
+      return verifyTaxonomy(await response.json(),id);
+    } finally {clearTimeout(timer);}
+  }
+  // Keep the correction action separate from the read-only provenance viewer.
+  async function renderTaxonomy(pane,target,serial) {
+    const section=el('section'),panel=el('div'),status=el('p','Verifica della classificazione…');
+    section.id='enrich-taxonomy';
+    status.setAttribute('role','status');
+    section.append(el('h2','Classificazione del contributo'),panel,status);
+    pane.append(section);
+    const id=target.record_id;
+    function show(state) {
+      panel.replaceChildren(el('p',taxonomyStates[state.status]));
+      if(finalClass(state.status))panel.append(el('strong','Classe principale · '+labels(state)));
+      panel.append(el('p','La classificazione riguarda il contributo del paper. Ammissibilità, validazione scientifica e pubblicazione restano decisioni separate.'));
+      if(state.history.length) {
+        const history=el('details');
+        history.append(el('summary','Storico privato · '+state.history.length));
+        for(const row of state.history) {
+          history.append(el('h3',row.action==='suspend'?'Sospensione':'Correzione · '+labels(row)),
+            el('p',new Date(row.at).toLocaleString('it-IT')),el('p',row.reason));
+        }
+        panel.append(history);
+      }
+      if(!state.can_correct || !(finalClass(state.status)||['suspended','exception'].includes(state.status)))return;
+      if(!sessionStorage.getItem('criminal-infiltration-curator-csrf')) {
+        panel.append(el('p','Per modificare la classe, accedi di nuovo dalla console curatoriale.'));
+        return;
+      }
+      const editor=el('details'),fields=el('div'),primary=el('select'),secondary=el('fieldset');
+      fields.className='v2-form';
+      editor.open=state.status==='exception';
+      if(editor.open)fields.append(el('p',state.history.length
+        ?'Controlla lo storico e le evidenze aggiornate prima di riassegnare la classe.'
+        :'Le valutazioni divergono. Esamina le evidenze prima di scegliere una classe.'));
+      editor.append(el('summary',editor.open?'Risolvi il caso o sospendi la classificazione':
+        state.status==='suspended'?'Assegna una nuova classe':'Correggi o sospendi'),fields);
+      const label=el('label','Classe principale '),placeholder=el('option','Seleziona una classe');
+      placeholder.value='';primary.append(placeholder);label.append(primary);
+      secondary.append(el('legend','Classi secondarie facoltative'));
+      const checks=Object.entries(classes).map(([code,text])=>{
+        const option=el('option',text),item=el('label'),check=el('input');
+        option.value=code;primary.append(option);
+        check.type='checkbox';check.value=code;check.checked=state.secondary.includes(code);
+        item.append(check,el('span',' '+text));secondary.append(item);
+        return check;
+      });
+      primary.value=state.primary||'';
+      const sync=()=>{for(const check of checks){check.disabled=check.value===primary.value;if(check.disabled)check.checked=false;}};
+      primary.addEventListener('change',sync);sync();
+      const reasonLabel=el('label','Motivazione privata (5–400 caratteri)'),reason=el('textarea');
+      reason.maxLength=400;reason.autocomplete='off';reasonLabel.append(reason);
+      const actions=el('div');actions.className='v2-actions';
+      fields.append(label,secondary,reasonLabel,actions);panel.append(editor);
+      let submitted=false;
+      function actionButton(action,text) {
+        const button=el('button',text);button.type='button';actions.append(button);
+        button.addEventListener('click',async()=>{
+          if(submitted||serial!==generation)return;
+          const suspend=action==='suspend';
+          const body={revision:state.revision,action,primary:suspend?null:primary.value,
+            secondary:suspend?[]:checks.filter(c=>c.checked).map(c=>c.value),reason:reason.value.trim()};
+          if(!validClasses(body)) { status.textContent='Scegli una classe principale distinta dalle secondarie.';return; }
+          if(!suspend && matchesClasses(state,body)) { status.textContent='La classificazione è già quella indicata.';return; }
+          if(body.reason.length<5 || body.reason.length>400) { status.textContent='Inserisci una motivazione da 5 a 400 caratteri.';return; }
+          if(/[\u0000-\u001f\u007f]|\bBearer\s|gh[pousr]_|github_pat_|sk-(?:proj-)?[A-Za-z0-9_-]{12,}/i.test(body.reason)) {
+            status.textContent='Scrivi la motivazione su una sola riga, senza credenziali o token.';return;
+          }
+          const question=suspend?'Sospendere la classificazione e nasconderla sul sito?':
+            'Confermi la classificazione «'+labels(body)+'» per la scheda pubblica?';
+          if(!window.confirm(question+'\n'+id+'\nLa motivazione sarà conservata nello storico privato.'))return;
+          submitted=true;
+          for(const node of [primary,reason,...checks,...actions.children])node.disabled=true;
+          status.textContent='Salvataggio e verifica della versione…';
+          try {
+            const receipt=await taxonomyRequest(id,body);
+            const current=await taxonomyRequest(id);
+            if(serial!==generation)return;
+            const latest=current.history.at(-1);
+            if(receipt.revision===state.revision || receipt.revision!==current.revision ||
+               receipt.status!==(suspend?'suspended':'corrected') || current.status!==receipt.status ||
+               !matchesClasses(receipt,body) || !matchesClasses(current,body) ||
+               current.history.length!==state.history.length+1 || latest?.action!==action ||
+               latest.reason!==body.reason || !matchesClasses(latest,body))
+              throw Error('taxonomy_changed');
+            show(current);
+            status.textContent=suspend?'Sospensione registrata e verificata.':'Correzione registrata e verificata.';
+          } catch(error) {
+            if(serial!==generation)return;
+            panel.replaceChildren();
+            status.textContent=error.message==='taxonomy_changed'
+              ?'Versione diversa da quella attesa. Riapri il paper per verificare lo stato corrente.'
+              :'Salvataggio non verificato. Riapri il paper e controlla lo storico prima di intervenire.';
+          }
+        });
+      }
+      actionButton('correct','Salva classificazione');
+      if(state.status!=='suspended')actionButton('suspend','Sospendi classificazione');
+    }
+    try {
+      if(typeof id!=='string' || !/^CAND-[A-Za-z0-9-]{1,100}$/.test(id) || JSON.parse(target.record_json).id!==id ||
+          target.record_namespace!=='candidate')throw Error('taxonomy_target');
+      const state=await taxonomyRequest(id);
+      if(serial!==generation)return;
+      show(state);status.textContent='';
+    } catch {
+      if(serial!==generation)return;
+      panel.replaceChildren();status.textContent='Classificazione non verificabile. Riapri il paper per riprovare.';
+    }
+  }
   async function renderPrivateProvenance(pane,id,serial) {
     const section=el('section');section.className='full-provenance';section.append(el('h2','Trasparenza completa · archivio privato'));
     section.append(el('p','Vista autenticata e read-only di ciò che il sistema ha conservato o eseguito per questo CandidateRecord. Nessun elemento in questa sezione equivale a una decisione scientifica.'));
@@ -115,7 +271,8 @@
     message('Caricamento dei dati…');
     try {
       const data=await api('target?id='+encodeURIComponent(id));if(serial!==generation)return;
-      const pane=$("enrich-detail");pane.replaceChildren(el('h1',JSON.parse(data.target.record_json).title),el('p','Analisi proposte da revisionare. Le fonti originali restano private.'));
+      const pane=$("enrich-detail");pane.replaceChildren(el('h1',JSON.parse(data.target.record_json).title),el('p','Le fonti originali e le motivazioni delle correzioni restano private.'));
+      if(data.target.target_id===id)void renderTaxonomy(pane,data.target,serial);
       pane.append(el('h2','Lavorazioni'));table(pane,data.jobs,['kind','status','error_code','due_at']);
       pane.append(el('h2','Fonti'));
       for(const source of data.sources){const b=el('button',source.evidence_kind+' · '+source.provider);const text=el('pre');b.addEventListener('click',async()=>{try{const s=await api('source?id='+encodeURIComponent(id)+'&source='+encodeURIComponent(source.source_id));if(serial===generation)text.textContent=s.text;}catch(e){message(e.message);}});pane.append(b,text);}
